@@ -5,12 +5,14 @@
 // (route, dosage form, strength, prescription linkage).
 
 import { useEffect, useState, useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { flattenFormError } from "../../../utils/formErrors";
 import {
   getGeneralItems, createGeneralItem, updateGeneralItem,
   getGeneralItemBatches, createGeneralItemBatch, returnGeneralItemToProvider,
   getDealers,
 } from "../api/pharmacistApi";
+import { localDateStr } from "../../../utils/dates";
 
 const RETURN_REASONS = [
   { key: "EXPIRED",   label: "Expired" },
@@ -60,7 +62,7 @@ const CATEGORY_COLORS = {
 
 function Toast({ msg, ok }) {
   if (!msg) return null;
-  return <div style={{ position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "11px 18px", borderRadius: 10, fontSize: 13, fontWeight: 600, background: ok ? "#F0FDF4" : "#FEF2F2", color: ok ? "#166534" : "#B91C1C", border: `1px solid ${ok ? "#BBF7D0" : "#FECACA"}`, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}>{msg}</div>;
+  return <div style={{ position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "11px 18px", borderRadius: 6, fontSize: 13, fontWeight: 600, background: ok ? "#F0FDF4" : "#FEF2F2", color: ok ? "#166534" : "#B91C1C", border: `1px solid ${ok ? "#BBF7D0" : "#FECACA"}`, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}>{msg}</div>;
 }
 
 function ItemModal({ item, onSave, onClose }) {
@@ -90,7 +92,7 @@ function ItemModal({ item, onSave, onClose }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.35)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ background: "#fff", borderRadius: 14, padding: "26px 28px", width: 460, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
+      <div style={{ background: "#fff", borderRadius: 8, padding: "26px 28px", width: 460, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0F172A", margin: 0 }}>{isEdit ? "Edit Item" : "Add General Item"}</h2>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}><Ico d={ICONS.x} size={16} color="#94A3B8" /></button>
@@ -204,7 +206,7 @@ function BatchModal({ item, onSave, onClose }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.35)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ background: "#fff", borderRadius: 14, padding: "26px 28px", width: 440, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
+      <div style={{ background: "#fff", borderRadius: 8, padding: "26px 28px", width: 440, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <div>
             <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0F172A", margin: 0 }}>Add Stock</h2>
@@ -323,7 +325,7 @@ function ReturnModal({ item, batch, onSave, onClose }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.35)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ background: "#fff", borderRadius: 14, padding: "26px 28px", width: 460, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
+      <div style={{ background: "#fff", borderRadius: 8, padding: "26px 28px", width: 460, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <div>
             <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0F172A", margin: 0 }}>Return to Provider</h2>
@@ -416,7 +418,7 @@ function GeneralBatchStatusBadge({ status }) {
   };
   const s = MAP[status] || { bg: "#F1F5F9", color: "#64748B", label: status };
   return (
-    <span style={{ padding: "2px 7px", borderRadius: 12, fontSize: 10, fontWeight: 700, background: s.bg, color: s.color, whiteSpace: "nowrap" }}>
+    <span style={{ padding: "2px 7px", borderRadius: 8, fontSize: 10, fontWeight: 700, background: s.bg, color: s.color, whiteSpace: "nowrap" }}>
       {s.label}
     </span>
   );
@@ -424,11 +426,11 @@ function GeneralBatchStatusBadge({ status }) {
 
 function BatchesPanel({ item, batches, onReturn }) {
   const active = batches.filter(b => b.general_item === item.item_id);
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDateStr();
   const cols = "1.3fr 55px 65px 70px 75px 70px 70px";
 
   return (
-    <div style={{ background: "#F8FAFC", borderRadius: 10, border: "1px solid #E5E7EB", overflow: "hidden", marginTop: 8 }}>
+    <div style={{ background: "#F8FAFC", borderRadius: 6, border: "1px solid #E5E7EB", overflow: "hidden", marginTop: 8 }}>
       {active.length === 0 ? (
         <p style={{ padding: "12px 14px", fontSize: 12, color: "#94A3B8", margin: 0 }}>No active batches.</p>
       ) : (
@@ -488,7 +490,7 @@ function ItemRow({ item, batches, onEdit, onAddStock, onReturn }) {
         </div>
 
         <span>
-          <span style={{ padding: "2px 8px", borderRadius: 12, fontSize: 11, fontWeight: 700, background: catClr.bg, color: catClr.color }}>
+          <span style={{ padding: "2px 8px", borderRadius: 8, fontSize: 11, fontWeight: 700, background: catClr.bg, color: catClr.color }}>
             {catLabel}
           </span>
         </span>
@@ -500,12 +502,12 @@ function ItemRow({ item, batches, onEdit, onAddStock, onReturn }) {
         <span style={{ textAlign: "center", color: "#64748B" }}>{activeBatchCount}</span>
 
         <div>
-          <span style={{ padding: "2px 8px", borderRadius: 12, fontSize: 10, fontWeight: 700, background: item.is_active ? "#F0FDF4" : "#F1F5F9", color: item.is_active ? "#15803D" : "#64748B" }}>{item.is_active ? "Active" : "Inactive"}</span>
+          <span style={{ padding: "2px 8px", borderRadius: 8, fontSize: 10, fontWeight: 700, background: item.is_active ? "#F0FDF4" : "#F1F5F9", color: item.is_active ? "#15803D" : "#64748B" }}>{item.is_active ? "Active" : "Inactive"}</span>
         </div>
 
         <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
           <button onClick={e => { e.stopPropagation(); onAddStock(item); }}
-            title="Add stock"
+            title="Add stock (purchase bill)"
             style={{ width: 28, height: 28, borderRadius: 6, border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Ico d={ICONS.stock} size={13} color="#64748B" />
           </button>
@@ -529,6 +531,8 @@ function ItemRow({ item, batches, onEdit, onAddStock, onReturn }) {
 }
 
 export default function GeneralItemsPage() {
+  // General-item stock now comes in / goes back through Stock Bills (the manager approves).
+  const navigate = useNavigate();
   const [items,    setItems]    = useState([]);
   const [batches,  setBatches]  = useState([]);
   const [loading,  setLoading]  = useState(true);
@@ -605,7 +609,7 @@ export default function GeneralItemsPage() {
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#0F172A", margin: 0 }}>General Items</h1>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", margin: 0 }}>General Items</h1>
           <p style={{ fontSize: 13, color: "#94A3B8", margin: "4px 0 0" }}>
             {loading ? "Loading…" : `${items.length} items · ${totalStock} units total`}
           </p>
@@ -640,7 +644,7 @@ export default function GeneralItemsPage() {
         </label>
       </div>
 
-      <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
+      <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1.8fr 1fr 0.9fr 70px 70px 70px 100px", padding: "9px 20px", background: "#F8FAFC", borderBottom: "1px solid #F1F5F9", gap: 8 }}>
           <span style={COL}>Item</span>
           <span style={COL}>Category</span>
@@ -667,7 +671,7 @@ export default function GeneralItemsPage() {
           </div>
         ) : (
           items.map(item => (
-            <ItemRow key={item.item_id} item={item} batches={batches} onEdit={setModal} onAddStock={setBatchModalFor} onReturn={(it, b) => setReturnModalFor({ item: it, batch: b })} />
+            <ItemRow key={item.item_id} item={item} batches={batches} onEdit={setModal} onAddStock={() => navigate("/pharmacy/stock-bills?new=1")} onReturn={() => navigate("/pharmacy/stock-bills?tab=return&new=1")} />
           ))
         )}
       </div>

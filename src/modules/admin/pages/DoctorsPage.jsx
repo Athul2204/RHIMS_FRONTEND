@@ -43,7 +43,7 @@ const EMPTY = {
 
 const Modal = ({ title, children, onClose }) => (
   <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", zIndex: 1000, backdropFilter: "blur(4px)" }}>
-    <div style={{ background: "#fff", borderRadius: "16px", width: "100%", maxWidth: "600px", padding: "24px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)" }}>
+    <div style={{ background: "#fff", borderRadius: "8px", width: "100%", maxWidth: "600px", padding: "24px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px" }}>
         <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>{title}</h2>
         <button onClick={onClose} style={{ background: "#F1F5F9", border: "none", borderRadius: "8px", width: "32px", height: "32px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -286,17 +286,17 @@ export default function DoctorsPage() {
       <Toast toast={toast} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A" }}>Doctors</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>Doctors</h1>
           <p style={{ fontSize: "13px", color: "#64748B", marginTop: "2px" }}>{count} registered</p>
         </div>
-        <button onClick={openAdd} style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "10px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+        <button onClick={openAdd} style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "6px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
           <Ico path={ICONS.plus} size={15} color="#fff" /> Add Doctor
         </button>
       </div>
 
-      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>}
+      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>}
 
-      <div style={{ background: "#fff", borderRadius: "14px", padding: "16px", border: "1px solid #F1F5F9", marginBottom: "16px", display: "flex", gap: "12px", alignItems: "center" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", padding: "16px", border: "1px solid #F1F5F9", marginBottom: "16px", display: "flex", gap: "12px", alignItems: "center" }}>
         <div style={{ position: "relative", flex: 1 }}>
           <span style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }}><Ico path={ICONS.search} size={15} color="#94A3B8" /></span>
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search doctors…" style={{ ...inp, paddingLeft: "34px" }} />
@@ -306,10 +306,10 @@ export default function DoctorsPage() {
       {/* card grid */}
       {loading ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(270px,1fr))", gap: "16px" }}>
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} style={{ height: "160px", borderRadius: "14px", background: "#E2E8F0", animation: "pulse 1.5s infinite" }} />)}
+          {Array.from({ length: 6 }).map((_, i) => <div key={i} style={{ height: "160px", borderRadius: "8px", background: "#E2E8F0", animation: "pulse 1.5s infinite" }} />)}
         </div>
       ) : displayed.length === 0 ? (
-        <div style={{ background: "#fff", borderRadius: "14px", padding: "64px", textAlign: "center", border: "1px solid #F1F5F9" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "64px", textAlign: "center", border: "1px solid #F1F5F9" }}>
           <p style={{ color: "#94A3B8" }}>No doctors found.</p>
         </div>
       ) : (
@@ -317,10 +317,10 @@ export default function DoctorsPage() {
           {displayed.map(p => {
             const s = p.staff || {};
             return (
-              <div key={p.profile_id} style={{ background: "#fff", borderRadius: "14px", padding: "20px", border: `1px solid ${s.is_active ? "#BFDBFE" : "#F1F5F9"}`, boxShadow: "0 1px 3px rgba(0,0,0,0.07)" }}>
+              <div key={p.profile_id} style={{ background: "#fff", borderRadius: "8px", padding: "20px", border: `1px solid ${s.is_active ? "#BFDBFE" : "#F1F5F9"}`, boxShadow: "0 1px 3px rgba(0,0,0,0.07)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "14px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                    <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: "#DBEAFE", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", fontWeight: 700, color: G }}>
+                    <div style={{ width: "44px", height: "44px", borderRadius: "8px", background: "#DBEAFE", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", fontWeight: 700, color: G }}>
                       {(s.user?.first_name?.[0] ?? "D").toUpperCase()}
                     </div>
                     <div>
@@ -374,8 +374,8 @@ export default function DoctorsPage() {
 
       {(next || prev) && (
         <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "20px" }}>
-          <button onClick={() => prev && load(prev)} disabled={!prev} style={{ padding: "8px 18px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: prev ? "pointer" : "not-allowed", fontSize: "13px" }}>&larr; Previous</button>
-          <button onClick={() => next && load(next)} disabled={!next} style={{ padding: "8px 18px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: next ? "pointer" : "not-allowed", fontSize: "13px" }}>Next &rarr;</button>
+          <button onClick={() => prev && load(prev)} disabled={!prev} style={{ padding: "8px 18px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: prev ? "pointer" : "not-allowed", fontSize: "13px" }}>&larr; Previous</button>
+          <button onClick={() => next && load(next)} disabled={!next} style={{ padding: "8px 18px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: next ? "pointer" : "not-allowed", fontSize: "13px" }}>Next &rarr;</button>
         </div>
       )}
 
@@ -455,9 +455,9 @@ export default function DoctorsPage() {
           </div>
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "20px", paddingTop: "16px", borderTop: "1px solid #F1F5F9" }}>
-            <button onClick={closeModal} style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", color: "#475569" }}>Cancel</button>
+            <button onClick={closeModal} style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", color: "#475569" }}>Cancel</button>
             <button onClick={handleSubmit} disabled={submitting}
-              style={{ padding: "9px 22px", borderRadius: "9px", border: "none", background: submitting ? "#93C5FD" : G, cursor: "pointer", fontSize: "13px", fontWeight: 600, color: "#fff" }}>
+              style={{ padding: "9px 22px", borderRadius: "6px", border: "none", background: submitting ? "#93C5FD" : G, cursor: "pointer", fontSize: "13px", fontWeight: 600, color: "#fff" }}>
               {submitting ? "Saving…" : registerFrom ? "Register Doctor" : modal === "add" ? "Add Doctor" : "Save Changes"}
             </button>
           </div>

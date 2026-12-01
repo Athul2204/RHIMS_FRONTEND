@@ -129,7 +129,7 @@ export default function PrescriptionDetailPage() {
             <Ico d={ICONS.arrow} size={14} /> Back
           </button>
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: "#0F172A", margin: 0 }}>
+            <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", margin: 0 }}>
               Bill #{bill.bill_number}
             </h1>
             <p style={{ fontSize: 12, color: "#94A3B8", margin: "3px 0 0" }}>
@@ -148,7 +148,7 @@ export default function PrescriptionDetailPage() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
         {/* Patient info */}
-        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
+        <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <div style={{ width: 30, height: 30, borderRadius: 8, background: `${G}15`, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Ico d={ICONS.user} size={14} color={G} />
@@ -166,7 +166,7 @@ export default function PrescriptionDetailPage() {
         </div>
 
         {/* Payment info */}
-        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
+        <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <div style={{ width: 30, height: 30, borderRadius: 8, background: "#10B98115", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Ico d={ICONS.bill} size={14} color="#10B981" />
@@ -190,7 +190,7 @@ export default function PrescriptionDetailPage() {
 
       {/* Medicine items */}
       {medItems.length > 0 && (
-        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", marginBottom: 16, overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", marginBottom: 16, overflow: "hidden" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "16px 20px", borderBottom: "1px solid #F1F5F9" }}>
             <Ico d={ICONS.pill} size={15} color={G} />
             <h2 style={{ fontSize: 13, fontWeight: 700, color: "#0F172A", margin: 0 }}>Medicines ({medItems.length})</h2>
@@ -228,7 +228,7 @@ export default function PrescriptionDetailPage() {
 
       {/* Procedure items */}
       {procItems.length > 0 && (
-        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", marginBottom: 16, overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", marginBottom: 16, overflow: "hidden" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "16px 20px", borderBottom: "1px solid #F1F5F9" }}>
             <Ico d={ICONS.pill} size={15} color="#10B981" />
             <h2 style={{ fontSize: 13, fontWeight: 700, color: "#0F172A", margin: 0 }}>Procedures ({procItems.length})</h2>
@@ -262,6 +262,53 @@ export default function PrescriptionDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Given by nurses (give-now / treatment orders): already deducted from stock and included in the Total above */}
+      {((bill.administered_items || []).length > 0 || (bill.supply_items || []).length > 0) && (() => {
+        const rows = [
+          ...(bill.administered_items || []).map(m => ({ key: `a-${m.item_id}`, name: `${m.medicine_name}${m.medicine_strength ? ` ${m.medicine_strength}` : ""}`, batch: m.batch_number, qty: m.quantity, rate: m.unit_mrp, total: m.item_total, by: m.given_by_name })),
+          ...(bill.supply_items || []).map(s => ({ key: `s-${s.item_id}`, name: s.supply_item_name, batch: s.batch_number, qty: s.quantity, rate: s.unit_mrp, total: s.item_total, by: s.used_by_name })),
+        ];
+        const sub = rows.reduce((t, r) => t + parseFloat(r.total || 0), 0);
+        return (
+          <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #BBF7D0", marginBottom: 16, overflow: "hidden" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "16px 20px", borderBottom: "1px solid #F1F5F9", background: "#F0FDF4" }}>
+              <Ico d={ICONS.pill} size={15} color="#16A34A" />
+              <h2 style={{ fontSize: 13, fontWeight: 700, color: "#0F172A", margin: 0 }}>Given by nurse / treatment orders ({rows.length})</h2>
+              <span style={{ marginLeft: "auto", fontSize: 11, color: "#15803D", fontWeight: 600 }}>Already deducted from stock</span>
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                <thead>
+                  <tr style={{ background: "#F8FAFC" }}>
+                    {["Item", "Batch", "Qty", "Rate", "Total", "Given by"].map(h => (
+                      <th key={h} style={{ padding: "10px 16px", textAlign: ["Item", "Batch", "Given by"].includes(h) ? "left" : "right", fontSize: 11, fontWeight: 700, color: "#64748B", borderBottom: "1px solid #E5E7EB" }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(r => (
+                    <tr key={r.key} style={{ borderBottom: "1px solid #F8FAFC" }}>
+                      <td style={{ padding: "12px 16px", fontWeight: 500, color: "#0F172A" }}>{r.name}</td>
+                      <td style={{ padding: "12px 16px", color: "#64748B", fontSize: 12 }}>{r.batch || "—"}</td>
+                      <td style={{ padding: "12px 16px", textAlign: "right", color: "#475569" }}>{r.qty}</td>
+                      <td style={{ padding: "12px 16px", textAlign: "right", color: "#475569" }}>₹{parseFloat(r.rate || 0).toFixed(2)}</td>
+                      <td style={{ padding: "12px 16px", textAlign: "right", fontWeight: 600, color: "#0F172A" }}>₹{parseFloat(r.total || 0).toFixed(2)}</td>
+                      <td style={{ padding: "12px 16px", color: "#64748B", fontSize: 12 }}>{r.by || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div style={{ padding: "12px 16px", background: "#F8FAFC", borderTop: "1px solid #E5E7EB" }}>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 20 }}>
+                <span style={{ fontSize: 12, color: "#64748B" }}>Subtotal:</span>
+                <span style={{ fontWeight: 600, color: "#0F172A" }}>₹{sub.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>

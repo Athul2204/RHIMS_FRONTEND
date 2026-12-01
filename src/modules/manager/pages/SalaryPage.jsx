@@ -340,7 +340,7 @@ export default function SalaryPage() {
       {/* ── Header ── */}
       <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"18px",flexWrap:"wrap",gap:"12px" }}>
         <div>
-          <h1 style={{ fontSize:"20px",fontWeight:800,color:"#0F172A",margin:0 }}>Salary Management</h1>
+          <h1 style={{ fontSize: "18px",fontWeight: 600,color:"#0F172A",margin:0 }}>Salary Management</h1>
           <p style={{ fontSize:"13px",color:"#64748B",margin:"4px 0 0" }}>
             Tracked by calendar month — type in Net Salary, Bonus & Deductions for each staff member and hit Save
           </p>
@@ -348,14 +348,14 @@ export default function SalaryPage() {
         <button
           onClick={handlePrepare}
           disabled={preparing}
-          style={{ display:"flex",alignItems:"center",gap:"6px",padding:"9px 18px",borderRadius:"9px",border:"none",background:preparing?"#E0E7FF":ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:preparing?"not-allowed":"pointer" }}>
+          style={{ display:"flex",alignItems:"center",gap:"6px",padding:"9px 18px",borderRadius: "6px",border:"none",background:preparing?"#E0E7FF":ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:preparing?"not-allowed":"pointer" }}>
           {preparing ? "⏳ Preparing…" : "📋 Prepare Sheet"}
         </button>
       </div>
 
       {/* ── Prep result / error banners ── */}
       {prepResult && !preparing && (
-        <div style={{ background:"#D1FAE5",border:"1px solid #6EE7B7",borderRadius:"10px",padding:"10px 16px",marginBottom:"14px",display:"flex",justifyContent:"space-between",alignItems:"center" }}>
+        <div style={{ background:"#D1FAE5",border:"1px solid #6EE7B7",borderRadius: "6px",padding:"10px 16px",marginBottom:"14px",display:"flex",justifyContent:"space-between",alignItems:"center" }}>
           <span style={{ fontSize:"13px",fontWeight:700,color:"#065F46" }}>
             ✅ {prepResult.message || `Sheet ready for ${MONTH_FULL[month-1]} ${year}`}
             {prepResult.created > 0 && ` · ${prepResult.created} new row${prepResult.created>1?"s":""} added`}
@@ -365,7 +365,7 @@ export default function SalaryPage() {
         </div>
       )}
       {prepResult && !preparing && Array.isArray(prepResult.errors) && prepResult.errors.length > 0 && (
-        <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"10px 16px",marginBottom:"14px" }}>
+        <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"10px 16px",marginBottom:"14px" }}>
           <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center" }}>
             <span style={{ fontSize:"13px",fontWeight:700,color:"#DC2626" }}>
               ⚠️ {prepResult.errors.length} staff row{prepResult.errors.length>1?"s":""} could not be created for this month:
@@ -382,14 +382,14 @@ export default function SalaryPage() {
         </div>
       )}
       {prepError && (
-        <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"10px 16px",marginBottom:"14px",display:"flex",justifyContent:"space-between" }}>
+        <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"10px 16px",marginBottom:"14px",display:"flex",justifyContent:"space-between" }}>
           <span style={{ fontSize:"13px",color:"#DC2626" }}>⚠️ {prepError}</span>
           <button onClick={() => setPrepError(null)} style={{ background:"none",border:"none",cursor:"pointer",color:"#DC2626",fontSize:"16px" }}>×</button>
         </div>
       )}
 
       {/* ── Attendance note ── */}
-      <div style={{ background:"#EFF6FF",border:"1px solid #BFDBFE",borderRadius:"10px",padding:"10px 16px",marginBottom:"16px" }}>
+      <div style={{ background:"#EFF6FF",border:"1px solid #BFDBFE",borderRadius: "6px",padding:"10px 16px",marginBottom:"16px" }}>
         <p style={{ fontSize:"12px",color:"#1E40AF",margin:0 }}>
           ℹ️ <strong>Attendance shown for reference only</strong> — type Net Salary, Bonus and Deductions directly into each row, then click <strong>Save</strong>. Click "Prepare Sheet" first to ensure all active staff have a row for the selected month.
         </p>
@@ -450,7 +450,7 @@ export default function SalaryPage() {
           { label:"Paid",           value:fmt(paidTotal),         sub:`${paidCount} staff`,          color:"#10B981" },
           { label:"Pending",        value:fmt(pendingTotal),      sub:`${pendingCount} staff`,       color:"#F59E0B" },
         ].map(s => (
-          <div key={s.label} style={{ background:"#fff",borderRadius:"12px",padding:"14px 16px",border:"1px solid #E8EDF4" }}>
+          <div key={s.label} style={{ background:"#fff",borderRadius: "8px",padding:"14px 16px",border:"1px solid #E8EDF4" }}>
             <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 4px",textTransform:"uppercase" }}>{s.label}</p>
             <p style={{ fontSize:"17px",fontWeight:800,color:s.color,margin:"0 0 2px" }}>{s.value}</p>
             <p style={{ fontSize:"11px",color:"#94A3B8",margin:0 }}>{s.sub}</p>
@@ -459,27 +459,27 @@ export default function SalaryPage() {
       </div>
 
       {error && (
-        <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>
+        <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>
       )}
 
       {/* ── Table ── */}
       {loading ? (
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"52px",textAlign:"center",border:"1px solid #E8EDF4" }}>
-          <div style={{ fontSize:"28px",marginBottom:"12px" }}>⏳</div>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"52px",textAlign:"center",border:"1px solid #E8EDF4" }}>
+          <div style={{ fontSize: "22px",marginBottom:"12px" }}>⏳</div>
           <p style={{ fontSize:"14px",fontWeight:700,color:"#0F172A",margin:0 }}>Loading salary records…</p>
         </div>
       ) : records.length === 0 ? (
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"52px",textAlign:"center",border:"1px solid #E8EDF4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"52px",textAlign:"center",border:"1px solid #E8EDF4" }}>
           <p style={{ fontSize:"14px",color:"#94A3B8",margin:"0 0 16px" }}>
             No salary records for {MONTH_FULL[month-1]} {year}.
           </p>
           <button onClick={handlePrepare} disabled={preparing}
-            style={{ padding:"9px 22px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer" }}>
+            style={{ padding:"9px 22px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer" }}>
             📋 Prepare Sheet for This Month
           </button>
         </div>
       ) : (
-        <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
           <div style={{ overflowX:"auto" }}>
             <table style={{ width:"100%",borderCollapse:"collapse",fontSize:"12.5px" }}>
               <thead>

@@ -249,6 +249,11 @@ export const patchPharmacist = async (id, payload) => {
 };
 
 // ─── PROCEDURES ───────────────────────────────────────────────────
+export const getProcedureMedicineOptions = async (branch) => {
+  const res = await API.get("/administration/procedure-medicines/", { params: branch ? { branch } : {} });
+  return res.data;
+};
+
 export const getProcedureList = async (arg = {}) => {
   return fetchList("/administration/procedures/", arg);
 };

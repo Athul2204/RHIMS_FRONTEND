@@ -6,8 +6,8 @@
 // StaffPage/GuestDoctorsPage/ProceduresPage/etc, which each hand-rolled
 // their own Ico/Modal/Field/StatusDot) so the multi-branch rebuild has one
 // implementation to keep branch-aware instead of eight near-identical ones.
-// Visual output is intentionally unchanged from the old frontend's inline-
-// SVG, hand-rolled style — no icon library, comparable bundle size.
+// Compact, flat styling shared with the clinical screens (see index.css tokens):
+// 32-34px controls, 6-8px radii, 1px borders, no icon library.
 
 export const G = "#16A34A";
 
@@ -36,8 +36,8 @@ export const ICONS = {
 };
 
 export const inp = {
-  width: "100%", padding: "9px 12px", borderRadius: "9px",
-  border: "1px solid #E2E8F0", fontSize: "13px", color: "#1E293B",
+  width: "100%", padding: "7px 10px", minHeight: "34px", borderRadius: "6px",
+  border: "1px solid #D0D5DD", fontSize: "13px", color: "#101828",
   outline: "none", background: "#fff", boxSizing: "border-box",
 };
 
@@ -49,30 +49,31 @@ export const StatusDot = ({ active }) => (
 );
 
 export const Field = ({ label, required, hint, children }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-    <label style={{ fontSize: "12px", fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+  <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+    <label style={{ fontSize: "12px", fontWeight: 500, color: "#344054" }}>
       {label}{required && <span style={{ color: "#EF4444" }}> *</span>}
     </label>
     {children}
-    {hint && <p style={{ fontSize: "11.5px", color: "#94A3B8", margin: 0 }}>{hint}</p>}
+    {hint && <p style={{ fontSize: "12px", color: "#667085", margin: 0 }}>{hint}</p>}
   </div>
 );
 
-export const Modal = ({ title, subtitle, onClose, children, maxWidth = "680px" }) => (
-  <div style={{ position: "fixed", inset: 0, zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", backdropFilter: "blur(4px)" }}>
-    <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.4)" }} onClick={onClose} />
+export const Modal = ({ title, subtitle, onClose, children, maxWidth = "640px" }) => (
+  <div role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}
+    style={{ position: "fixed", inset: 0, zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+    <div style={{ position: "absolute", inset: 0, background: "rgba(16,24,40,0.5)" }} onClick={onClose} />
     <div style={{
-      position: "relative", background: "#fff", borderRadius: "16px",
+      position: "relative", background: "#fff", borderRadius: "10px",
       width: "100%", maxWidth, maxHeight: "90vh", overflowY: "auto",
-      boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)", padding: "28px",
+      boxShadow: "0 12px 32px rgba(16,24,40,0.18)", padding: "20px",
     }}>
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "22px" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", marginBottom: "16px" }}>
         <div>
-          <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>{title}</h2>
-          {subtitle && <p style={{ fontSize: "13px", color: "#64748B", marginTop: "3px" }}>{subtitle}</p>}
+          <h2 style={{ margin: 0, fontSize: "16px", lineHeight: "22px", fontWeight: 600, color: "#101828" }}>{title}</h2>
+          {subtitle && <p style={{ fontSize: "13px", color: "#667085", margin: "2px 0 0" }}>{subtitle}</p>}
         </div>
-        <button onClick={onClose} style={{ background: "#F1F5F9", border: "none", borderRadius: "8px", width: "32px", height: "32px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <span style={{ fontSize: "20px", color: "#64748B", lineHeight: 1 }}>&times;</span>
+        <button onClick={onClose} aria-label="Close" style={{ background: "transparent", border: "none", borderRadius: "6px", width: "28px", height: "28px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "#667085" }}>
+          <Ico path={ICONS.close} size={16} />
         </button>
       </div>
       {children}
@@ -81,10 +82,10 @@ export const Modal = ({ title, subtitle, onClose, children, maxWidth = "680px" }
 );
 
 export const PageHeader = ({ title, subtitle, action }) => (
-  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
+  <div className="page-head">
     <div>
-      <h1 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A" }}>{title}</h1>
-      {subtitle && <p style={{ fontSize: "13px", color: "#64748B", marginTop: "2px" }}>{subtitle}</p>}
+      <h1>{title}</h1>
+      {subtitle && <p>{subtitle}</p>}
     </div>
     {action}
   </div>
@@ -92,45 +93,45 @@ export const PageHeader = ({ title, subtitle, action }) => (
 
 export const PrimaryButton = ({ onClick, children, disabled, color = G }) => (
   <button onClick={onClick} disabled={disabled}
-    style={{ display: "flex", alignItems: "center", gap: "7px", background: disabled ? `${color}80` : color, color: "#fff", border: "none", borderRadius: "10px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: disabled ? "not-allowed" : "pointer" }}>
+    style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: color, color: "#fff", border: "1px solid transparent", borderRadius: "6px", height: "32px", minHeight: "var(--btn-h, 32px)", padding: "0 12px", fontSize: "13px", fontWeight: 600, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.5 : 1 }}>
     {children}
   </button>
 );
 
 export const ErrorBanner = ({ children }) => !children ? null : (
-  <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>
+  <div role="alert" style={{ background: "#FEF3F2", border: "1px solid #FDA29B", color: "#B42318", borderRadius: "6px", padding: "9px 12px", marginBottom: "12px", fontSize: "13px" }}>
     {children}
   </div>
 );
 
 export const Toolbar = ({ children }) => (
-  <div style={{ background: "#fff", borderRadius: "14px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", marginBottom: "16px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+  <div style={{ background: "#fff", borderRadius: "8px", padding: "10px 12px", border: "1px solid #E4E7EC", marginBottom: "12px", display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
     {children}
   </div>
 );
 
 export const SearchInput = ({ value, onChange, placeholder }) => (
   <div style={{ position: "relative", flex: "1 1 220px" }}>
-    <span style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }}>
-      <Ico path={ICONS.search} size={15} color="#94A3B8" />
+    <span style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", display: "flex" }}>
+      <Ico path={ICONS.search} size={14} color="#98A2B3" />
     </span>
-    <input value={value} onChange={onChange} placeholder={placeholder} style={{ ...inp, paddingLeft: "34px" }} />
+    <input value={value} onChange={onChange} placeholder={placeholder} aria-label={placeholder} style={{ ...inp, paddingLeft: "32px" }} />
   </div>
 );
 
 export const TableShell = ({ children }) => (
-  <div style={{ background: "#fff", borderRadius: "14px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", overflow: "hidden" }}>
+  <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E4E7EC", overflow: "hidden" }}>
     <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table>
+      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>{children}</table>
     </div>
   </div>
 );
 
 export const Thead = ({ columns }) => (
-  <thead style={{ background: "#F8FAFC" }}>
+  <thead style={{ background: "#F9FAFB", borderBottom: "1px solid #E4E7EC" }}>
     <tr>
       {columns.map(h => (
-        <th key={h} style={{ padding: "11px 14px", textAlign: "left", fontSize: "11px", fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.5px", whiteSpace: "nowrap" }}>{h}</th>
+        <th key={h} style={{ padding: "8px 12px", textAlign: "left", fontSize: "12px", fontWeight: 600, color: "#667085", whiteSpace: "nowrap" }}>{h}</th>
       ))}
     </tr>
   </thead>
@@ -139,10 +140,10 @@ export const Thead = ({ columns }) => (
 export const SkeletonRows = ({ rows = 6, cols = 6 }) => (
   <>
     {Array.from({ length: rows }).map((_, i) => (
-      <tr key={i} style={{ borderTop: "1px solid #F8FAFC" }}>
+      <tr key={i} style={{ borderTop: "1px solid #F2F4F7" }}>
         {Array.from({ length: cols }).map((_, j) => (
-          <td key={j} style={{ padding: "14px" }}>
-            <div style={{ height: "14px", borderRadius: "4px", background: "#F1F5F9", animation: "pulse 1.5s infinite" }} />
+          <td key={j} style={{ padding: "11px 12px" }}>
+            <div style={{ height: "12px", borderRadius: "4px", background: "#F2F4F7", animation: "pulse 1.5s infinite" }} />
           </td>
         ))}
       </tr>
@@ -152,24 +153,18 @@ export const SkeletonRows = ({ rows = 6, cols = 6 }) => (
 
 export const EmptyRow = ({ colSpan, label = "No records found." }) => (
   <tr>
-    <td colSpan={colSpan} style={{ padding: "48px", textAlign: "center", color: "#94A3B8", fontSize: "14px" }}>
-      <Ico path={ICONS.user} size={36} color="#CBD5E1" /><br />
-      <span style={{ marginTop: "8px", display: "block" }}>{label}</span>
+    <td colSpan={colSpan} style={{ padding: "36px 16px", textAlign: "center", color: "#667085", fontSize: "13px" }}>
+      <Ico path={ICONS.user} size={28} color="#D0D5DD" /><br />
+      <span style={{ marginTop: "6px", display: "block" }}>{label}</span>
     </td>
   </tr>
 );
 
 export const Pagination = ({ next, prev, count, onNext, onPrev }) => !(next || prev) ? null : (
-  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", borderTop: "1px solid #F1F5F9" }}>
-    <button onClick={() => prev && onPrev()} disabled={!prev}
-      style={{ padding: "7px 14px", borderRadius: "8px", border: "1px solid #E2E8F0", background: "#fff", cursor: prev ? "pointer" : "not-allowed", fontSize: "13px", color: prev ? "#1E293B" : "#CBD5E1" }}>
-      ← Previous
-    </button>
-    <span style={{ fontSize: "13px", color: "#64748B" }}>{count} total</span>
-    <button onClick={() => next && onNext()} disabled={!next}
-      style={{ padding: "7px 14px", borderRadius: "8px", border: "1px solid #E2E8F0", background: "#fff", cursor: next ? "pointer" : "not-allowed", fontSize: "13px", color: next ? "#1E293B" : "#CBD5E1" }}>
-      Next →
-    </button>
+  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderTop: "1px solid #E4E7EC" }}>
+    <button className="btn btn-sm" onClick={() => prev && onPrev()} disabled={!prev}>← Previous</button>
+    <span style={{ fontSize: "12px", color: "#667085" }}>{count} total</span>
+    <button className="btn btn-sm" onClick={() => next && onNext()} disabled={!next}>Next →</button>
   </div>
 );
 
@@ -193,10 +188,10 @@ export const BranchCell = ({ branch, branches, show }) => {
     label = found ? found.code : null;
   }
   if (!label) {
-    return <span style={{ fontSize: "12px", color: "#CBD5E1" }}>—</span>;
+    return <span style={{ fontSize: "12px", color: "#98A2B3" }}>—</span>;
   }
   return (
-    <span style={{ fontFamily: "monospace", fontSize: "11px", background: "#EFF6FF", color: "#1D4ED8", padding: "2px 8px", borderRadius: "6px", fontWeight: 700 }}>
+    <span style={{ fontFamily: "monospace", fontSize: "11px", background: "#EAF1FE", color: "#175CD3", padding: "2px 7px", borderRadius: "4px", fontWeight: 600 }}>
       {label}
     </span>
   );

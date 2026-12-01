@@ -922,7 +922,8 @@ export const getAlerts = (filters = {}) => {
  * endpoint in a single request.
  *
  * @param {Object} filters - Filter options
- * @param {string} filters.date - Filter by consultation date (YYYY-MM-DD)
+ * @param {string} filters.date - Filter by the prescription's own date (YYYY-MM-DD)
+ * @param {string} filters.status - pending (default) | billed | dispensed | all
  * @param {string} filters.search - Free text search (patient/MRD/OP/doctor)
  *
  * @returns {Promise<Array>} Array of consultations with prescriptions
@@ -930,6 +931,7 @@ export const getAlerts = (filters = {}) => {
 export const getConsultationsWithRx = (filters = {}) => {
   const params = {};
   if (filters.date) params.date = filters.date;
+  if (filters.status) params.status = filters.status;
   if (filters.search) params.search = filters.search;
 
   return API.get("/pharmacist/prescriptions/", { params })

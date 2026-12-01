@@ -16,6 +16,7 @@ import {
   toArray,
 } from "../api/receptionApi";
 import ConvertDialog from "../components/ConvertDialog";
+import { AmountReceivedField, ChangeDueNotice, changePayload, receivedProblem } from "../../../components/clinical/ChangeDueParts";
 import ConfirmDialog from "../../../components/shared/ConfirmDialog";
 
 const G       = "#16A34A";
@@ -97,7 +98,7 @@ const PayBadge = ({ status, inactive }) => {
   );
 };
 
-const inp = { padding: "9px 12px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" };
+const inp = { padding: "9px 12px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" };
 const label = { fontSize: "12px", fontWeight: 600, color: "#475569", marginBottom: "5px", display: "block" };
 
 /* ─── New Prebooking form (modal) ──────────────────────────────────── */
@@ -113,6 +114,9 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
   const [requestedTime, setRequestedTime] = useState("");
   const [fee, setFee] = useState("");
   const [payNow, setPayNow] = useState(false);
+  // Stage 6C (internal): cash above the fee is remembered as change due, never printed
+  const [received, setReceived] = useState("");
+  const [changeNotice, setChangeNotice] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("CASH");
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
@@ -197,6 +201,7 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
     if (patientMode === "new" && newPatient.phone.trim() && !isValidPhone(newPatient.phone)) { setErr(PHONE_ERROR_MESSAGE); return; }
     if (!requestedDate || !requestedTime) { setErr("Requested date and time are required."); return; }
     if (payNow && !paymentMethod) { setErr("Payment method is required to pay now."); return; }
+    if (payNow && receivedProblem({ method: paymentMethod, due: consultType === "REVISIT" ? 0 : (parseFloat(fee) || 0), value: received })) { setErr("Amount received is less than the fee."); return; }
 
     const payload = {
       booking_mode: bookingMode,
@@ -204,7 +209,7 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
       requested_date: requestedDate,
       requested_time: requestedTime,
       pay_now: payNow,
-      ...(payNow && { payment_method: paymentMethod }),
+      ...(payNow && { payment_method: paymentMethod, ...changePayload({ method: paymentMethod, value: received }) }),
       // Revisit is always ₹0 — don't trust the (locked/read-only) fee
       // input, send it explicitly so a stray value can never slip through.
       consultation_fee: consultType === "REVISIT" ? 0 : (fee !== "" ? parseFloat(fee) : undefined),
@@ -225,8 +230,9 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
 
     setSaving(true);
     try {
-      await createPrebooking(payload);
+      const res = await createPrebooking(payload);
       onCreated?.();
+      if (res?.change_due_notice) { setChangeNotice(res.change_due_notice); return; }   // "Return ₹X" — close on Done
       onClose();
     } catch (e) {
       const data = e.response?.data;
@@ -238,7 +244,8 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", display: "flex", alignItems: "flex-start", justifyContent: "center", zIndex: 1000, overflowY: "auto", padding: "24px 16px" }}>
-      <div style={{ background: "#fff", borderRadius: "16px", padding: "24px", maxWidth: "560px", width: "100%", marginTop: "12px" }}>
+      <ChangeDueNotice notice={changeNotice} onClose={() => { setChangeNotice(null); onClose(); }} />
+      <div style={{ background: "#fff", borderRadius: "8px", padding: "24px", maxWidth: "560px", width: "100%", marginTop: "12px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
           <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#0F172A", margin: 0 }}>New Prebooking</h2>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748B" }}>
@@ -250,7 +257,7 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
         <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
           {["CALL", "WALKIN"].map(m => (
             <button key={m} onClick={() => setBookingMode(m)}
-              style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: "7px", padding: "10px", borderRadius: "10px", border: bookingMode === m ? `1.5px solid ${G}` : "1.5px solid #E8EDF4", background: bookingMode === m ? LIGHT_G : "#fff", color: bookingMode === m ? G : "#64748B", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+              style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: "7px", padding: "10px", borderRadius: "6px", border: bookingMode === m ? `1.5px solid ${G}` : "1.5px solid #E8EDF4", background: bookingMode === m ? LIGHT_G : "#fff", color: bookingMode === m ? G : "#64748B", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
               <Ico d={m === "CALL" ? ICONS.phone : ICONS.walk} size={14} />
               {m === "CALL" ? "Call-in" : "Walk-in"}
             </button>
@@ -274,7 +281,7 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
               onChange={e => { setPatSearch(e.target.value); setSelectedPatient(null); setConsultType("NEW"); setRevisitEligible(false); setRevisitMessage(""); }}
               placeholder="Start typing..." />
             {!selectedPatient && patSearch && filtPat.length > 0 && (
-              <div style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, background: "#fff", border: "1px solid #E8EDF4", borderRadius: "10px", marginTop: "4px", maxHeight: "220px", overflowY: "auto", boxShadow: "0 6px 20px rgba(0,0,0,0.08)" }}>
+              <div style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, background: "#fff", border: "1px solid #E8EDF4", borderRadius: "6px", marginTop: "4px", maxHeight: "220px", overflowY: "auto", boxShadow: "0 6px 20px rgba(0,0,0,0.08)" }}>
                 {filtPat.map(p => (
                   <div key={p.patient_id} onClick={() => handleSelectPatient(p)}
                     style={{ padding: "10px 14px", cursor: "pointer", borderBottom: "1px solid #F8FAFC" }}
@@ -326,13 +333,13 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
               <>
                 <div style={{ display: "flex", gap: "8px" }}>
                   <button type="button" onClick={() => handleConsultTypeChange("NEW")}
-                    style={{ flex: 1, padding: "9px", borderRadius: "9px", border: consultType === "NEW" ? `1.5px solid ${G}` : "1.5px solid #E8EDF4", background: consultType === "NEW" ? LIGHT_G : "#fff", color: consultType === "NEW" ? G : "#64748B", fontSize: "12.5px", fontWeight: 600, cursor: "pointer" }}>
+                    style={{ flex: 1, padding: "9px", borderRadius: "6px", border: consultType === "NEW" ? `1.5px solid ${G}` : "1.5px solid #E8EDF4", background: consultType === "NEW" ? LIGHT_G : "#fff", color: consultType === "NEW" ? G : "#64748B", fontSize: "12.5px", fontWeight: 600, cursor: "pointer" }}>
                     New Consultation
                   </button>
                   <button type="button" onClick={() => revisitEligible && handleConsultTypeChange("REVISIT")}
                     disabled={!revisitEligible}
                     title={revisitEligible ? "" : (revisitMessage || "No active revisit window — free revisits only apply today, tomorrow, or the day after the patient's last NEW consultation.")}
-                    style={{ flex: 1, padding: "9px", borderRadius: "9px", border: consultType === "REVISIT" ? `1.5px solid ${G}` : "1.5px solid #E8EDF4", background: consultType === "REVISIT" ? LIGHT_G : "#fff", color: !revisitEligible ? "#CBD5E1" : consultType === "REVISIT" ? G : "#64748B", fontSize: "12.5px", fontWeight: 600, cursor: revisitEligible ? "pointer" : "not-allowed" }}>
+                    style={{ flex: 1, padding: "9px", borderRadius: "6px", border: consultType === "REVISIT" ? `1.5px solid ${G}` : "1.5px solid #E8EDF4", background: consultType === "REVISIT" ? LIGHT_G : "#fff", color: !revisitEligible ? "#CBD5E1" : consultType === "REVISIT" ? G : "#64748B", fontSize: "12.5px", fontWeight: 600, cursor: revisitEligible ? "pointer" : "not-allowed" }}>
                     Free Revisit
                   </button>
                 </div>
@@ -354,7 +361,7 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
             onChange={e => { setDocSearch(e.target.value); setDocKey(""); }}
             placeholder="Search by name or specialty..." />
           {!selectedDoctor && docSearch && filtDoc.length > 0 && (
-            <div style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, background: "#fff", border: "1px solid #E8EDF4", borderRadius: "10px", marginTop: "4px", maxHeight: "220px", overflowY: "auto", boxShadow: "0 6px 20px rgba(0,0,0,0.08)" }}>
+            <div style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, background: "#fff", border: "1px solid #E8EDF4", borderRadius: "6px", marginTop: "4px", maxHeight: "220px", overflowY: "auto", boxShadow: "0 6px 20px rgba(0,0,0,0.08)" }}>
               {filtDoc.map(d => (
                 <div key={`${d.doctor_type}-${d.id}`} onClick={() => handlePickDoctor(`${d.doctor_type}-${d.id}`)}
                   style={{ padding: "10px 14px", cursor: "pointer", borderBottom: "1px solid #F8FAFC" }}
@@ -367,7 +374,7 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
             </div>
           )}
           {!selectedDoctor && docSearch && filtDoc.length === 0 && (
-            <div style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, background: "#fff", border: "1px solid #E8EDF4", borderRadius: "10px", marginTop: "4px", padding: "10px 14px", fontSize: "12.5px", color: "#94A3B8", boxShadow: "0 6px 20px rgba(0,0,0,0.08)" }}>
+            <div style={{ position: "absolute", zIndex: 10, top: "100%", left: 0, right: 0, background: "#fff", border: "1px solid #E8EDF4", borderRadius: "6px", marginTop: "4px", padding: "10px 14px", fontSize: "12.5px", color: "#94A3B8", boxShadow: "0 6px 20px rgba(0,0,0,0.08)" }}>
               No doctors match "{docSearch}"
             </div>
           )}
@@ -395,7 +402,7 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
         </div>
 
         {/* Pay now toggle */}
-        <div style={{ marginBottom: "18px", padding: "12px 14px", borderRadius: "10px", background: "#F8FAFC", border: "1px solid #F1F5F9" }}>
+        <div style={{ marginBottom: "18px", padding: "12px 14px", borderRadius: "6px", background: "#F8FAFC", border: "1px solid #F1F5F9" }}>
           <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: 600, color: "#0F172A", cursor: "pointer" }}>
             <input type="checkbox" checked={payNow} onChange={e => setPayNow(e.target.checked)} />
             Pay now
@@ -405,8 +412,10 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
               <label style={label}>Payment method</label>
               <select style={inp} value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}>
                 <option value="CASH">Cash</option>
+                <option value="CARD">Card</option>
                 <option value="UPI">UPI</option>
               </select>
+              <AmountReceivedField method={paymentMethod} due={consultType === "REVISIT" ? 0 : (parseFloat(fee) || 0)} value={received} onChange={setReceived} />
             </div>
           ) : (
             <p style={{ fontSize: "12px", color: "#94A3B8", margin: "6px 0 0" }}>Pay at visit — payment will be collected on the day, or via the Pay action below.</p>
@@ -414,11 +423,11 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
         </div>
 
         {err && (
-          <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "9px", padding: "10px 12px", marginBottom: "14px", fontSize: "13px" }}>{err}</div>
+          <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "10px 12px", marginBottom: "14px", fontSize: "13px" }}>{err}</div>
         )}
 
         <button onClick={handleSave} disabled={saving}
-          style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", background: saving ? "#D1D5DB" : G, color: "#fff", fontSize: "14px", fontWeight: 700, cursor: saving ? "not-allowed" : "pointer" }}>
+          style={{ width: "100%", padding: "12px", borderRadius: "6px", border: "none", background: saving ? "#D1D5DB" : G, color: "#fff", fontSize: "14px", fontWeight: 700, cursor: saving ? "not-allowed" : "pointer" }}>
           {saving ? "Saving…" : "Create Prebooking"}
         </button>
       </div>
@@ -504,7 +513,7 @@ export default function PreBookingsPage() {
   };
 
   const selInp = {
-    padding: "8px 12px", borderRadius: "10px", border: "1.5px solid #E8EDF4",
+    padding: "8px 12px", borderRadius: "6px", border: "1.5px solid #E8EDF4",
     fontSize: "12px", fontWeight: 600, color: "#475569", background: "#F8FAFC",
     cursor: "pointer", outline: "none",
   };
@@ -513,28 +522,28 @@ export default function PreBookingsPage() {
     <div>
       {/* Header */}
       <div style={{ marginBottom: "24px", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-        <div style={{ width: "42px", height: "42px", borderRadius: "12px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: "42px", height: "42px", borderRadius: "8px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <Ico d={ICONS.calendar} size={20} color={G} />
         </div>
         <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", marginBottom: "2px" }}>Prebookings</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "2px" }}>Prebookings</h1>
           <p style={{ fontSize: "13px", color: "#94A3B8" }}>{bookings.length} booking{bookings.length !== 1 ? "s" : ""}</p>
         </div>
         <button onClick={() => setShowNew(true)}
-          style={{ display: "flex", alignItems: "center", gap: "7px", padding: "10px 18px", borderRadius: "10px", border: "none", background: G, color: "#fff", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}>
+          style={{ display: "flex", alignItems: "center", gap: "7px", padding: "10px 18px", borderRadius: "6px", border: "none", background: G, color: "#fff", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}>
           <Ico d={ICONS.plus} size={15} color="#fff" /> New Prebooking
         </button>
       </div>
 
       {toast && (
-        <div style={{ background: toast.ok ? LIGHT_G : "#FEF2F2", border: `1px solid ${toast.ok ? "#BBF7D0" : "#FECACA"}`, color: toast.ok ? "#15803D" : "#DC2626", borderRadius: "10px", padding: "10px 16px", marginBottom: "16px", fontSize: "13px" }}>{toast.msg}</div>
+        <div style={{ background: toast.ok ? LIGHT_G : "#FEF2F2", border: `1px solid ${toast.ok ? "#BBF7D0" : "#FECACA"}`, color: toast.ok ? "#15803D" : "#DC2626", borderRadius: "6px", padding: "10px 16px", marginBottom: "16px", fontSize: "13px" }}>{toast.msg}</div>
       )}
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
       )}
 
       {/* Filters */}
-      <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
         <div style={{ padding: "14px 20px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <input type="date" value={dateFilter} onChange={e => setDateFilter(e.target.value)} style={{ ...selInp, minWidth: "140px" }} title="Filter by requested date" />
           <select value={doctorFilter} onChange={e => setDoctorFilter(e.target.value)} style={selInp}>
@@ -559,7 +568,7 @@ export default function PreBookingsPage() {
           </select>
           {(dateFilter || doctorFilter || statusFilter || modeFilter) && (
             <button onClick={() => { setDateFilter(""); setDoctorFilter(""); setStatusFilter(""); setModeFilter(""); }}
-              style={{ padding: "8px 14px", borderRadius: "9px", border: "1.5px solid #FECACA", background: "#FEF2F2", color: "#DC2626", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+              style={{ padding: "8px 14px", borderRadius: "6px", border: "1.5px solid #FECACA", background: "#FEF2F2", color: "#DC2626", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
               Clear filters
             </button>
           )}

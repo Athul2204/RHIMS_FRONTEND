@@ -18,7 +18,7 @@ const StatCard = ({ label, value, icon, accent, sub }) => (
   <div
     style={{
       background: "#fff",
-      borderRadius: "14px",
+      borderRadius: "8px",
       padding: "20px 22px",
       border: "1px solid #EEF2F7",
       boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
@@ -31,7 +31,7 @@ const StatCard = ({ label, value, icon, accent, sub }) => (
       style={{
         width: "44px",
         height: "44px",
-        borderRadius: "12px",
+        borderRadius: "8px",
         background: `${accent}14`,
         display: "flex",
         alignItems: "center",
@@ -65,7 +65,7 @@ const StatCard = ({ label, value, icon, accent, sub }) => (
       >
         {label}
       </p>
-      <p style={{ fontSize: "28px", fontWeight: 700, color: "#0F172A", lineHeight: 1.1 }}>
+      <p style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", lineHeight: 1.1 }}>
         {value ?? 0}
       </p>
       {sub && <p style={{ fontSize: "11px", color: "#94A3B8", marginTop: "3px" }}>{sub}</p>}
@@ -137,7 +137,7 @@ export default function LabDashboardPage() {
     <div style={{ padding: "24px", maxWidth: "1400px", margin: "0 auto" }}>
       {/* Header */}
       <div style={{ marginBottom: "24px" }}>
-        <h1 style={{ fontSize: "32px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
+        <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "8px" }}>
           Lab Dashboard
         </h1>
         <p style={{ fontSize: "14px", color: "#64748B" }}>
@@ -149,7 +149,7 @@ export default function LabDashboardPage() {
       <div
         style={{
           background: "#fff",
-          borderRadius: "12px",
+          borderRadius: "8px",
           border: "1px solid #EEF2F7",
           padding: "16px 20px",
           marginBottom: "24px",
@@ -231,7 +231,7 @@ export default function LabDashboardPage() {
       <div
         style={{
           background: "#fff",
-          borderRadius: "12px",
+          borderRadius: "8px",
           border: "1px solid #EEF2F7",
           overflow: "hidden",
         }}

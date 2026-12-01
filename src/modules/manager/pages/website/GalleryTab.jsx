@@ -152,7 +152,7 @@ export default function GalleryTab({ showToast }) {
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "14px" }}>
           {items.map((img, i) => (
-            <div key={img.id} style={{ border: "1px solid #F1F5F9", borderRadius: "12px", background: "#fff", overflow: "hidden" }}>
+            <div key={img.id} style={{ border: "1px solid #F1F5F9", borderRadius: "8px", background: "#fff", overflow: "hidden" }}>
               <div style={{ width: "100%", height: "140px", background: "#F1F5F9" }}>
                 <img src={toAbsoluteMediaUrl(img.image)} alt={img.caption || ""} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               </div>

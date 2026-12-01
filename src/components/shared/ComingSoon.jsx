@@ -4,7 +4,7 @@ export default function ComingSoon({ title, note }) {
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "60vh" }}>
       <div style={{ textAlign: "center", maxWidth: "380px" }}>
         <div style={{
-          width: "56px", height: "56px", borderRadius: "16px", margin: "0 auto 18px",
+          width: "56px", height: "56px", borderRadius: "8px", margin: "0 auto 18px",
           background: "#F0FDF4", border: "1px solid #BBF7D0",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>

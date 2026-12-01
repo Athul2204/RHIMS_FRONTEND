@@ -10,6 +10,7 @@ import {
   getConsultationsWithRx, 
   createBill 
 } from "../api/pharmacistApi";
+import { localDateStr } from "../../../utils/dates";
 
 const G = "#8B5CF6";
 const S = {
@@ -50,6 +51,8 @@ const ICONS = {
 // ═════════════════════════════════════════════════════════════════
 // STATUS BADGE STYLING
 // ═════════════════════════════════════════════════════════════════
+const VIEWS = [["pending", "Pending"], ["billed", "Billed, unpaid"], ["dispensed", "Dispensed"], ["all", "All"]];
+
 const getStatusStyle = (status) => {
   switch(status?.toUpperCase?.()) {
     case "PENDING":
@@ -60,12 +63,13 @@ const getStatusStyle = (status) => {
         label: "Pending",
         icon: "⏳"
       };
-    case "PARTIALLY_DISPENSED":
+    case "BILLED_UNPAID":
+    case "PARTIALLY_DISPENSED":      // old name from before Task 4
       return {
         bg: "#FED7AA",
         border: "#FDBA74",
         color: "#B45309",
-        label: "Partial",
+        label: "Billed, unpaid",     // billed but NOT dispensed
         icon: "⚠️"
       };
     case "DISPENSED":
@@ -100,7 +104,7 @@ function Toast({ msg, ok }) {
       right: 20, 
       zIndex: 9999, 
       padding: "11px 18px", 
-      borderRadius: 10, 
+      borderRadius: 6, 
       fontSize: 13, 
       fontWeight: 600, 
       background: ok ? "#F0FDF4" : "#FEF2F2", 
@@ -136,7 +140,8 @@ function RxRow({ c, onCreateBill, creating, onRefresh }) {
   const statusStyle = getStatusStyle(prescriptionStatus);
 
   const medicines = c.prescriptions?.[0]?.items || [];
-  const itemCount = medicines.length;
+  const treatment = c.treatment_items || [];          // nurse give-now / treatment orders, auto-fetched from the chart
+  const itemCount = medicines.length + treatment.length;
 
   return (
     <>
@@ -170,8 +175,15 @@ function RxRow({ c, onCreateBill, creating, onRefresh }) {
         {/* Date */}
         <div>
           <p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>
-            {new Date(c.consultation_date || new Date()).toLocaleDateString("en-IN")}
+            {new Date(c.prescriptions?.[0]?.prescription_date || c.consultation_date || new Date()).toLocaleDateString("en-IN")}
           </p>
+          {c.stay && (
+            <span style={{ display: "inline-block", marginTop: 4, padding: "2px 8px", borderRadius: 20, fontSize: 10, fontWeight: 700,
+              background: c.stay.stay_type === "OBSERVATION" ? "#FEF3C7" : "#DBEAFE",
+              color: c.stay.stay_type === "OBSERVATION" ? "#B45309" : "#1D4ED8" }}>
+              {c.stay.badge}
+            </span>
+          )}
         </div>
 
         {/* Items Count */}
@@ -323,6 +335,45 @@ function RxRow({ c, onCreateBill, creating, onRefresh }) {
             </div>
           </div>
 
+          {/* Nurse give-now / treatment orders (auto-fetched, read-only) */}
+          {treatment.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <p style={{ fontSize: 11, fontWeight: 700, color: "#15803D", textTransform: "uppercase", margin: "0 0 8px" }}>
+                Treatment orders / given by nurse ({treatment.length})
+              </p>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {treatment.map((t, idx) => (
+                  <div key={`${t.kind}-${t.completion_id ?? "s"}-${idx}`} style={{
+                    padding: "8px 10px", background: "#F0FDF4", borderRadius: 6, border: "1px solid #BBF7D0",
+                    display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8
+                  }}>
+                    <div>
+                      <p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>
+                        {t.name}
+                        <span style={{ marginLeft: 6, padding: "2px 6px", borderRadius: 4, background: "#E0F2FE", color: "#0369A1", fontSize: 10, fontWeight: 700 }}>
+                          {t.kind === "SUPPLY" ? "SUPPLY" : t.kind === "PROCEDURE" ? "PROCEDURE" : "GIVEN"}
+                        </span>
+                      </p>
+                      <p style={{ fontSize: 11, color: "#64748B", margin: "2px 0 0" }}>
+                        {t.route ? `${t.route} · ` : ""}{t.frequency ? `${t.frequency} · ` : ""}
+                        {t.given_by ? `by ${t.given_by}` : ""}
+                        {t.given_at ? ` · ${new Date(t.given_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}
+                      </p>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <p style={{ fontSize: 12, fontWeight: 700, color: "#0F172A", margin: 0 }}>
+                        {t.quantity ? `Qty ${t.quantity}` : ""}{parseFloat(t.amount || 0) > 0 ? ` · ₹${parseFloat(t.amount).toFixed(2)}` : ""}
+                      </p>
+                      <p style={{ fontSize: 11, fontWeight: 700, margin: "2px 0 0", color: t.billed ? "#15803D" : "#B91C1C" }}>
+                        {t.billed ? (t.from_open_container ? "From open container — already billed" : `Billed${t.bill_number ? ` · ${t.bill_number}` : ""}`) : "Not billed yet"}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Doctor Notes */}
           {c.prescriptions?.[0]?.notes && (
             <div style={{ marginTop: 12, padding: 10, background: "#fff", borderRadius: 6, border: "1px solid #E5E7EB" }}>
@@ -347,7 +398,8 @@ export default function PrescriptionsPage() {
   const navigate = useNavigate();
   const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState("");          // empty = no date filter (Pending shows what still needs billing)
+  const [view, setView] = useState("pending");
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(null);
   const [toast, setToast] = useState(null);
@@ -361,7 +413,7 @@ export default function PrescriptionsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getConsultationsWithRx({ date });
+      const data = await getConsultationsWithRx({ date, status: view });
       
       let list = Array.isArray(data) ? data : [];
 
@@ -384,7 +436,7 @@ export default function PrescriptionsPage() {
     } finally {
       setLoading(false);
     }
-  }, [date, search, showToast]);
+  }, [date, view, search, showToast]);
 
   useEffect(() => {
     load();
@@ -438,11 +490,11 @@ export default function PrescriptionsPage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: "#0F172A", margin: 0, letterSpacing: "-0.5px" }}>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", margin: 0, letterSpacing: "-0.5px" }}>
             Prescriptions
           </h1>
           <p style={{ fontSize: 13, color: "#94A3B8", margin: "6px 0 0" }}>
-            {loading ? "Loading prescriptions..." : `${consultations.length} prescription${consultations.length !== 1 ? "s" : ""} on ${new Date(date).toLocaleDateString("en-IN")}`}
+            {loading ? "Loading prescriptions..." : `${consultations.length} prescription${consultations.length !== 1 ? "s" : ""}${date ? ` on ${new Date(date + "T00:00:00").toLocaleDateString("en-IN")}` : ""} · ${VIEWS.find(([k]) => k === view)?.[1]}`}
           </p>
         </div>
 
@@ -459,12 +511,20 @@ export default function PrescriptionsPage() {
             />
           </div>
 
+          <select value={view} onChange={e => setView(e.target.value)} style={{ ...S.inp, width: 150 }}>
+            {VIEWS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          </select>
+
           <input
             type="date"
             value={date}
             onChange={e => setDate(e.target.value)}
             style={{ ...S.inp, width: 150 }}
           />
+          <button onClick={() => setDate(date ? "" : localDateStr())}
+            style={{ padding: "9px 12px", borderRadius: 8, border: "1.5px solid #E2E8F0", background: "#fff", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+            {date ? "Clear date" : "Today"}
+          </button>
 
           <button
             onClick={() => setRefreshTrigger(prev => prev + 1)}
@@ -525,7 +585,7 @@ export default function PrescriptionsPage() {
       </div>
 
       {/* Table Container */}
-      <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
+      <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
         {/* Column Headers */}
         <div style={{ display: "grid", gridTemplateColumns: "2fr 1.5fr 1fr 80px 100px 180px", padding: "12px 20px", background: "#F8FAFC", borderBottom: "1px solid #F1F5F9", gap: 8 }}>
           <span style={COL}>Patient</span>
@@ -548,7 +608,7 @@ export default function PrescriptionsPage() {
               <Ico d={ICONS.rx} size={28} color={G} />
             </div>
             <p style={{ fontSize: 16, fontWeight: 600, color: "#64748B", margin: 0 }}>
-              {search ? "No prescriptions match your search" : "No prescriptions found for this date"}
+              {search ? "No prescriptions match your search" : "No prescriptions in this view"}
             </p>
             <p style={{ fontSize: 13, color: "#94A3B8", margin: "8px 0 0" }}>
               {search ? "Try adjusting your search criteria" : "Check that consultations are completed with final prescriptions"}

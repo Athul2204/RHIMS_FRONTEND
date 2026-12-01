@@ -66,7 +66,7 @@ const Field = ({ label, required, children }) => (
 );
 
 const inp = {
-  width: "100%", padding: "9px 12px", borderRadius: "9px",
+  width: "100%", padding: "9px 12px", borderRadius: "6px",
   border: "1px solid #E2E8F0", fontSize: "13px", color: "#1E293B",
   outline: "none", background: "#fff", boxSizing: "border-box",
 };
@@ -86,7 +86,7 @@ const Modal = ({ title, onClose, children }) => (
   <div style={{ position: "fixed", inset: 0, zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", backdropFilter: "blur(4px)" }}>
     <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.4)" }} onClick={onClose} />
     <div style={{
-      position: "relative", background: "#fff", borderRadius: "16px",
+      position: "relative", background: "#fff", borderRadius: "8px",
       width: "100%", maxWidth: "680px", maxHeight: "90vh", overflowY: "auto",
       boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)", padding: "28px",
     }}>
@@ -103,6 +103,8 @@ const Modal = ({ title, onClose, children }) => (
 
 export default function StaffPage() {
   const { isGroupAdmin, branches, selectedBranch, listParams } = useBranchScope();
+  // the branch the staff form currently targets (Stage 8: decides how lab-staff salary works)
+  const labBranchOf = (formBranch) => branches.find((b) => b.branch_id === Number(formBranch || selectedBranch)) || (branches.length === 1 ? branches[0] : null);
   const [staff, setStaff]           = useState([]);
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState("");
@@ -117,6 +119,7 @@ export default function StaffPage() {
   const [modal, setModal]           = useState(null); // null | "add" | "edit"
   const [editTarget, setEditTarget] = useState(null);
   const [form, setForm]             = useState(EMPTY_FORM);
+  const labBranch = labBranchOf(form.branch);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError]   = useState("");
   const [toast, showToast]          = useToast();
@@ -224,9 +227,8 @@ export default function StaffPage() {
       if (!payload.user.username) delete payload.user.username;
 
       if (payload.role === "Lab Technician") {
-        // Lab Technicians are only issued login credentials to mark
-        // attendance and record their work — the hospital does not pay
-        // their salary through this system, so none of these are sent.
+        // Lab Technicians: no salary fields are collected here. At a hospital-run lab branch the MANAGER decides their
+        // salary on the Salary sheet; at a third-party-lab branch they only get a login and attendance (Stage 8, D53).
         delete payload.salary;
         delete payload.salary_type;
         delete payload.daily_rate;
@@ -311,21 +313,21 @@ export default function StaffPage() {
       {/* header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A" }}>Staff Management</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>Staff Management</h1>
           <p style={{ fontSize: "13px", color: "#64748B", marginTop: "2px" }}>{count} total records</p>
         </div>
         <button onClick={openAdd}
-          style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "10px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+          style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "6px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
           <Ico path={ICONS.plus} size={15} color="#fff" /> Add Staff
         </button>
       </div>
 
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
       )}
 
       {/* toolbar */}
-      <div style={{ background: "#fff", borderRadius: "14px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", marginBottom: "16px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", marginBottom: "16px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
         <div style={{ position: "relative", flex: "1 1 220px" }}>
           <span style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }}>
             <Ico path={ICONS.search} size={15} color="#94A3B8" />
@@ -353,7 +355,7 @@ export default function StaffPage() {
       </div>
 
       {/* table */}
-      <div style={{ background: "#fff", borderRadius: "14px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", overflow: "hidden" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", overflow: "hidden" }}>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead style={{ background: "#F8FAFC" }}>
@@ -549,7 +551,11 @@ export default function StaffPage() {
             </Field>
             {form.role === "Lab Technician" ? (
               <div style={{ gridColumn: "1/-1", background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: "8px", padding: "10px 14px", fontSize: "12px", color: "#92400E" }}>
-                Lab Technicians are only given login credentials to mark attendance and record their work — the hospital does not process their salary through this system, so no salary field is collected here.
+                {labBranch?.lab_operator === "THIRD_PARTY"
+                  ? "This branch's lab is run by a third party. This lab technician only gets login credentials to mark attendance and record their work — no salary is paid through this system."
+                  : labBranch?.lab_operator === "HOSPITAL"
+                    ? "This branch runs its own lab. The login covers attendance and work records, and the Manager decides this lab technician's salary on the Salary sheet — so no salary field is collected here."
+                    : "Lab Technicians get login credentials and attendance. Whether their salary is paid depends on who runs the lab at their branch (set on the Branches page); when the hospital runs it, the Manager decides it on the Salary sheet. No salary field is collected here."}
               </div>
             ) : (
               <>
@@ -589,11 +595,11 @@ export default function StaffPage() {
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "22px", paddingTop: "16px", borderTop: "1px solid #F1F5F9" }}>
             <button onClick={() => setModal(null)}
-              style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", fontWeight: 500, color: "#475569" }}>
+              style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", fontWeight: 500, color: "#475569" }}>
               Cancel
             </button>
             <button onClick={handleSubmit} disabled={submitting}
-              style={{ padding: "9px 22px", borderRadius: "9px", border: "none", background: submitting ? "#86EFAC" : G, cursor: submitting ? "not-allowed" : "pointer", fontSize: "13px", fontWeight: 600, color: "#fff", minWidth: "110px" }}>
+              style={{ padding: "9px 22px", borderRadius: "6px", border: "none", background: submitting ? "#86EFAC" : G, cursor: submitting ? "not-allowed" : "pointer", fontSize: "13px", fontWeight: 600, color: "#fff", minWidth: "110px" }}>
               {submitting ? "Saving…" : modal === "add" ? "Create Staff" : "Save Changes"}
             </button>
           </div>

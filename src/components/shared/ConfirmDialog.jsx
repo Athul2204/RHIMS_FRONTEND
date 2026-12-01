@@ -50,10 +50,10 @@ export default function ConfirmDialog({
     >
       <div
         onClick={e => e.stopPropagation()}
-        style={{ background: "#fff", borderRadius: "16px", padding: "24px", maxWidth: "400px", width: "100%", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.15)" }}
+        style={{ background: "#fff", borderRadius: "8px", padding: "24px", maxWidth: "400px", width: "100%", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.15)" }}
       >
         <div style={{ display: "flex", gap: "14px", alignItems: "flex-start", marginBottom: "20px" }}>
-          <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: accentBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <div style={{ width: "40px", height: "40px", borderRadius: "6px", background: accentBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <Ico d="M12 9v4 M12 17h.01 M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" size={20} color={accent} />
           </div>
           <div>
@@ -66,14 +66,14 @@ export default function ConfirmDialog({
           <button
             onClick={onClose}
             disabled={loading}
-            style={{ flex: 1, padding: "10px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer" }}
+            style={{ flex: 1, padding: "10px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer" }}
           >
             {cancelLabel}
           </button>
           <button
             onClick={onConfirm}
             disabled={loading}
-            style={{ flex: 1, padding: "10px", borderRadius: "9px", border: "none", background: loading ? "#D1D5DB" : accent, color: "#fff", fontSize: "13px", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer" }}
+            style={{ flex: 1, padding: "10px", borderRadius: "6px", border: "none", background: loading ? "#D1D5DB" : accent, color: "#fff", fontSize: "13px", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer" }}
           >
             {loading ? "Please wait…" : confirmLabel}
           </button>

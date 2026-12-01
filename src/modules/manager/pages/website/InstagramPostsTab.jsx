@@ -173,12 +173,12 @@ export default function InstagramPostsTab({ showToast }) {
       ) : (
         <div style={{ display: "grid", gap: "10px" }}>
           {items.map((p, i) => (
-            <div key={p.id} style={{ display: "flex", gap: "14px", alignItems: "center", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "12px", background: "#fff" }}>
+            <div key={p.id} style={{ display: "flex", gap: "14px", alignItems: "center", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "8px", background: "#fff" }}>
               {canReorder && (
                 <ReorderButtons index={i} total={items.length} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)} />
               )}
               {p.thumbnail && (
-                <div style={{ width: "56px", height: "56px", borderRadius: "10px", overflow: "hidden", flexShrink: 0, background: "#F1F5F9" }}>
+                <div style={{ width: "56px", height: "56px", borderRadius: "6px", overflow: "hidden", flexShrink: 0, background: "#F1F5F9" }}>
                   <img src={toAbsoluteMediaUrl(p.thumbnail)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </div>
               )}

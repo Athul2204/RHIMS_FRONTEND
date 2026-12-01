@@ -79,9 +79,9 @@ function Skeleton({ h = 110, r = 14 }) {
 function KpiCard({ icon, label, value, sub, accent = G, trend }) {
   const trendUp = trend > 0;
   return (
-    <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div style={{ width: 38, height: 38, borderRadius: 10, background: `${accent}15`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 38, height: 38, borderRadius: 6, background: `${accent}15`, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Ico d={icon} size={18} color={accent} />
         </div>
         {trend !== undefined && (
@@ -91,7 +91,7 @@ function KpiCard({ icon, label, value, sub, accent = G, trend }) {
         )}
       </div>
       <div>
-        <p style={{ fontSize: 26, fontWeight: 800, color: "#0F172A", margin: 0, lineHeight: 1.1 }}>{value}</p>
+        <p style={{ fontSize: 22, fontWeight: 800, color: "#0F172A", margin: 0, lineHeight: 1.1 }}>{value}</p>
         <p style={{ fontSize: 12, color: "#64748B", margin: "3px 0 0" }}>{label}</p>
         {sub && <p style={{ fontSize: 11, color: "#94A3B8", margin: "2px 0 0" }}>{sub}</p>}
       </div>
@@ -408,7 +408,7 @@ function BillTable({ bills, navigate }) {
         </select>
       </div>
 
-      <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #EEF2F7", overflow: "hidden" }}>
+      <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", overflow: "hidden" }}>
         {/* header */}
         <div style={{ display: "grid", gridTemplateColumns: "1.1fr 2fr 80px 110px 90px 80px 70px", padding: "9px 16px", background: "#F8FAFC", gap: 8, alignItems: "center" }}>
           <span style={{ fontSize: 10, fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.5px" }}>Bill #</span>
@@ -685,7 +685,7 @@ export default function MonthlyDispensePage() {
       {/* ── Page header ── */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0F172A", margin: 0 }}>Monthly Dispense Report</h1>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", margin: 0 }}>Monthly Dispense Report</h1>
           <p style={{ fontSize: 13, color: "#94A3B8", margin: "4px 0 0" }}>
             Full dispensing record for {MONTH_NAMES[month]} {year}
             {!loading && ` · ${allBills.length} total paid bills loaded`}
@@ -709,7 +709,7 @@ export default function MonthlyDispensePage() {
       </div>
 
       {/* ── Month navigator ── */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24, background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "14px 18px", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24, background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "14px 18px", flexWrap: "wrap" }}>
         <button onClick={prevMonth}
           style={{ width: 34, height: 34, borderRadius: 8, border: "1.5px solid #E2E8F0", background: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Ico d={ICONS.arrow_l} size={16} color="#475569" />
@@ -748,7 +748,7 @@ export default function MonthlyDispensePage() {
 
       {/* ── Error ── */}
       {error && (
-        <div style={{ padding: "12px 16px", borderRadius: 10, background: "#FEF2F2", border: "1px solid #FECACA", marginBottom: 20, fontSize: 13, color: "#B91C1C" }}>
+        <div style={{ padding: "12px 16px", borderRadius: 6, background: "#FEF2F2", border: "1px solid #FECACA", marginBottom: 20, fontSize: 13, color: "#B91C1C" }}>
           ⚠ {error}
           <button onClick={load} style={{ marginLeft: 12, fontWeight: 600, color: "#B91C1C", background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}>Retry</button>
         </div>
@@ -776,7 +776,7 @@ export default function MonthlyDispensePage() {
       </div>
 
       {/* ── Tabs ── */}
-      <div style={{ display: "flex", gap: 4, marginBottom: 20, background: "#F8FAFC", borderRadius: 10, padding: 4, width: "fit-content" }}>
+      <div style={{ display: "flex", gap: 4, marginBottom: 20, background: "#F8FAFC", borderRadius: 6, padding: 4, width: "fit-content" }}>
         <button style={TAB_STYLE(tab === "overview")}  onClick={() => setTab("overview")}>Overview</button>
         <button style={TAB_STYLE(tab === "medicines")} onClick={() => setTab("medicines")}>
           Top Medicines
@@ -792,7 +792,7 @@ export default function MonthlyDispensePage() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
 
           {/* Daily heatmap */}
-          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
+          <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>Daily activity</h2>
               <span style={{ fontSize: 11, color: "#94A3B8" }}>Revenue intensity by day</span>
@@ -801,7 +801,7 @@ export default function MonthlyDispensePage() {
           </div>
 
           {/* Payment breakdown */}
-          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
+          <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
             <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: "0 0 16px" }}>Payment methods</h2>
             <PaymentBreakdown bills={monthBills} />
             <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid #F1F5F9", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -822,7 +822,7 @@ export default function MonthlyDispensePage() {
           </div>
 
           {/* Daily bar chart */}
-          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
+          <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
               <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>Daily revenue</h2>
               <span style={{ fontSize: 11, color: "#94A3B8" }}>Every day of {MONTH_NAMES[month]}</span>
@@ -834,7 +834,7 @@ export default function MonthlyDispensePage() {
           </div>
 
           {/* Recent bills preview */}
-          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
+          <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
               <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>Recent bills</h2>
               <button onClick={() => setTab("bills")}
@@ -878,7 +878,7 @@ export default function MonthlyDispensePage() {
 
       {/* ── MEDICINES TAB ── */}
       {tab === "medicines" && !loading && (
-        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
+        <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "20px 22px" }}>
           <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: "0 0 18px" }}>
             Medicines dispensed — {MONTH_NAMES[month]} {year}
           </h2>
@@ -895,7 +895,7 @@ export default function MonthlyDispensePage() {
       {tab === "compare" && !loading && (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
           {/* 6-month revenue chart */}
-          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "20px 22px", gridColumn: "1 / -1" }}>
+          <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "20px 22px", gridColumn: "1 / -1" }}>
             <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: "0 0 18px" }}>
               6-month revenue trend
             </h2>
@@ -910,7 +910,7 @@ export default function MonthlyDispensePage() {
             { label: "Avg Bill",     cur: fmt(stats.avgBill),    prev: prevStats.count > 0 ? fmt(prevStats.revenue / prevStats.count) : "—", trend: undefined },
             { label: "Patients",     cur: stats.uniquePts,       prev: "—",                         trend: undefined },
           ].map(row => (
-            <div key={row.label} style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
+            <div key={row.label} style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
               <p style={{ fontSize: 11, fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.5px", margin: "0 0 10px" }}>{row.label}</p>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
                 <div>

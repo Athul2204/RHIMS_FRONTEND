@@ -28,7 +28,7 @@ const QUICK_LINKS = [
 ];
 
 const cardStyle = {
-  background: "#fff", borderRadius: "14px", padding: "20px 22px",
+  background: "#fff", borderRadius: "8px", padding: "20px 22px",
   border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
 };
 
@@ -44,7 +44,7 @@ function StatCard({ title, value, sub, icon, color }) {
           <p style={{ fontSize: "23px", fontWeight: 800, color, margin: 0 }}>{value}</p>
           {sub && <p style={{ fontSize: "12px", color: "#64748B", margin: "5px 0 0" }}>{sub}</p>}
         </div>
-        <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: `${color}14`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: "44px", height: "44px", borderRadius: "8px", background: `${color}14`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <span style={{ fontSize: "20px" }}>{icon}</span>
         </div>
       </div>
@@ -257,7 +257,7 @@ function RevenueSplit({ revenue }) {
       {items.map(it => {
         const d = revenue[it.key] || { amount: 0, count: 0 };
         return (
-          <div key={it.key} style={{ padding: "10px 12px", borderRadius: "10px", background: `${it.color}0C`, marginBottom: "8px" }}>
+          <div key={it.key} style={{ padding: "10px 12px", borderRadius: "6px", background: `${it.color}0C`, marginBottom: "8px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <span style={{ fontSize: "16px" }}>{it.icon}</span>
@@ -354,7 +354,7 @@ function HomeVisitSettingsCard() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button onClick={handleSave} disabled={saving}
-              style={{ padding: "8px 18px", borderRadius: "9px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "12.5px", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1 }}>
+              style={{ padding: "8px 18px", borderRadius: "6px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "12.5px", cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1 }}>
               {saving ? "Saving…" : "Save"}
             </button>
             {saved && <span style={{ fontSize: "12px", color: GREEN, fontWeight: 600 }}>✓ Saved</span>}
@@ -376,14 +376,14 @@ function QuickLinks({ navigate }) {
           key={q.path}
           onClick={() => navigate(q.path)}
           style={{
-            background: "#fff", borderRadius: "12px", border: "1px solid #E8EDF4",
+            background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4",
             padding: "16px", display: "flex", alignItems: "center", gap: "10px",
             cursor: "pointer", transition: "all 0.15s",
           }}
           onMouseEnter={e => { e.currentTarget.style.borderColor = `${q.color}55`; e.currentTarget.style.background = `${q.color}08`; }}
           onMouseLeave={e => { e.currentTarget.style.borderColor = "#E8EDF4"; e.currentTarget.style.background = "#fff"; }}
         >
-          <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: `${q.color}16`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <div style={{ width: "36px", height: "36px", borderRadius: "6px", background: `${q.color}16`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <span style={{ fontSize: "16px" }}>{q.icon}</span>
           </div>
           <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#334155" }}>{q.label}</span>
@@ -425,7 +425,7 @@ export default function ManagerDashboardPage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "22px", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 800, color: "#0F172A", margin: 0 }}>Finance Dashboard</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: 0 }}>Finance Dashboard</h1>
           <p style={{ fontSize: "13px", color: "#64748B", margin: "4px 0 0" }}>Overview of hospital revenue, expenses & profitability</p>
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -457,7 +457,7 @@ export default function ManagerDashboardPage() {
         </div>
       )}
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "10px", padding: "14px 18px", color: "#DC2626", marginBottom: "16px", fontSize: "13px" }}>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "6px", padding: "14px 18px", color: "#DC2626", marginBottom: "16px", fontSize: "13px" }}>
           {error}
         </div>
       )}

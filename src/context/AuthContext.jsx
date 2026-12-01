@@ -24,6 +24,7 @@ export const ROLE_ROUTES = {
   receptionist: "/reception",
   pharmacist: "/pharmacy",
   labtechnician: "/lab",
+  nurse: "/nurse",
   manager: "/manager",
 };
 

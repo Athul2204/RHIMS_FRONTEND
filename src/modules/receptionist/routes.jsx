@@ -9,6 +9,14 @@ import PreBookingsPage        from "./pages/PreBookingsPage";
 import PrintConsultationBillPage from "./pages/PrintConsultationBillPage";
 import PharmacyBillsPage      from "./pages/PharmacyBillsPage";
 import PrintPharmacyBillPage  from "./pages/PrintPharmacyBillPage";
+import StayServiceChargesPage from "./pages/StayServiceChargesPage";
+import StayBillsPage          from "./pages/StayBillsPage";
+import DischargesPage          from "./pages/DischargesPage";
+import PrintStayBillPage      from "./pages/PrintStayBillPage";
+import DepositsPage           from "./pages/DepositsPage";
+import ChangeDueRolePage      from "./pages/ChangeDueRolePage";
+import CreditAccountsRolePage from "./pages/CreditAccountsRolePage";
+import PrintDepositReceiptPage from "./pages/PrintDepositReceiptPage";
 
 export default function ReceptionistRoutes() {
   return (
@@ -23,6 +31,14 @@ export default function ReceptionistRoutes() {
       <Route path="pharmacy-bills/print/:billId" element={<PrintPharmacyBillPage />} />
     
       <Route path="prebookings"         element={<PreBookingsPage />} />
+      <Route path="stay-charges"        element={<StayServiceChargesPage />} />
+      <Route path="deposits"            element={<DepositsPage />} />
+      <Route path="change-due"          element={<ChangeDueRolePage />} />
+      <Route path="credit"              element={<CreditAccountsRolePage />} />
+      <Route path="deposits/receipt/:paymentId" element={<PrintDepositReceiptPage />} />
+      <Route path="stay-bills"          element={<StayBillsPage />} />
+      <Route path="discharges"          element={<DischargesPage />} />
+      <Route path="stay-bills/print/:billId" element={<PrintStayBillPage />} />
       <Route path="*"                   element={<Navigate to="/reception" replace />} />
     </Routes>
   );

@@ -22,7 +22,8 @@
 //
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { ControlledBadge } from "../../../components/clinical/MedicineAlertCards";
 import { searchMedicines } from "../api/doctorApi";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -152,6 +153,7 @@ function MedicineDropdownItem({ med, isHighlighted, onSelect, onHover }) {
               Recent
             </span>
           )}
+          {med.is_controlled && <ControlledBadge />}
           <CategoryBadge category={med.category} />
         </span>
 
@@ -186,7 +188,7 @@ function SelectedMedicineCard({ medicine, onClear, disabled }) {
     <div style={{
       border: `1.5px solid ${cfg.dot}30`,
       borderLeft: `3px solid ${cfg.dot}`,
-      borderRadius: 10,
+      borderRadius: 6,
       background: medicine.stock_status === "OUT_OF_STOCK" ? "#FEF2F2" : "#F0FDF4",
       padding: "12px 14px",
       display: "flex", alignItems: "flex-start", justifyContent: "space-between",
@@ -215,6 +217,7 @@ function SelectedMedicineCard({ medicine, onClear, disabled }) {
             <span style={{ fontSize: 14, fontWeight: 700, color: "#0F172A" }}>
               {medicine.name}
             </span>
+            {medicine.is_controlled && <ControlledBadge />}
             <CategoryBadge category={medicine.category} />
           </span>
 
@@ -327,7 +330,13 @@ export default function MedicineAutocomplete({
         const recent = recentIds.join(",");
         const data = await searchMedicines(q.trim(), recent, MAX_RESULTS);
         const list = data?.results ?? data?.data ?? (Array.isArray(data) ? data : []);
-        setResults(list.filter((m) => m.is_active !== false));
+        // Stage 2: the backend's `out_of_stock` counts only approved, unexpired, unreserved stock.
+        // It overrides the older stock_status so the existing badge is accurate. Still selectable (warning only, D16).
+        setResults(
+          list
+            .filter((m) => m.is_active !== false)
+            .map((m) => (m.out_of_stock === true ? { ...m, stock_status: "OUT_OF_STOCK" } : m))
+        );
         setSearched(true);
       } catch {
         setResults([]);
@@ -465,7 +474,7 @@ export default function MedicineAutocomplete({
               style={{
                 width: "100%",
                 padding: "9px 12px 9px 34px",
-                borderRadius: 9,
+                borderRadius: 6,
                 border: `1.5px solid ${error ? "#FCA5A5" : open ? "#16A34A" : "#E5E7EB"}`,
                 fontSize: 13,
                 color: "#1E293B",

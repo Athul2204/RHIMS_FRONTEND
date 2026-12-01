@@ -67,7 +67,7 @@ function Toast({ msg, ok }) {
   return (
     <div style={{
       position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "11px 18px",
-      borderRadius: 10, fontSize: 13, fontWeight: 600,
+      borderRadius: 6, fontSize: 13, fontWeight: 600,
       background: ok ? "#F0FDF4" : "#FEF2F2", color: ok ? "#166534" : "#B91C1C",
       border: `1px solid ${ok ? "#BBF7D0" : "#FECACA"}`,
       boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
@@ -135,7 +135,7 @@ function TestPicker({ allTests, allGroups, selectedTests, selectedGroups, onAdd,
                   style={{
                     border: checked ? `2px solid ${AMBER}` : `1.5px solid ${COLORS.gray[200]}`,
                     background: checked ? "#FFFBEB" : "#fff",
-                    borderRadius: 10, padding: "8px 12px",
+                    borderRadius: 6, padding: "8px 12px",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -193,7 +193,7 @@ function TestPicker({ allTests, allGroups, selectedTests, selectedGroups, onAdd,
       </div>
 
       <div style={{
-        border: `1.5px solid ${COLORS.gray[200]}`, borderRadius: 10,
+        border: `1.5px solid ${COLORS.gray[200]}`, borderRadius: 6,
         maxHeight: 280, overflowY: "auto", background: "#fff", marginBottom: 12,
       }}>
         {allTests.length === 0 ? (
@@ -249,7 +249,7 @@ function TestPicker({ allTests, allGroups, selectedTests, selectedGroups, onAdd,
 
       <div style={{
         display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "10px 12px", borderRadius: 10, background: COLORS.gray[50],
+        padding: "10px 12px", borderRadius: 6, background: COLORS.gray[50],
         border: `1px solid ${COLORS.gray[200]}`,
       }}>
         <span style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.gray[700] }}>
@@ -419,7 +419,7 @@ export default function WalkInLabRequestPage() {
 
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 700, color: COLORS.gray[900], marginBottom: 4 }}>
+        <h1 style={{ fontSize: 18, fontWeight: 600, color: COLORS.gray[900], marginBottom: 4 }}>
           Walk-in Lab Test
         </h1>
         <p style={{ fontSize: 13.5, color: COLORS.gray[500] }}>
@@ -430,7 +430,7 @@ export default function WalkInLabRequestPage() {
       {/* Stepper */}
       <div style={{
         display: "flex", gap: 24, marginBottom: 24, padding: "14px 18px",
-        background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 12,
+        background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 8,
       }}>
         <StepDot label="Patient & Tests" active={step === "details"} done={step !== "details"} />
         <StepDot label="Review Bill" active={step === "review"} done={step === "success"} />
@@ -440,7 +440,7 @@ export default function WalkInLabRequestPage() {
 
       {step === "details" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 12, padding: 20 }}>
+          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 8, padding: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
               <Ico d={ICONS.user} size={16} color={AMBER} />
               <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.gray[900] }}>Walk-in Patient Details</span>
@@ -474,7 +474,7 @@ export default function WalkInLabRequestPage() {
             </div>
           </div>
 
-          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 12, padding: 20 }}>
+          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 8, padding: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
               <Ico d={ICONS.flask} size={16} color={AMBER} />
               <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.gray[900] }}>Select Tests</span>
@@ -499,7 +499,7 @@ export default function WalkInLabRequestPage() {
             disabled={busy}
             style={{
               padding: "13px 20px", background: AMBER, color: "#fff", border: "none",
-              borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: busy ? "not-allowed" : "pointer",
+              borderRadius: 6, fontSize: 14, fontWeight: 700, cursor: busy ? "not-allowed" : "pointer",
               opacity: busy ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             }}
           >
@@ -510,7 +510,7 @@ export default function WalkInLabRequestPage() {
 
       {step === "review" && createdRequest && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 12, padding: 20 }}>
+          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 8, padding: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
               <div>
                 <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.gray[900] }}>
@@ -576,7 +576,7 @@ export default function WalkInLabRequestPage() {
           </div>
 
           {createdBill && createdBill.payment_status === "PAID" ? (
-            <div style={{ padding: 16, borderRadius: 10, background: "#F0FDF4", color: "#166534", fontSize: 13, fontWeight: 600, textAlign: "center" }}>
+            <div style={{ padding: 16, borderRadius: 6, background: "#F0FDF4", color: "#166534", fontSize: 13, fontWeight: 600, textAlign: "center" }}>
               This bill is already fully paid. Sample collection can proceed.
             </div>
           ) : (
@@ -584,7 +584,7 @@ export default function WalkInLabRequestPage() {
               onClick={() => setStep("payment")}
               style={{
                 padding: "13px 20px", background: AMBER, color: "#fff", border: "none",
-                borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: "pointer",
+                borderRadius: 6, fontSize: 14, fontWeight: 700, cursor: "pointer",
               }}
             >
               Proceed to Payment
@@ -595,7 +595,7 @@ export default function WalkInLabRequestPage() {
 
       {step === "payment" && createdBill && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 12, padding: 20 }}>
+          <div style={{ background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 8, padding: 20 }}>
             <div style={{ background: COLORS.gray[50], padding: 12, borderRadius: 8, marginBottom: 16 }}>
               <div style={{ fontSize: 12, color: COLORS.gray[500], marginBottom: 4 }}>Total Amount</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: COLORS.gray[900] }}>
@@ -623,7 +623,7 @@ export default function WalkInLabRequestPage() {
               onClick={() => setStep("review")}
               style={{
                 flex: 1, padding: 12, background: "#fff", color: COLORS.gray[600],
-                border: `1.5px solid ${COLORS.gray[200]}`, borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer",
+                border: `1.5px solid ${COLORS.gray[200]}`, borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
               }}
             >
@@ -634,7 +634,7 @@ export default function WalkInLabRequestPage() {
               disabled={busy}
               style={{
                 flex: 2, padding: 12, background: COLORS.success, color: "#fff", border: "none",
-                borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: busy ? "not-allowed" : "pointer",
+                borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: busy ? "not-allowed" : "pointer",
                 opacity: busy ? 0.6 : 1,
               }}
             >
@@ -646,7 +646,7 @@ export default function WalkInLabRequestPage() {
 
       {step === "success" && (
         <div style={{
-          background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 12,
+          background: "#fff", border: `1px solid ${COLORS.gray[200]}`, borderRadius: 8,
           padding: 36, textAlign: "center",
         }}>
           <div style={{
@@ -666,7 +666,7 @@ export default function WalkInLabRequestPage() {
             onClick={resetAll}
             style={{
               padding: "12px 24px", background: AMBER, color: "#fff", border: "none",
-              borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer",
+              borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: "pointer",
             }}
           >
             + New Walk-in Test

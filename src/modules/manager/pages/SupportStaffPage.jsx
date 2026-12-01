@@ -41,7 +41,7 @@ function Modal({ title, onClose, children }) {
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", backdropFilter: "blur(3px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}
       onClick={onClose}>
-      <div style={{ background: "#fff", borderRadius: "16px", width: "100%", maxWidth: "560px", maxHeight: "90vh", overflow: "auto", boxShadow: "0 20px 60px rgba(0,0,0,0.2)" }}
+      <div style={{ background: "#fff", borderRadius: "8px", width: "100%", maxWidth: "560px", maxHeight: "90vh", overflow: "auto", boxShadow: "0 20px 60px rgba(0,0,0,0.2)" }}
         onClick={e => e.stopPropagation()}>
         <div style={{ padding: "20px 24px", borderBottom: "1px solid #F1F5F9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#0F172A" }}>{title}</h2>
@@ -173,10 +173,10 @@ export default function SupportStaffPage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px", gap: "12px", flexWrap: "wrap" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 800, color: "#0F172A", margin: 0 }}>Support Staff</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: 0 }}>Support Staff</h1>
           <p style={{ fontSize: "13px", color: "#64748B", margin: "4px 0 0" }}>Manage nurses, cleaning staff & other non-EMR personnel</p>
         </div>
-        <button onClick={openCreate} style={{ padding: "9px 18px", borderRadius: "9px", background: "#6366F1", color: "#fff", border: "none", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={openCreate} style={{ padding: "9px 18px", borderRadius: "6px", background: "#6366F1", color: "#fff", border: "none", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}>
           + Add Staff
         </button>
       </div>
@@ -212,10 +212,10 @@ export default function SupportStaffPage() {
       </div>
 
       {/* Error */}
-      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "10px", padding: "12px 16px", color: "#DC2626", marginBottom: "14px", fontSize: "13px" }}>{error}</div>}
+      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "6px", padding: "12px 16px", color: "#DC2626", marginBottom: "14px", fontSize: "13px" }}>{error}</div>}
 
       {/* Table */}
-      <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
             <thead>

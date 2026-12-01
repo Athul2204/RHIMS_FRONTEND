@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   getMedicines,
   getBatches,
@@ -94,7 +95,7 @@ function Toast({ msg, ok }) {
       right: 20,
       zIndex: 9999,
       padding: "12px 18px",
-      borderRadius: 10,
+      borderRadius: 6,
       fontSize: 13,
       fontWeight: 600,
       background: ok ? "#F0FDF4" : "#FEF2F2",
@@ -289,13 +290,13 @@ function ReturnToProviderModal({ availableBatches, onClose, onSuccess }) {
   if (confirmStep) {
     return (
       <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-        <div style={{ background:"#fff", borderRadius:14, padding:24, maxWidth:460, width:"90%", maxHeight:"90vh", overflowY:"auto" }}>
+        <div style={{ background:"#fff", borderRadius: 8, padding:24, maxWidth:460, width:"90%", maxHeight:"90vh", overflowY:"auto" }}>
           <h2 style={{ fontSize:16, fontWeight:700, color:"#0F172A", margin:"0 0 6px" }}>Confirm Return &amp; Refund</h2>
           <p style={{ fontSize:12, color:COLORS.gray[500], margin:"0 0 18px" }}>
             Please check the refund amount below before sending this batch back to the provider.
           </p>
 
-          <div style={{ background:"#F8FAFC", padding:14, borderRadius:10, marginBottom:14, borderLeft:`4px solid ${COLORS.warning}` }}>
+          <div style={{ background:"#F8FAFC", padding:14, borderRadius: 6, marginBottom:14, borderLeft:`4px solid ${COLORS.warning}` }}>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
               <div>
                 <p style={{ fontSize:10, color:COLORS.gray[500], margin:0, fontWeight:600 }}>MEDICINE</p>
@@ -364,7 +365,7 @@ function ReturnToProviderModal({ availableBatches, onClose, onSuccess }) {
     }}>
       <div style={{
         background: "#fff",
-        borderRadius: 14,
+        borderRadius: 8,
         padding: 24,
         maxWidth: 500,
         width: "90%",
@@ -708,7 +709,7 @@ function EditBatchModal({ batch, onClose, onSuccess }) {
     }}>
       <div style={{
         background: "#fff",
-        borderRadius: 14,
+        borderRadius: 8,
         padding: 24,
         maxWidth: 500,
         width: "90%",
@@ -1007,13 +1008,13 @@ function AddBatchModal({ medicine, onClose, onSuccess }) {
   if (confirmStep) {
     return (
       <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-        <div style={{ background:"#fff", borderRadius:14, padding:24, maxWidth:460, width:"90%", maxHeight:"90vh", overflowY:"auto" }}>
+        <div style={{ background:"#fff", borderRadius: 8, padding:24, maxWidth:460, width:"90%", maxHeight:"90vh", overflowY:"auto" }}>
           <h2 style={{ fontSize:16, fontWeight:700, color:"#0F172A", margin:"0 0 6px" }}>Confirm Purchase Amount</h2>
           <p style={{ fontSize:12, color:COLORS.gray[500], margin:"0 0 18px" }}>
             Please check the amount below before adding this batch to stock.
           </p>
 
-          <div style={{ background:"#F8FAFC", padding:14, borderRadius:10, marginBottom:18, borderLeft:`4px solid ${COLORS.primary}` }}>
+          <div style={{ background:"#F8FAFC", padding:14, borderRadius: 6, marginBottom:18, borderLeft:`4px solid ${COLORS.primary}` }}>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
               <div>
                 <p style={{ fontSize:10, color:COLORS.gray[500], margin:0, fontWeight:600 }}>MEDICINE</p>
@@ -1081,7 +1082,7 @@ function AddBatchModal({ medicine, onClose, onSuccess }) {
     }}>
       <div style={{
         background: "#fff",
-        borderRadius: 14,
+        borderRadius: 8,
         padding: 24,
         maxWidth: 500,
         width: "90%",
@@ -1271,7 +1272,7 @@ function StatCard({ label, value, color, bg }) {
   return (
     <div style={{
       flex: "1 1 160px", background: bg || "#fff", border: `1px solid #EEF2F7`,
-      borderRadius: 12, padding: "14px 16px",
+      borderRadius: 8, padding: "14px 16px",
     }}>
       <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: COLORS.gray[500], textTransform: "uppercase", letterSpacing: 0.4 }}>
         {label}
@@ -1288,14 +1289,14 @@ function StatCard({ label, value, color, bg }) {
 // ─────────────────────────────────────────────────────────
 
 export default function StockPage() {
+  // Stock is no longer added/returned one batch at a time here: both go through bills that the manager approves.
+  const navigate = useNavigate();
   const [medicines, setMedicines] = useState([]);
   const [batches, setBatches] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedMedicine, setExpandedMedicine] = useState(null);
-  const [showAddBatch, setShowAddBatch] = useState(null);
   const [showEditBatch, setShowEditBatch] = useState(false);
   const [editingBatch, setEditingBatch] = useState(null);
-  const [returnModal, setReturnModal] = useState(null);
   const [toast, setToast] = useState({ msg: "", ok: false });
   const [loading, setLoading] = useState(false);
 
@@ -1376,7 +1377,7 @@ export default function StockPage() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Icon d={ICONS.package} size={24} color={COLORS.primary} />
             <div>
-              <h1 style={{ fontSize: 26, fontWeight: 700, color: COLORS.gray[900], margin: 0 }}>
+              <h1 style={{ fontSize: 18, fontWeight: 600, color: COLORS.gray[900], margin: 0 }}>
                 Medicine Inventory
               </h1>
               <p style={{ fontSize: 13, color: COLORS.gray[500], margin: "4px 0 0" }}>
@@ -1431,7 +1432,7 @@ export default function StockPage() {
           padding: 40,
           textAlign: "center",
           background: COLORS.gray[50],
-          borderRadius: 10
+          borderRadius: 6
         }}>
           <p style={{ color: COLORS.gray[500], margin: 0 }}>
             {medicines.length === 0 ? "No medicines found" : "No medicines match your search"}
@@ -1455,7 +1456,7 @@ export default function StockPage() {
             return (
               <div key={medicine.medicine_id} style={{
                 border: `1px solid ${COLORS.gray[200]}`,
-                borderRadius: 10,
+                borderRadius: 6,
                 overflow: "hidden",
                 background: "#fff"
               }}>
@@ -1704,7 +1705,7 @@ export default function StockPage() {
                       borderTop: `1px solid ${COLORS.gray[200]}`
                     }}>
                       <button
-                        onClick={() => setShowAddBatch(medicine)}
+                        onClick={() => navigate("/pharmacy/stock-bills?new=1")}
                         style={{
                           padding: "8px 12px",
                           background: COLORS.primary,
@@ -1716,11 +1717,11 @@ export default function StockPage() {
                           cursor: "pointer"
                         }}
                       >
-                        + Add New Batch
+                        + Add Stock (New Purchase Bill)
                       </button>
                       {activeBatches.length > 0 && (
                         <button
-                          onClick={() => setReturnModal(activeBatches.filter(b => b.status === 'ACTIVE'))}
+                          onClick={() => navigate("/pharmacy/stock-bills?tab=return&new=1")}
                           style={{
                             padding: "8px 12px",
                             background: COLORS.warning,
@@ -1745,31 +1746,6 @@ export default function StockPage() {
       )}
 
       {/* MODALS */}
-      {showAddBatch && (
-        <AddBatchModal
-          medicine={showAddBatch}
-          onClose={() => setShowAddBatch(null)}
-          onSuccess={() => {
-            setToast({ msg: "Batch added successfully!", ok: true });
-            loadMedicines();
-            loadBatches();
-            setShowAddBatch(null);
-          }}
-        />
-      )}
-
-      {returnModal && (
-        <ReturnToProviderModal
-          availableBatches={returnModal}
-          onClose={() => setReturnModal(null)}
-          onSuccess={(msg) => {
-            setToast({ msg, ok: true });
-            loadBatches();
-            setReturnModal(null);
-          }}
-        />
-      )}
-
       {showEditBatch && editingBatch && (
         <EditBatchModal
           batch={editingBatch}

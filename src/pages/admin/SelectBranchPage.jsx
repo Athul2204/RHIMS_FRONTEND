@@ -43,7 +43,7 @@ export default function SelectBranchPage() {
       <div style={{ width: "100%", maxWidth: "760px" }}>
         <div style={{ textAlign: "center", marginBottom: "28px" }}>
           <div style={{
-            width: "48px", height: "48px", borderRadius: "14px", margin: "0 auto 16px",
+            width: "48px", height: "48px", borderRadius: "8px", margin: "0 auto 16px",
             background: `${G}15`, border: `1.5px solid ${G}30`,
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
@@ -52,7 +52,7 @@ export default function SelectBranchPage() {
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
           </div>
-          <h1 style={{ fontSize: "22px", fontWeight: 800, color: "#0F172A", margin: "0 0 6px" }}>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: "0 0 6px" }}>
             Welcome back{fullName ? `, ${fullName}` : ""}
           </h1>
           <p style={{ fontSize: "14px", color: "#64748B", margin: 0 }}>
@@ -66,12 +66,12 @@ export default function SelectBranchPage() {
             onClick={() => setSelectedBranch(null)}
             style={{
               display: "flex", alignItems: "center", gap: "16px", width: "100%",
-              padding: "18px 20px", borderRadius: "14px", border: `1.5px solid ${G}30`,
+              padding: "18px 20px", borderRadius: "8px", border: `1.5px solid ${G}30`,
               background: `${G}08`, cursor: "pointer", textAlign: "left",
             }}
           >
             <div style={{
-              width: "44px", height: "44px", borderRadius: "12px", flexShrink: 0,
+              width: "44px", height: "44px", borderRadius: "8px", flexShrink: 0,
               background: `${G}18`, display: "flex", alignItems: "center", justifyContent: "center",
             }}>
               <Icon d={GLOBE_D} extra={GLOBE_EXTRA} size={20} color={G} />
@@ -89,7 +89,7 @@ export default function SelectBranchPage() {
 
           {activeBranches.length === 0 ? (
             <div style={{
-              padding: "24px", borderRadius: "14px", border: "1px dashed #E2E8F0",
+              padding: "24px", borderRadius: "8px", border: "1px dashed #E2E8F0",
               textAlign: "center", color: "#94A3B8", fontSize: "13px",
             }}>
               No branches have been added yet. Continue with "All Branches" above, then add one from the Branches page.
@@ -101,7 +101,7 @@ export default function SelectBranchPage() {
                 onClick={() => setSelectedBranch(b.branch_id)}
                 style={{
                   display: "flex", alignItems: "center", gap: "16px", width: "100%",
-                  padding: "18px 20px", borderRadius: "14px", border: "1.5px solid #E8EDF4",
+                  padding: "18px 20px", borderRadius: "8px", border: "1.5px solid #E8EDF4",
                   background: "#fff", cursor: "pointer", textAlign: "left",
                   transition: "border-color 0.15s, background 0.15s",
                 }}
@@ -109,7 +109,7 @@ export default function SelectBranchPage() {
                 onMouseLeave={e => { e.currentTarget.style.borderColor = "#E8EDF4"; e.currentTarget.style.background = "#fff"; }}
               >
                 <div style={{
-                  width: "44px", height: "44px", borderRadius: "12px", flexShrink: 0,
+                  width: "44px", height: "44px", borderRadius: "8px", flexShrink: 0,
                   background: "#F0FDF4", display: "flex", alignItems: "center", justifyContent: "center",
                 }}>
                   <Icon d={BUILDING_D} size={20} color={G} />

@@ -16,6 +16,7 @@ const DoctorDashboard = lazy(() => import("../pages/doctor/DoctorDashboard"));
 const ReceptionDashboard = lazy(() => import("../pages/receptionist/ReceptionDashboard"));
 const PharmacyDashboard = lazy(() => import("../pages/pharmacist/PharmacyDashboard"));
 const LabDashboard = lazy(() => import("../pages/lab/LabDashboard"));
+const NurseDashboard = lazy(() => import("../pages/nurse/NurseDashboard"));
 const ManagerDashboard = lazy(() => import("../pages/manager/ManagerDashboard"));
 
 // Utility pages
@@ -78,6 +79,14 @@ function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={["labtechnician"]}>
                 <LabDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/nurse/*"
+            element={
+              <ProtectedRoute allowedRoles={["nurse"]}>
+                <NurseDashboard />
               </ProtectedRoute>
             }
           />

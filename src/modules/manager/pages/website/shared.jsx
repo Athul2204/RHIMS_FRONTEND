@@ -19,7 +19,7 @@ export function Modal({ title, onClose, children, maxWidth = "560px" }) {
     >
       <div
         style={{
-          background: "#fff", borderRadius: "16px", width: "100%", maxWidth,
+          background: "#fff", borderRadius: "8px", width: "100%", maxWidth,
           maxHeight: "90vh", overflow: "auto", boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
         }}
         onClick={(e) => e.stopPropagation()}
@@ -210,7 +210,7 @@ export function PhotoUploadField({ currentUrl, file, removed, onSelect, onRemove
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
       <div style={{
-        width: "64px", height: "64px", borderRadius: "10px", overflow: "hidden", flexShrink: 0,
+        width: "64px", height: "64px", borderRadius: "6px", overflow: "hidden", flexShrink: 0,
         background: "#F1F5F9", border: "1px solid #E2E8F0",
         display: "flex", alignItems: "center", justifyContent: "center", color: "#CBD5E1",
       }}>
@@ -432,7 +432,7 @@ export function AlphabetListField({ value, onChange }) {
       {entries.length > 0 && (
         <div style={{ display: "grid", gap: "10px", marginBottom: "10px" }}>
           {entries.map((entry, i) => (
-            <div key={i} style={{ border: "1px solid #E2E8F0", borderRadius: "9px", padding: "10px", background: "#fff" }}>
+            <div key={i} style={{ border: "1px solid #E2E8F0", borderRadius: "6px", padding: "10px", background: "#fff" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
                 {entries.length > 1 && (
                   <ReorderButtons index={i} total={entries.length} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)} />
@@ -527,7 +527,7 @@ export function SubsectionsField({ value, onChange }) {
               ? sub.list_type
               : (hasAlphabetList ? "alphabet" : "bullets");
             return (
-              <div key={i} style={{ border: "1px solid #F1F5F9", borderRadius: "10px", padding: "12px", background: "#F8FAFC" }}>
+              <div key={i} style={{ border: "1px solid #F1F5F9", borderRadius: "6px", padding: "12px", background: "#F8FAFC" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
                   {subsections.length > 1 && (
                     <ReorderButtons index={i} total={subsections.length} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)} />
@@ -640,12 +640,12 @@ export function LinkPreviewCard({ url, label, icon, caption }) {
       rel="noreferrer"
       style={{
         display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px",
-        borderRadius: "10px", border: "1px solid #E2E8F0", background: "#F8FAFC",
+        borderRadius: "6px", border: "1px solid #E2E8F0", background: "#F8FAFC",
         textDecoration: "none", minWidth: 0,
       }}
     >
       <div style={{
-        width: "40px", height: "40px", borderRadius: "9px", flexShrink: 0,
+        width: "40px", height: "40px", borderRadius: "6px", flexShrink: 0,
         background: "#fff", border: "1px solid #E2E8F0",
         display: "flex", alignItems: "center", justifyContent: "center", fontSize: "18px",
       }}>

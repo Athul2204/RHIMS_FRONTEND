@@ -53,7 +53,7 @@ const Modal = ({ title, children, onClose }) => (
     padding: "20px", zIndex: 1000, backdropFilter: "blur(4px)",
   }}>
     <div style={{
-      background: "#fff", borderRadius: "16px", width: "100%",
+      background: "#fff", borderRadius: "8px", width: "100%",
       maxWidth: "640px", padding: "24px",
       boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)",
       maxHeight: "90vh", display: "flex", flexDirection: "column",
@@ -309,7 +309,7 @@ export default function ManagersPage() {
       {/* ── Header ── */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A", margin: 0 }}>Managers</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: 0 }}>Managers</h1>
           <p style={{ fontSize: "13px", color: "#64748B", marginTop: "3px", margin: "3px 0 0" }}>
             {count} manager{count !== 1 ? "s" : ""} total
           </p>
@@ -317,7 +317,7 @@ export default function ManagersPage() {
         <button onClick={openAdd} style={{
           display: "flex", alignItems: "center", gap: "7px",
           background: ACCENT, color: "#fff", border: "none",
-          borderRadius: "10px", padding: "10px 18px",
+          borderRadius: "6px", padding: "10px 18px",
           fontSize: "13px", fontWeight: 600, cursor: "pointer",
         }}>
           <Ico path={ICONS.plus} size={15} color="#fff" /> Add Manager
@@ -326,14 +326,14 @@ export default function ManagersPage() {
 
       {/* ── Error ── */}
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>
           {error}
         </div>
       )}
 
       {/* ── Toolbar ── */}
       <div style={{
-        background: "#fff", borderRadius: "14px", padding: "14px 16px",
+        background: "#fff", borderRadius: "8px", padding: "14px 16px",
         border: "1px solid #F1F5F9", marginBottom: "16px",
         display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap",
       }}>
@@ -359,12 +359,12 @@ export default function ManagersPage() {
       {loading ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(290px,1fr))", gap: "16px" }}>
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} style={{ height: "180px", borderRadius: "14px", background: "#E2E8F0", animation: "pulse 1.5s infinite" }} />
+            <div key={i} style={{ height: "180px", borderRadius: "8px", background: "#E2E8F0", animation: "pulse 1.5s infinite" }} />
           ))}
         </div>
       ) : displayed.length === 0 ? (
-        <div style={{ background: "#fff", borderRadius: "14px", padding: "64px", textAlign: "center", border: "1px solid #F1F5F9" }}>
-          <div style={{ fontSize: "32px", marginBottom: "12px" }}>👔</div>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "64px", textAlign: "center", border: "1px solid #F1F5F9" }}>
+          <div style={{ fontSize: "24px", marginBottom: "12px" }}>👔</div>
           <p style={{ color: "#94A3B8", fontSize: "14px", margin: 0 }}>No managers found.</p>
           <p style={{ color: "#CBD5E1", fontSize: "13px", marginTop: "6px" }}>Add a manager using the button above.</p>
         </div>
@@ -372,7 +372,7 @@ export default function ManagersPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(290px,1fr))", gap: "16px" }}>
           {displayed.map(m => (
             <div key={m.id} style={{
-              background: "#fff", borderRadius: "14px", padding: "20px",
+              background: "#fff", borderRadius: "8px", padding: "20px",
               border: `1px solid ${m.is_active ? "#F1F5F9" : "#FEE2E2"}`,
               boxShadow: "0 1px 3px rgba(0,0,0,0.07)",
             }}>
@@ -380,7 +380,7 @@ export default function ManagersPage() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "14px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                   <div style={{
-                    width: "44px", height: "44px", borderRadius: "12px",
+                    width: "44px", height: "44px", borderRadius: "8px",
                     background: "#FFEDD5", display: "flex", alignItems: "center",
                     justifyContent: "center", fontSize: "17px", fontWeight: 700, color: ACCENT,
                   }}>
@@ -454,11 +454,11 @@ export default function ManagersPage() {
       {(next || prev) && (
         <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "20px" }}>
           <button onClick={() => prev && load(prev)} disabled={!prev}
-            style={{ padding: "8px 18px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: prev ? "pointer" : "not-allowed", fontSize: "13px" }}>
+            style={{ padding: "8px 18px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: prev ? "pointer" : "not-allowed", fontSize: "13px" }}>
             ← Previous
           </button>
           <button onClick={() => next && load(next)} disabled={!next}
-            style={{ padding: "8px 18px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: next ? "pointer" : "not-allowed", fontSize: "13px" }}>
+            style={{ padding: "8px 18px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: next ? "pointer" : "not-allowed", fontSize: "13px" }}>
             Next →
           </button>
         </div>
@@ -551,11 +551,11 @@ export default function ManagersPage() {
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "20px", paddingTop: "16px", borderTop: "1px solid #F1F5F9", flexShrink: 0 }}>
             <button onClick={() => setModal(null)} style={{
-              padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0",
+              padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0",
               background: "#fff", cursor: "pointer", fontSize: "13px", color: "#475569",
             }}>Cancel</button>
             <button onClick={handleSubmit} disabled={submitting} style={{
-              padding: "9px 22px", borderRadius: "9px", border: "none",
+              padding: "9px 22px", borderRadius: "6px", border: "none",
               background: submitting ? "#FED7AA" : ACCENT,
               cursor: submitting ? "not-allowed" : "pointer",
               fontSize: "13px", fontWeight: 600, color: "#fff",
@@ -584,7 +584,7 @@ export default function ManagersPage() {
               <div style={{ fontSize: "12px", fontWeight: 600, color: "#64748B", marginBottom: "8px" }}>Home branch</div>
               <div style={{
                 display: "flex", alignItems: "center", gap: "8px",
-                padding: "9px 12px", borderRadius: "9px",
+                padding: "9px 12px", borderRadius: "6px",
                 background: "#F8FAFC", border: "1px solid #E8EDF4",
                 fontSize: "13px", fontWeight: 600, color: "#475569",
               }}>
@@ -610,7 +610,7 @@ export default function ManagersPage() {
                   {accessGrants.map(g => (
                     <div key={g.id} style={{
                       display: "flex", alignItems: "center", justifyContent: "space-between",
-                      padding: "9px 12px", borderRadius: "9px",
+                      padding: "9px 12px", borderRadius: "6px",
                       background: "#F0FDF4", border: "1px solid #BBF7D0",
                     }}>
                       <span style={{ fontSize: "13px", fontWeight: 600, color: "#15803D" }}>
@@ -657,7 +657,7 @@ export default function ManagersPage() {
                   onClick={handleGrantAccess}
                   disabled={!accessAdding || accessBusy}
                   style={{
-                    padding: "9px 18px", borderRadius: "9px", border: "none",
+                    padding: "9px 18px", borderRadius: "6px", border: "none",
                     background: !accessAdding || accessBusy ? "#BFDBFE" : "#2563EB",
                     cursor: !accessAdding || accessBusy ? "not-allowed" : "pointer",
                     fontSize: "13px", fontWeight: 600, color: "#fff", whiteSpace: "nowrap",
@@ -671,7 +671,7 @@ export default function ManagersPage() {
 
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "20px", paddingTop: "16px", borderTop: "1px solid #F1F5F9", flexShrink: 0 }}>
             <button onClick={closeAccess} style={{
-              padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0",
+              padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0",
               background: "#fff", cursor: "pointer", fontSize: "13px", color: "#475569",
             }}>Close</button>
           </div>

@@ -111,12 +111,12 @@ export default function AppointmentsPage() {
   });
 
   const srchInp = {
-    padding: "8px 12px 8px 36px", borderRadius: "10px", border: "1.5px solid #E8EDF4",
+    padding: "8px 12px 8px 36px", borderRadius: "6px", border: "1.5px solid #E8EDF4",
     fontSize: "13px", color: "#475569", background: "#F8FAFC", outline: "none",
     boxSizing: "border-box", width: "100%",
   };
   const selInp = {
-    padding: "8px 12px", borderRadius: "10px", border: "1.5px solid #E8EDF4",
+    padding: "8px 12px", borderRadius: "6px", border: "1.5px solid #E8EDF4",
     fontSize: "12px", fontWeight: 600, color: "#475569", background: "#F8FAFC",
     cursor: "pointer", outline: "none",
   };
@@ -125,26 +125,26 @@ export default function AppointmentsPage() {
     <div>
       {/* Header */}
       <div style={{ marginBottom: "24px", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-        <div style={{ width: "42px", height: "42px", borderRadius: "12px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: "42px", height: "42px", borderRadius: "8px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <Ico d={ICONS.calendar} size={20} color={G} />
         </div>
         <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", marginBottom: "2px" }}>Schedule</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "2px" }}>Schedule</h1>
           <p style={{ fontSize: "13px", color: "#94A3B8" }}>{todayStr} · {count} consultation{count !== 1 ? "s" : ""}</p>
         </div>
         <button
           onClick={() => load()}
-          style={{ display: "flex", alignItems: "center", gap: "7px", padding: "9px 16px", borderRadius: "10px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+          style={{ display: "flex", alignItems: "center", gap: "7px", padding: "9px 16px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
           <Ico d={ICONS.refresh} size={14} color="#475569" /> Refresh
         </button>
       </div>
 
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
       )}
 
       {/* Table Card */}
-      <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
 
         {/* Toolbar */}
         <div style={{ padding: "14px 20px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
@@ -181,7 +181,7 @@ export default function AppointmentsPage() {
           {(dateFilter || statusFilter) && (
             <button
               onClick={() => { setDateFilter(""); setStatusFilter(""); }}
-              style={{ padding: "8px 14px", borderRadius: "9px", border: "1.5px solid #FECACA", background: "#FEF2F2", color: "#DC2626", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+              style={{ padding: "8px 14px", borderRadius: "6px", border: "1.5px solid #FECACA", background: "#FEF2F2", color: "#DC2626", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
               Clear filters
             </button>
           )}
@@ -260,11 +260,11 @@ export default function AppointmentsPage() {
       {(next || prev) && (
         <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "20px" }}>
           <button onClick={() => prev && load(prev)} disabled={!prev}
-            style={{ padding: "8px 18px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", cursor: prev ? "pointer" : "not-allowed", fontSize: "13px", color: "#475569" }}>
+            style={{ padding: "8px 18px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", cursor: prev ? "pointer" : "not-allowed", fontSize: "13px", color: "#475569" }}>
             ← Previous
           </button>
           <button onClick={() => next && load(next)} disabled={!next}
-            style={{ padding: "8px 18px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", cursor: next ? "pointer" : "not-allowed", fontSize: "13px", color: "#475569" }}>
+            style={{ padding: "8px 18px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", cursor: next ? "pointer" : "not-allowed", fontSize: "13px", color: "#475569" }}>
             Next →
           </button>
         </div>

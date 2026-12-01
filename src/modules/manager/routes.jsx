@@ -14,9 +14,21 @@ const BillsPage                = lazy(() => import("./pages/BillsPage"));
 const ExpensesPage             = lazy(() => import("./pages/ExpensesPage"));
 const IncomePage               = lazy(() => import("./pages/IncomePage"));
 const DealersPage              = lazy(() => import("./pages/DealersPage"));
+const StockApprovalsPage       = lazy(() => import("./pages/StockApprovalsPage"));
 const ProceduresPage           = lazy(() => import("./pages/ProceduresPage"));
 const BillingDepartmentsPage   = lazy(() => import("./pages/BillingDepartmentsPage"));
 const WebsiteManagementPage    = lazy(() => import("./pages/WebsiteManagementPage"));
+const LateEntriesPage          = lazy(() => import("./pages/LateEntriesPage"));
+const ControlledRegisterPage   = lazy(() => import("./pages/ControlledRegisterPage"));
+const ShortagesPage            = lazy(() => import("./pages/ShortagesPage"));
+const RefundApprovalsPage      = lazy(() => import("./pages/RefundApprovalsPage"));
+const ChangeDueRolePage        = lazy(() => import("./pages/ChangeDueRolePage"));
+const CreditApprovalsPage      = lazy(() => import("./pages/CreditApprovalsPage"));
+const WaiverApprovalsPage      = lazy(() => import("./pages/WaiverApprovalsPage"));
+const LabMoneyPage = lazy(() => import("./pages/LabMoneyPage"));
+const CreditAccountsRolePage   = lazy(() => import("./pages/CreditAccountsRolePage"));
+const ReconciliationPage       = lazy(() => import("./pages/ReconciliationPage"));
+const ExceptionReportPage      = lazy(() => import("./pages/ExceptionReportPage"));
 
 function RouteFallback() {
   return (
@@ -32,13 +44,25 @@ export default function ManagerRoutes() {
       <Routes>
         <Route index                  element={<ManagerDashboardPage />} />
         <Route path="support-staff"   element={<SupportStaffPage />} />
+        <Route path="late-entries"    element={<LateEntriesPage />} />
+        <Route path="controlled-drugs" element={<ControlledRegisterPage />} />
+        <Route path="shortages"       element={<ShortagesPage />} />
+        <Route path="refunds"         element={<RefundApprovalsPage />} />
+        <Route path="change-due"      element={<ChangeDueRolePage />} />
+        <Route path="credit-approvals" element={<CreditApprovalsPage />} />
+        <Route path="waiver-approvals" element={<WaiverApprovalsPage />} />
+        <Route path="credit"          element={<CreditAccountsRolePage />} />
+        <Route path="reconciliation"  element={<ReconciliationPage />} />
+        <Route path="exception-report" element={<ExceptionReportPage />} />
         <Route path="attendance"      element={<AttendancePage />} />
         <Route path="leaves"          element={<LeavePage />} />
         <Route path="salary"          element={<SalaryPage />} />
         <Route path="bills"           element={<BillsPage />} />
         <Route path="expenses"        element={<ExpensesPage />} />
+        <Route path="lab-money"       element={<LabMoneyPage />} />
         <Route path="income"          element={<IncomePage />} />
         <Route path="dealers"         element={<DealersPage />} />
+        <Route path="stock-approvals" element={<StockApprovalsPage />} />
         <Route path="procedures"      element={<ProceduresPage />} />
         <Route path="billing-departments" element={<BillingDepartmentsPage />} />
         <Route path="website"         element={<WebsiteManagementPage />} />

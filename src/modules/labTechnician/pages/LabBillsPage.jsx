@@ -74,7 +74,7 @@ function BillModal({ bill, onClose, onSaved }) {
           onClick={(e) => e.stopPropagation()}
           style={{
             background: "#fff",
-            borderRadius: "12px",
+            borderRadius: "8px",
             padding: "24px",
             maxWidth: "500px",
             width: "100%",
@@ -173,7 +173,7 @@ function BillModal({ bill, onClose, onSaved }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           background: "#fff",
-          borderRadius: "12px",
+          borderRadius: "8px",
           padding: "24px",
           maxWidth: "500px",
           width: "100%",
@@ -432,7 +432,7 @@ export default function LabBillsPage() {
     <div style={{ padding: "24px", maxWidth: "1400px", margin: "0 auto" }}>
       {/* Header */}
       <div style={{ marginBottom: "24px" }}>
-        <h1 style={{ fontSize: "32px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
+        <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "8px" }}>
           Lab Bills
         </h1>
         <p style={{ fontSize: "14px", color: "#64748B" }}>
@@ -441,7 +441,7 @@ export default function LabBillsPage() {
       </div>
 
       {/* Date filters — period presets + calendar picker, same pattern as the Manager's Bills page */}
-      <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #EEF2F7", padding: "16px 20px", marginBottom: "20px" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #EEF2F7", padding: "16px 20px", marginBottom: "20px" }}>
         <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "flex-end" }}>
           <div>
             <label style={{ display: "block", fontSize: "11px", fontWeight: 600, color: "#374151", marginBottom: "4px", textTransform: "uppercase" }}>Period</label>
@@ -522,7 +522,7 @@ export default function LabBillsPage() {
         <div
           style={{
             background: "#fff",
-            borderRadius: "12px",
+            borderRadius: "8px",
             border: "1px solid #EEF2F7",
             overflow: "hidden",
           }}

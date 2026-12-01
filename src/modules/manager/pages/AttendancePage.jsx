@@ -62,7 +62,7 @@ function Modal({ title, onClose, children, wide }) {
       onClick={onClose}
     >
       <div
-        style={{ background: "#fff", borderRadius: "16px", width: "100%", maxWidth: wide ? "720px" : "520px", maxHeight: "90vh", overflow: "auto", boxShadow: "0 24px 80px rgba(0,0,0,0.22)" }}
+        style={{ background: "#fff", borderRadius: "8px", width: "100%", maxWidth: wide ? "720px" : "520px", maxHeight: "90vh", overflow: "auto", boxShadow: "0 24px 80px rgba(0,0,0,0.22)" }}
         onClick={e => e.stopPropagation()}
       >
         <div style={{ padding: "18px 24px", borderBottom: "1px solid #F1F5F9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -190,7 +190,7 @@ function SearchableStaffSelect({ staff, value, onChange, placeholder = "Search s
       {open && (
         <div style={{
           position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0,
-          background: "#fff", border: "1px solid #E2E8F0", borderRadius: "10px",
+          background: "#fff", border: "1px solid #E2E8F0", borderRadius: "6px",
           maxHeight: "240px", overflowY: "auto", zIndex: 30,
           boxShadow: "0 12px 32px rgba(15,23,42,0.16)",
         }}>
@@ -275,7 +275,7 @@ function BulkMarkModal({ onClose, onDone }) {
         </div>
       </div>
       {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "8px", padding: "10px 14px", color: "#DC2626", fontSize: "13px", marginBottom: "12px" }}>{error}</div>}
-      <div style={{ maxHeight: "400px", overflowY: "auto", border: "1px solid #E2E8F0", borderRadius: "10px" }}>
+      <div style={{ maxHeight: "400px", overflowY: "auto", border: "1px solid #E2E8F0", borderRadius: "6px" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
           <thead style={{ position: "sticky", top: 0, background: "#F8FAFC", zIndex: 1 }}>
             <tr>
@@ -314,8 +314,8 @@ function BulkMarkModal({ onClose, onDone }) {
         </table>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "20px" }}>
-        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
-        <button onClick={handleSubmit} disabled={saving} style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: saving ? 0.7 : 1 }}>
+        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
+        <button onClick={handleSubmit} disabled={saving} style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: saving ? 0.7 : 1 }}>
           {saving ? "Saving…" : "Save Attendance"}
         </button>
       </div>
@@ -376,8 +376,8 @@ function MarkModal({ onClose, onDone }) {
         <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={3} placeholder="Optional note…" style={{ ...inp, resize: "vertical" }} />
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
-        <button onClick={handleSubmit} disabled={saving || !form.id} style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: (saving || !form.id) ? 0.6 : 1 }}>
+        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
+        <button onClick={handleSubmit} disabled={saving || !form.id} style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: (saving || !form.id) ? 0.6 : 1 }}>
           {saving ? "Saving…" : "Mark Attendance"}
         </button>
       </div>
@@ -423,16 +423,16 @@ export default function AttendancePage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "22px", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 800, color: "#0F172A", margin: 0 }}>Attendance Management</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: 0 }}>Attendance Management</h1>
           <p style={{ fontSize: "13px", color: "#64748B", margin: "4px 0 0" }}>Track and manage daily attendance for all staff</p>
         </div>
         <div style={{ display: "flex", gap: "8px" }}>
           <button onClick={() => setShowMark(true)}
-            style={{ padding: "9px 16px", borderRadius: "9px", border: `1.5px solid ${ACCENT}`, background: "#fff", color: ACCENT, fontWeight: 700, fontSize: "13px", cursor: "pointer" }}>
+            style={{ padding: "9px 16px", borderRadius: "6px", border: `1.5px solid ${ACCENT}`, background: "#fff", color: ACCENT, fontWeight: 700, fontSize: "13px", cursor: "pointer" }}>
             + Mark Individual
           </button>
           <button onClick={() => setShowBulk(true)}
-            style={{ padding: "9px 16px", borderRadius: "9px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer" }}>
+            style={{ padding: "9px 16px", borderRadius: "6px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer" }}>
             📋 Bulk Mark
           </button>
         </div>
@@ -471,17 +471,17 @@ export default function AttendancePage() {
             </div>
           </div>
 
-          {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "10px", padding: "12px 16px", color: "#DC2626", fontSize: "13px", marginBottom: "16px" }}>{error}</div>}
+          {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "6px", padding: "12px 16px", color: "#DC2626", fontSize: "13px", marginBottom: "16px" }}>{error}</div>}
 
           {loading ? (
             <div style={{ textAlign: "center", padding: "60px", color: "#94A3B8" }}>Loading attendance…</div>
           ) : records.length === 0 ? (
-            <div style={{ background: "#fff", borderRadius: "12px", padding: "48px", textAlign: "center", border: "1px solid #E8EDF4" }}>
+            <div style={{ background: "#fff", borderRadius: "8px", padding: "48px", textAlign: "center", border: "1px solid #E8EDF4" }}>
               <p style={{ fontSize: "14px", color: "#94A3B8", margin: 0 }}>No attendance records for this date.</p>
               <p style={{ fontSize: "12px", color: "#CBD5E1", margin: "6px 0 0" }}>Use "Bulk Mark" to record attendance for all staff at once.</p>
             </div>
           ) : (
-            <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E8EDF4", overflow: "hidden" }}>
+            <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden" }}>
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
                   <thead>
@@ -526,7 +526,7 @@ export default function AttendancePage() {
               {years.map(y => <option key={y}>{y}</option>)}
             </select>
           </div>
-          <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E8EDF4", padding: "4px", overflow: "hidden" }}>
+          <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", padding: "4px", overflow: "hidden" }}>
             <SummaryTab month={month} year={year} />
           </div>
         </>

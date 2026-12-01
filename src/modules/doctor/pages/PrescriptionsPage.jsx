@@ -123,7 +123,7 @@ function Toast({ toast }) {
   return (
     <div style={{
       position: "fixed", top: 20, right: 20, zIndex: 4000,
-      padding: "11px 16px", borderRadius: 10, fontSize: 13, fontWeight: 600,
+      padding: "11px 16px", borderRadius: 6, fontSize: 13, fontWeight: 600,
       background: toast.ok ? "#F0FDF4" : "#FEF2F2",
       color:      toast.ok ? "#166534" : "#B91C1C",
       border: `1px solid ${toast.ok ? "#BBF7D0" : "#FECACA"}`,
@@ -268,7 +268,7 @@ function MedicineAutocomplete({ value, onChange, recentIds = [], error, disabled
     return (
       <div style={{
         border: `1.5px solid ${cfg.dot}40`, borderLeft: `3px solid ${cfg.dot}`,
-        borderRadius: 10,
+        borderRadius: 6,
         background: value.stock_status === "OUT_OF_STOCK" ? "#FEF2F2" : "#F0FDF4",
         padding: "12px 14px",
         display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10,
@@ -610,7 +610,7 @@ function AddItemModal({ prescriptionId, onClose, onAdded }) {
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.45)", backdropFilter: "blur(3px)" }} onClick={onClose} />
 
       <div style={{
-        position: "relative", background: "#fff", borderRadius: 16,
+        position: "relative", background: "#fff", borderRadius: 8,
         width: "100%", maxWidth: 540, margin: "0 16px",
         boxShadow: "0 24px 64px rgba(0,0,0,0.18)", zIndex: 1,
         maxHeight: "94vh", display: "flex", flexDirection: "column",
@@ -619,7 +619,7 @@ function AddItemModal({ prescriptionId, onClose, onAdded }) {
         {/* Header */}
         <div style={{ padding: "18px 24px 14px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 9, background: "#F0FDF4", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 32, height: 32, borderRadius: 6, background: "#F0FDF4", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Ico d="M9 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z M13 2v6h6 M12 11v6 M9 14h6" size={15} color={G} />
             </div>
             <div>
@@ -657,7 +657,7 @@ function AddItemModal({ prescriptionId, onClose, onAdded }) {
 
           {/* Route (auto from master, read-only by default) */}
           {selectedMed && (
-            <div style={{ padding: "10px 14px", borderRadius: 10, background: form.is_route_overridden ? "#FFF7ED" : "#F0FDF4", border: `1px solid ${form.is_route_overridden ? "#FED7AA" : "#BBF7D0"}` }}>
+            <div style={{ padding: "10px 14px", borderRadius: 6, background: form.is_route_overridden ? "#FFF7ED" : "#F0FDF4", border: `1px solid ${form.is_route_overridden ? "#FED7AA" : "#BBF7D0"}` }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <Ico d="M17 8l4 4m0 0l-4 4m4-4H3" size={14} color={form.is_route_overridden ? "#C2410C" : G} />
@@ -715,7 +715,7 @@ function AddItemModal({ prescriptionId, onClose, onAdded }) {
 
           {/* PRN / SOS specific fields */}
           {form.frequency === "SOS" && (
-            <div style={{ padding: "12px 14px", borderRadius: 10, background: "#FFFBEB", border: "1px solid #FDE68A" }}>
+            <div style={{ padding: "12px 14px", borderRadius: 6, background: "#FFFBEB", border: "1px solid #FDE68A" }}>
               <div style={{ fontSize: 11.5, fontWeight: 700, color: "#C2410C", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
                 <Ico d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" size={13} color="#C2410C" />
                 As Needed (PRN) — Additional Fields Required
@@ -802,11 +802,11 @@ function AddItemModal({ prescriptionId, onClose, onAdded }) {
         {/* Footer */}
         <div style={{ padding: "14px 24px 20px", borderTop: "1px solid #F1F5F9", display: "flex", justifyContent: "flex-end", gap: 10, flexShrink: 0 }}>
           <button onClick={onClose}
-            style={{ padding: "9px 20px", borderRadius: 9, border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+            style={{ padding: "9px 20px", borderRadius: 6, border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
             Cancel
           </button>
           <button onClick={handleSave} disabled={saving}
-            style={{ padding: "9px 20px", borderRadius: 9, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.75 : 1, boxShadow: "0 2px 8px #16a34a33" }}>
+            style={{ padding: "9px 20px", borderRadius: 6, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.75 : 1, boxShadow: "none" }}>
             {saving ? "Adding…" : "Add Item"}
           </button>
         </div>
@@ -836,7 +836,7 @@ function NewPrescriptionModal({ consultationId, onClose, onCreated }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.45)", backdropFilter: "blur(3px)" }} onClick={onClose} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: 16, width: "100%", maxWidth: 400, margin: "0 16px", boxShadow: "0 24px 64px rgba(0,0,0,0.18)", zIndex: 1 }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: 8, width: "100%", maxWidth: 400, margin: "0 16px", boxShadow: "0 24px 64px rgba(0,0,0,0.18)", zIndex: 1 }}>
         <div style={{ padding: "18px 24px 14px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0F172A" }}>New Prescription</h3>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#94A3B8", padding: 4 }}>
@@ -850,9 +850,9 @@ function NewPrescriptionModal({ consultationId, onClose, onCreated }) {
             value={notes} onChange={e => setNotes(e.target.value)} />
         </div>
         <div style={{ padding: "14px 24px 20px", borderTop: "1px solid #F1F5F9", display: "flex", justifyContent: "flex-end", gap: 10 }}>
-          <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: 9, border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+          <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: 6, border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
           <button onClick={handleSave} disabled={saving}
-            style={{ padding: "9px 20px", borderRadius: 9, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.75 : 1, boxShadow: "0 2px 8px #16a34a33" }}>
+            style={{ padding: "9px 20px", borderRadius: 6, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.75 : 1, boxShadow: "none" }}>
             {saving ? "Creating…" : "Create"}
           </button>
         </div>
@@ -864,7 +864,7 @@ function NewPrescriptionModal({ consultationId, onClose, onCreated }) {
 // ─── Prescription Card ────────────────────────────────────────────────────────
 function PrescriptionCard({ rx, onAddItem, onDeleteRx, onDeleteItem, deletingRx, deletingItem }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
+    <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
       {/* Card header */}
       <div style={{ padding: "12px 18px", background: "#F8FAFC", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -879,7 +879,7 @@ function PrescriptionCard({ rx, onAddItem, onDeleteRx, onDeleteItem, deletingRx,
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button onClick={() => onAddItem(rx.prescription_id)}
-            style={{ display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8, border: "none", background: G, color: "#fff", fontSize: 12, fontWeight: 600, cursor: "pointer", boxShadow: "0 1px 4px #16a34a22" }}>
+            style={{ display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8, border: "none", background: G, color: "#fff", fontSize: 12, fontWeight: 600, cursor: "pointer", boxShadow: "none" }}>
             <Ico d="M12 5v14 M5 12h14" size={12} color="#fff" />
             Add Item
           </button>
@@ -982,7 +982,7 @@ function ConsultationCard({ c, selected, onSelect }) {
     <button onClick={() => onSelect(c.consultation_id)}
       style={{
         display: "flex", flexDirection: "column", gap: 6,
-        padding: "12px 16px", borderRadius: 12, width: "100%", textAlign: "left",
+        padding: "12px 16px", borderRadius: 8, width: "100%", textAlign: "left",
         border: isSelected ? `2px solid ${G}` : "1.5px solid #E8EDF4",
         background: isSelected ? "#F0FDF4" : "#fff",
         cursor: "pointer",
@@ -1100,7 +1100,7 @@ export default function PrescriptionsPage() {
       )}
 
       {/* LEFT PANEL: consultation picker */}
-      <div style={{ width: 300, flexShrink: 0, display: "flex", flexDirection: "column", background: "#fff", borderRadius: 16, border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)", overflow: "hidden" }}>
+      <div style={{ width: 300, flexShrink: 0, display: "flex", flexDirection: "column", background: "#fff", borderRadius: 8, border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)", overflow: "hidden" }}>
         <div style={{ padding: "16px 16px 12px", borderBottom: "1px solid #F1F5F9", flexShrink: 0 }}>
           <p style={{ fontSize: 11, fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.6px", marginBottom: 10 }}>Active Consultations</p>
           <div style={{ position: "relative" }}>
@@ -1133,11 +1133,11 @@ export default function PrescriptionsPage() {
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, flexShrink: 0, flexWrap: "wrap", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: "#FDF4FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 40, height: 40, borderRadius: 8, background: "#FDF4FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Ico d="M9 12h6 M9 16h6 M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6" size={20} color={PURPLE} />
             </div>
             <div>
-              <h1 style={{ fontSize: 20, fontWeight: 700, color: "#0F172A", marginBottom: 2 }}>Prescriptions</h1>
+              <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", marginBottom: 2 }}>Prescriptions</h1>
               {selectedConsultation ? (
                 <p style={{ fontSize: 12.5, color: "#64748B" }}>
                   {selectedConsultation.patient_name ?? `Patient #${selectedConsultation.patient}`}
@@ -1151,7 +1151,7 @@ export default function PrescriptionsPage() {
           </div>
           {selectedId && (
             <button onClick={() => setShowNewRx(true)}
-              style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 10, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", boxShadow: "0 2px 8px #16a34a33" }}>
+              style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 6, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", boxShadow: "none" }}>
               <Ico d="M12 5v14 M5 12h14" size={14} color="#fff" />
               New Prescription
             </button>
@@ -1160,19 +1160,19 @@ export default function PrescriptionsPage() {
 
         <div style={{ flex: 1, overflowY: "auto" }}>
           {!selectedId ? (
-            <div style={{ background: "#fff", borderRadius: 16, border: "2px dashed #E2E8F0", padding: "70px 32px", textAlign: "center" }}>
-              <div style={{ width: 52, height: 52, borderRadius: 16, background: "#F8FAFC", margin: "0 auto 14px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ background: "#fff", borderRadius: 8, border: "2px dashed #E2E8F0", padding: "70px 32px", textAlign: "center" }}>
+              <div style={{ width: 52, height: 52, borderRadius: 8, background: "#F8FAFC", margin: "0 auto 14px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <Ico d="M9 12h6 M9 16h6 M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6" size={24} color="#CBD5E1" />
               </div>
               <p style={{ fontSize: 14, fontWeight: 600, color: "#475569", marginBottom: 6 }}>No Consultation Selected</p>
               <p style={{ fontSize: 13, color: "#94A3B8" }}>Pick an active consultation from the left panel to manage its prescriptions.</p>
             </div>
           ) : loadingP ? (
-            <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #E8EDF4", padding: "40px 32px", textAlign: "center", color: "#94A3B8", fontSize: 13 }}>
+            <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #E8EDF4", padding: "40px 32px", textAlign: "center", color: "#94A3B8", fontSize: 13 }}>
               Loading prescriptions…
             </div>
           ) : prescriptions.length === 0 ? (
-            <div style={{ background: "#fff", borderRadius: 16, border: "2px dashed #E2E8F0", padding: "56px 32px", textAlign: "center" }}>
+            <div style={{ background: "#fff", borderRadius: 8, border: "2px dashed #E2E8F0", padding: "56px 32px", textAlign: "center" }}>
               <p style={{ fontSize: 14, fontWeight: 600, color: "#475569", marginBottom: 6 }}>No prescriptions yet</p>
               <p style={{ fontSize: 13, color: "#94A3B8" }}>Click <strong>New Prescription</strong> above to create the first one.</p>
             </div>

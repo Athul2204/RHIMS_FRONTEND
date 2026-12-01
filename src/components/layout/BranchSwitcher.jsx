@@ -77,7 +77,7 @@ export default function BranchSwitcher() {
           title="Your account is scoped to this branch"
           style={{
             display: "flex", alignItems: "center", gap: "7px",
-            padding: "6px 12px", borderRadius: "9px",
+            padding: "6px 12px", borderRadius: "6px",
             background: "#F8FAFC", border: "1px solid #E8EDF4",
             fontSize: "12.5px", fontWeight: 600, color: "#475569", flexShrink: 0,
           }}
@@ -97,7 +97,7 @@ export default function BranchSwitcher() {
           onClick={() => setOpen((v) => !v)}
           style={{
             display: "flex", alignItems: "center", gap: "8px",
-            padding: "7px 12px", borderRadius: "9px",
+            padding: "7px 12px", borderRadius: "6px",
             background: "#F0FDF4", border: "1px solid #BBF7D0",
             fontSize: "12.5px", fontWeight: 600, color: "#15803D",
             cursor: "pointer",
@@ -111,7 +111,7 @@ export default function BranchSwitcher() {
         {open && (
           <div style={{
             position: "absolute", top: "calc(100% + 6px)", left: 0, minWidth: "220px",
-            background: "#fff", borderRadius: "12px", boxShadow: "0 8px 32px rgba(0,0,0,0.14)",
+            background: "#fff", borderRadius: "8px", boxShadow: "0 8px 32px rgba(0,0,0,0.14)",
             border: "1px solid #E8EDF4", zIndex: 200, overflow: "hidden", maxHeight: "320px", overflowY: "auto",
           }}>
             {/* No "All Branches" option for a manager — just their specific granted branches. */}
@@ -157,7 +157,7 @@ export default function BranchSwitcher() {
         title="Your account is scoped to this branch"
         style={{
           display: "flex", alignItems: "center", gap: "7px",
-          padding: "6px 12px", borderRadius: "9px",
+          padding: "6px 12px", borderRadius: "6px",
           background: "#F8FAFC", border: "1px solid #E8EDF4",
           fontSize: "12.5px", fontWeight: 600, color: "#475569", flexShrink: 0,
         }}
@@ -177,7 +177,7 @@ export default function BranchSwitcher() {
         onClick={() => setOpen((v) => !v)}
         style={{
           display: "flex", alignItems: "center", gap: "8px",
-          padding: "7px 12px", borderRadius: "9px",
+          padding: "7px 12px", borderRadius: "6px",
           background: "#F0FDF4", border: "1px solid #BBF7D0",
           fontSize: "12.5px", fontWeight: 600, color: "#15803D",
           cursor: "pointer",
@@ -191,7 +191,7 @@ export default function BranchSwitcher() {
       {open && (
         <div style={{
           position: "absolute", top: "calc(100% + 6px)", left: 0, minWidth: "220px",
-          background: "#fff", borderRadius: "12px", boxShadow: "0 8px 32px rgba(0,0,0,0.14)",
+          background: "#fff", borderRadius: "8px", boxShadow: "0 8px 32px rgba(0,0,0,0.14)",
           border: "1px solid #E8EDF4", zIndex: 200, overflow: "hidden", maxHeight: "320px", overflowY: "auto",
         }}>
           <button

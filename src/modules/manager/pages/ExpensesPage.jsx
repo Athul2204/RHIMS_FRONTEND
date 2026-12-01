@@ -9,7 +9,7 @@ import ExportButtons from "../../../components/shared/ExportButtons";
 const ACCENT = "#6366F1";
 const fmt = n => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
-const CATEGORIES = ["Salary", "Utilities", "Equipment", "Supplies", "Maintenance", "Rent", "Other"];
+const CATEGORIES = ["Salary", "Utilities", "Equipment", "Supplies", "Maintenance", "Rent", "Lab", "Other"];
 
 const CAT_STYLE = {
   "Salary":      { bg: "#EDE9FE", text: "#5B21B6", icon: "👥" },
@@ -18,6 +18,7 @@ const CAT_STYLE = {
   "Supplies":    { bg: "#F0FDF4", text: "#16A34A", icon: "📦" },
   "Maintenance": { bg: "#FEF3C7", text: "#92400E", icon: "🏗️" },
   "Rent":        { bg: "#FCE7F3", text: "#9D174D", icon: "🏢" },
+  "Lab":         { bg: "#FFF7ED", text: "#EA580C", icon: "🔬" },
   "Other":       { bg: "#F1F5F9", text: "#475569", icon: "📋" },
 };
 
@@ -25,7 +26,7 @@ const CAT_STYLE = {
 function Modal({ title, onClose, children }) {
   return (
     <div style={{ position:"fixed",inset:0,background:"rgba(15,23,42,0.5)",backdropFilter:"blur(4px)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:"20px" }} onClick={onClose}>
-      <div style={{ background:"#fff",borderRadius:"16px",width:"100%",maxWidth:"500px",maxHeight:"90vh",overflow:"auto",boxShadow:"0 24px 80px rgba(0,0,0,0.22)" }} onClick={e=>e.stopPropagation()}>
+      <div style={{ background:"#fff",borderRadius: "8px",width:"100%",maxWidth:"500px",maxHeight:"90vh",overflow:"auto",boxShadow:"0 24px 80px rgba(0,0,0,0.22)" }} onClick={e=>e.stopPropagation()}>
         <div style={{ padding:"18px 24px",borderBottom:"1px solid #F1F5F9",display:"flex",justifyContent:"space-between",alignItems:"center" }}>
           <h2 style={{ margin:0,fontSize:"15px",fontWeight:700,color:"#0F172A" }}>{title}</h2>
           <button onClick={onClose} style={{ background:"none",border:"none",fontSize:"22px",cursor:"pointer",color:"#94A3B8",lineHeight:1,padding:"2px 6px" }}>×</button>
@@ -92,9 +93,9 @@ function ExpenseForm({ initial, onSubmit, onCancel, saving, error }) {
         <textarea value={form.description} onChange={e=>set("description",e.target.value)} rows={3} placeholder="Additional details…" style={{ ...inp, resize:"vertical" }} />
       </div>
       <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-        <button onClick={onCancel} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+        <button onClick={onCancel} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
         <button onClick={() => onSubmit(form)} disabled={saving || !form.title || !form.amount}
-          style={{ padding:"9px 20px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!form.title||!form.amount)?0.6:1 }}>
+          style={{ padding:"9px 20px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!form.title||!form.amount)?0.6:1 }}>
           {saving ? "Saving…" : "Save Expense"}
         </button>
       </div>
@@ -174,7 +175,7 @@ function ManualExpensesTab() {
   return (
     <div>
       {/* Filters */}
-      <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
+      <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
         <div style={{ display:"flex",gap:"10px",flexWrap:"wrap",alignItems:"flex-end" }}>
           <div>
             <label style={{ display:"block",fontSize:"11px",fontWeight:600,color:"#374151",marginBottom:"4px",textTransform:"uppercase" }}>From</label>
@@ -208,7 +209,7 @@ function ManualExpensesTab() {
             dateRange={{ from: start, to: end }}
           />
           <button onClick={() => { setShowAdd(true); setFormError(null); }}
-            style={{ padding:"8px 16px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",marginLeft:"auto" }}>
+            style={{ padding:"8px 16px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",marginLeft:"auto" }}>
             + Add Expense
           </button>
         </div>
@@ -216,20 +217,20 @@ function ManualExpensesTab() {
 
       {/* Total + breakdown */}
       <div style={{ display:"grid",gridTemplateColumns:"auto 1fr",gap:"14px",marginBottom:"20px" }}>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"20px 24px",border:"1px solid #E8EDF4",minWidth:"200px" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"20px 24px",border:"1px solid #E8EDF4",minWidth:"200px" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Total Expenses</p>
-          <p style={{ fontSize:"26px",fontWeight:800,color:"#EF4444",margin:"0 0 4px" }}>{fmt(total)}</p>
+          <p style={{ fontSize: "22px",fontWeight:800,color:"#EF4444",margin:"0 0 4px" }}>{fmt(total)}</p>
           <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>{expenses.length} records</p>
         </div>
         {byCat.length > 0 && (
-          <div style={{ background:"#fff",borderRadius:"12px",padding:"16px 20px",border:"1px solid #E8EDF4" }}>
+          <div style={{ background:"#fff",borderRadius: "8px",padding:"16px 20px",border:"1px solid #E8EDF4" }}>
             <p style={{ fontSize:"12px",fontWeight:700,color:"#0F172A",margin:"0 0 12px" }}>By Category</p>
             <div style={{ display:"flex",flexWrap:"wrap",gap:"10px" }}>
               {byCat.map(c => {
                 const s = CAT_STYLE[c.cat] || CAT_STYLE["Other"];
                 const pct = total > 0 ? ((c.total / total) * 100).toFixed(1) : 0;
                 return (
-                  <div key={c.cat} style={{ padding:"8px 14px",borderRadius:"10px",background:s.bg,border:`1px solid ${s.text}22` }}>
+                  <div key={c.cat} style={{ padding:"8px 14px",borderRadius: "6px",background:s.bg,border:`1px solid ${s.text}22` }}>
                     <p style={{ fontSize:"11px",fontWeight:700,color:s.text,margin:"0 0 3px" }}>{s.icon} {c.cat}</p>
                     <p style={{ fontSize:"13px",fontWeight:800,color:s.text,margin:0 }}>{fmt(c.total)}</p>
                     <p style={{ fontSize:"10px",color:s.text,opacity:0.7,margin:"2px 0 0" }}>{pct}% · {c.count} records</p>
@@ -241,17 +242,17 @@ function ManualExpensesTab() {
         )}
       </div>
 
-      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
+      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
 
       {loading ? (
         <div style={{ textAlign:"center",padding:"60px",color:"#94A3B8" }}>Loading expenses…</div>
       ) : expenses.length === 0 ? (
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"48px",textAlign:"center",border:"1px solid #E8EDF4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"48px",textAlign:"center",border:"1px solid #E8EDF4" }}>
           <p style={{ fontSize:"14px",color:"#94A3B8",margin:0 }}>No expenses recorded for this period.</p>
           <p style={{ fontSize:"12px",color:"#CBD5E1",margin:"6px 0 0" }}>Click "+ Add Expense" to record one.</p>
         </div>
       ) : (
-        <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
           <div style={{ overflowX:"auto" }}>
             <table style={{ width:"100%",borderCollapse:"collapse",fontSize:"12.5px" }}>
               <thead>
@@ -323,9 +324,9 @@ function ManualExpensesTab() {
         <Modal title="Delete Expense" onClose={() => setDeleteConfirm(null)}>
           <p style={{ fontSize:"14px",color:"#374151",marginBottom:"20px" }}>Are you sure you want to delete this expense? This cannot be undone.</p>
           <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-            <button onClick={() => setDeleteConfirm(null)} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+            <button onClick={() => setDeleteConfirm(null)} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
             <button onClick={() => handleDelete(deleteConfirm)}
-              style={{ padding:"9px 20px",borderRadius:"9px",border:"none",background:"#EF4444",color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer" }}>
+              style={{ padding:"9px 20px",borderRadius: "6px",border:"none",background:"#EF4444",color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer" }}>
               Delete
             </button>
           </div>
@@ -404,7 +405,7 @@ function PurchasesTab() {
   return (
     <div>
       {/* Read-only caption */}
-      <div style={{ background:"#F8FAFC",border:"1px solid #E8EDF4",borderRadius:"10px",padding:"10px 16px",marginBottom:"18px",display:"flex",alignItems:"center",gap:"10px" }}>
+      <div style={{ background:"#F8FAFC",border:"1px solid #E8EDF4",borderRadius: "6px",padding:"10px 16px",marginBottom:"18px",display:"flex",alignItems:"center",gap:"10px" }}>
         <span style={{ fontSize:"16px" }}>ℹ️</span>
         <p style={{ fontSize:"12px",color:"#64748B",margin:0 }}>
           Purchases and returns are recorded in the <strong>Pharmacist module</strong> — shown here for financial visibility only.
@@ -412,7 +413,7 @@ function PurchasesTab() {
       </div>
 
       {/* Filters */}
-      <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
+      <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
         <div style={{ display:"flex",gap:"10px",flexWrap:"wrap",alignItems:"flex-end" }}>
           <div>
             <label style={{ display:"block",fontSize:"11px",fontWeight:600,color:"#374151",marginBottom:"4px",textTransform:"uppercase" }}>From</label>
@@ -441,22 +442,22 @@ function PurchasesTab() {
 
       {/* Summary cards */}
       <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:"14px",marginBottom:"20px" }}>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"2px solid #FECACA" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"2px solid #FECACA" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Total Purchases</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:"#EF4444",margin:"0 0 4px" }}>{fmt(totalPurchases)}</p>
           <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>{purchases.length} records · full invoice value</p>
         </div>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"2px solid #FDE68A" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"2px solid #FDE68A" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Still Due To Dealers</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:"#D97706",margin:"0 0 4px" }}>{fmt(totalPurchasesDue)}</p>
           <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>unpaid/partially-paid purchases</p>
         </div>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"2px solid #99F6E4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"2px solid #99F6E4" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Total Refunds</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:"#0D9488",margin:"0 0 4px" }}>{fmt(totalRefunds)}</p>
           <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>{refunds.length} records · expected value</p>
         </div>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Net Outflow</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:totalPurchases-totalRefunds>=0?"#EF4444":"#0D9488",margin:"0 0 4px" }}>
             {fmt(Math.abs(totalPurchases - totalRefunds))}
@@ -471,7 +472,7 @@ function PurchasesTab() {
           indicative rather than exact. SupplyBatch is unaffected (it keeps
           total_cost as a snapshot), so this only applies to those two types. */}
       {(typeFilter === "medicine" || typeFilter === "general_item" || typeFilter === "") && (
-        <div style={{ background:"#FFFBEB",border:"1px solid #FDE68A",borderRadius:"10px",padding:"10px 16px",marginBottom:"18px" }}>
+        <div style={{ background:"#FFFBEB",border:"1px solid #FDE68A",borderRadius: "6px",padding:"10px 16px",marginBottom:"18px" }}>
           <p style={{ fontSize:"12px",color:"#92400E",margin:0 }}>
             ⚠️ <strong>Note:</strong> {typeFilter === "general_item"
               ? "General Item"
@@ -482,7 +483,7 @@ function PurchasesTab() {
         </div>
       )}
 
-      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
+      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
 
       {loading ? (
         <div style={{ textAlign:"center",padding:"60px",color:"#94A3B8" }}>Loading purchases & refunds…</div>
@@ -495,11 +496,11 @@ function PurchasesTab() {
               <span style={{ marginLeft:"8px",fontSize:"12px",color:"#EF4444",fontWeight:700 }}>{fmt(totalPurchases)}</span>
             </h3>
             {purchases.length === 0 ? (
-              <div style={{ background:"#fff",borderRadius:"12px",padding:"32px",textAlign:"center",border:"1px solid #E8EDF4" }}>
+              <div style={{ background:"#fff",borderRadius: "8px",padding:"32px",textAlign:"center",border:"1px solid #E8EDF4" }}>
                 <p style={{ fontSize:"13px",color:"#94A3B8",margin:0 }}>No purchases in this period.</p>
               </div>
             ) : (
-              <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
+              <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
                 <div style={{ overflowX:"auto" }}>
                   <table style={{ width:"100%",borderCollapse:"collapse",fontSize:"12.5px" }}>
                     <thead>
@@ -554,11 +555,11 @@ function PurchasesTab() {
               <span style={{ marginLeft:"8px",fontSize:"12px",color:"#0D9488",fontWeight:700 }}>{fmt(totalRefunds)}</span>
             </h3>
             {refunds.length === 0 ? (
-              <div style={{ background:"#fff",borderRadius:"12px",padding:"32px",textAlign:"center",border:"1px solid #E8EDF4" }}>
+              <div style={{ background:"#fff",borderRadius: "8px",padding:"32px",textAlign:"center",border:"1px solid #E8EDF4" }}>
                 <p style={{ fontSize:"13px",color:"#94A3B8",margin:0 }}>No refunds in this period.</p>
               </div>
             ) : (
-              <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
+              <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
                 <div style={{ overflowX:"auto" }}>
                   <table style={{ width:"100%",borderCollapse:"collapse",fontSize:"12.5px" }}>
                     <thead>
@@ -657,7 +658,7 @@ function SalaryPaidTab() {
 
   return (
     <div>
-      <div style={{ background:"#F8FAFC",border:"1px solid #E8EDF4",borderRadius:"10px",padding:"10px 16px",marginBottom:"18px",display:"flex",alignItems:"center",gap:"10px" }}>
+      <div style={{ background:"#F8FAFC",border:"1px solid #E8EDF4",borderRadius: "6px",padding:"10px 16px",marginBottom:"18px",display:"flex",alignItems:"center",gap:"10px" }}>
         <span style={{ fontSize:"16px" }}>ℹ️</span>
         <p style={{ fontSize:"12px",color:"#64748B",margin:0 }}>
           Salary is decided and marked paid from the <strong>Salary module</strong> — shown here as the salary portion of hospital expenses.
@@ -665,7 +666,7 @@ function SalaryPaidTab() {
       </div>
 
       {/* Filters */}
-      <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
+      <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
         <div style={{ display:"flex",gap:"10px",flexWrap:"wrap",alignItems:"flex-end" }}>
           <div>
             <label style={{ display:"block",fontSize:"11px",fontWeight:600,color:"#374151",marginBottom:"4px",textTransform:"uppercase" }}>Month</label>
@@ -702,31 +703,31 @@ function SalaryPaidTab() {
 
       {/* Summary cards */}
       <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:"14px",marginBottom:"20px" }}>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"2px solid #EDE9FE" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"2px solid #EDE9FE" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Total Salary Paid</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:"#5B21B6",margin:"0 0 4px" }}>{fmt(total)}</p>
           <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>{records.length} payslips</p>
         </div>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Bonuses Included</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:"#16A34A",margin:"0 0 4px" }}>{fmt(totalBonus)}</p>
         </div>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Deductions Included</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:"#DC2626",margin:"0 0 4px" }}>{fmt(totalDeductions)}</p>
         </div>
       </div>
 
-      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
+      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
 
       {loading ? (
         <div style={{ textAlign:"center",padding:"60px",color:"#94A3B8" }}>Loading paid salaries…</div>
       ) : records.length === 0 ? (
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"48px",textAlign:"center",border:"1px solid #E8EDF4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"48px",textAlign:"center",border:"1px solid #E8EDF4" }}>
           <p style={{ fontSize:"14px",color:"#94A3B8",margin:0 }}>No salary payments found for these filters.</p>
         </div>
       ) : (
-        <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
           <div style={{ overflowX:"auto" }}>
             <table style={{ width:"100%",borderCollapse:"collapse",fontSize:"12.5px" }}>
               <thead>
@@ -803,7 +804,7 @@ function OverviewTab() {
   const profit = data?.profit_loss ?? 0;
 
   const card = (label, value, color, sub) => (
-    <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
+    <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:"1px solid #E8EDF4" }}>
       <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>{label}</p>
       <p style={{ fontSize:"22px",fontWeight:800,color,margin:"0 0 4px" }}>{fmt(value)}</p>
       {sub && <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>{sub}</p>}
@@ -819,13 +820,13 @@ function OverviewTab() {
         {periodBtn("year","This Year")}
       </div>
 
-      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
+      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
 
       {/* Top-line: revenue / expenses / profit */}
       <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:"14px",marginBottom:"20px" }}>
         {card("Total Revenue", rev.total, "#16A34A", `${(rev.consultation?.count||0)+(rev.pharmacy?.count||0)} bills`)}
         {card("Total Expenses (net)", exp.total, "#EF4444", "after refunds")}
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"18px 22px",border:`2px solid ${profit>=0?"#BBF7D0":"#FECACA"}` }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"18px 22px",border:`2px solid ${profit>=0?"#BBF7D0":"#FECACA"}` }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>{profit>=0?"Net Profit":"Net Loss"}</p>
           <p style={{ fontSize:"22px",fontWeight:800,color:profit>=0?"#16A34A":"#DC2626",margin:"0 0 4px" }}>{fmt(Math.abs(profit))}</p>
         </div>
@@ -886,13 +887,13 @@ export default function ExpensesPage() {
       {/* ── Header ── */}
       <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px",flexWrap:"wrap",gap:"12px" }}>
         <div>
-          <h1 style={{ fontSize:"20px",fontWeight:800,color:"#0F172A",margin:0 }}>Expenses</h1>
+          <h1 style={{ fontSize: "18px",fontWeight: 600,color:"#0F172A",margin:0 }}>Expenses</h1>
           <p style={{ fontSize:"13px",color:"#64748B",margin:"4px 0 0" }}>Manual entries, salary paid, pharmacist purchase records, and the full financial overview</p>
         </div>
       </div>
 
       {/* ── Tab bar ── */}
-      <div style={{ background:"#F1F5F9",borderRadius:"10px",padding:"4px",display:"inline-flex",gap:"2px",marginBottom:"22px",flexWrap:"wrap" }}>
+      <div style={{ background:"#F1F5F9",borderRadius: "6px",padding:"4px",display:"inline-flex",gap:"2px",marginBottom:"22px",flexWrap:"wrap" }}>
         {tabBtn("manual", "📋 Manual Expenses")}
         {tabBtn("salary", "👥 Salary Paid")}
         {tabBtn("purchases", "📦 Purchases & Refunds")}

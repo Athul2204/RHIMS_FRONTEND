@@ -59,7 +59,7 @@ const PAY_STYLE = { CASH:{bg:"#F0FDF4",color:"#15803D"}, CARD:{bg:"#EFF6FF",colo
 
 function Toast({ msg, ok }) {
   if (!msg) return null;
-  return <div style={{ position:"fixed",top:20,right:20,zIndex:9999,padding:"11px 18px",borderRadius:10,fontSize:13,fontWeight:600,background:ok?"#F0FDF4":"#FEF2F2",color:ok?"#166534":"#B91C1C",border:`1px solid ${ok?"#BBF7D0":"#FECACA"}`,boxShadow:"0 8px 24px rgba(0,0,0,0.12)" }}>{msg}</div>;
+  return <div style={{ position:"fixed",top:20,right:20,zIndex:9999,padding:"11px 18px",borderRadius: 6,fontSize:13,fontWeight:600,background:ok?"#F0FDF4":"#FEF2F2",color:ok?"#166534":"#B91C1C",border:`1px solid ${ok?"#BBF7D0":"#FECACA"}`,boxShadow:"0 8px 24px rgba(0,0,0,0.12)" }}>{msg}</div>;
 }
 
 const STATUS = {
@@ -110,13 +110,18 @@ function Stepper({ status }) {
 }
 
 // ── Prescribed Medicines Display ────────────────────────────────────
-function PrescribedMedicines({ billId, prescriptionId, addedPrescriptionItemIds, onAdded, onError, onClose }) {
+// The doctor prescribed a MEDICINE and a quantity — not a batch. Here the pharmacist turns that into bill lines:
+//   • "Add" lets the system split the quantity across batches, oldest expiry first (14 needed, batch A has 7 → 7 from A,
+//     the balance from the next batch), or
+//   • "Choose batches" lets the pharmacist pick exactly how many to take from each batch.
+// What is already on the bill counts against the prescribed quantity, so a part-added medicine stays listed for its balance.
+function PrescribedMedicines({ billId, prescriptionId, addedQuantities, onAdded, onError, onClose }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [adding, setAdding] = useState(new Set());
-  // Editable quantity per prescription item — pharmacist can adjust before
-  // adding to the bill (e.g. partial dispensing, or stock-limited quantity).
   const [qtyOverrides, setQtyOverrides] = useState({});
+  const [manualOpen, setManualOpen] = useState({});     // prescription_item_id -> bool
+  const [picks, setPicks] = useState({});               // prescription_item_id -> { batch_id: "qty" }
 
   const loadPrescriptionItems = useCallback(async () => {
     if (!prescriptionId) return;
@@ -124,9 +129,6 @@ function PrescribedMedicines({ billId, prescriptionId, addedPrescriptionItemIds,
     try {
       const data = await getPrescriptionItems(prescriptionId);
       setItems(Array.isArray(data) ? data : data.items || []);
-      if ((!data || (Array.isArray(data) && data.length === 0)) || (data?.items && data.items.length === 0)) {
-        console.warn("No prescription items found for prescription:", prescriptionId);
-      }
     } catch(e) {
       console.error("Prescription fetch error:", e);
       onError("Failed to load prescribed medicines: " + flattenFormError(e));
@@ -136,104 +138,156 @@ function PrescribedMedicines({ billId, prescriptionId, addedPrescriptionItemIds,
     }
   }, [prescriptionId, onError]);
 
-  useEffect(() => {
-    loadPrescriptionItems();
-  }, [loadPrescriptionItems]);
+  // Reload when the bill changes (lines added/removed) so the stock figures and balances stay true.
+  const addedKey = JSON.stringify(addedQuantities || {});
+  useEffect(() => { loadPrescriptionItems(); }, [loadPrescriptionItems, addedKey]);
 
-  // ✅ FIX: Once a prescribed item has been added to the bill's Medicine
-  // Items list, it should disappear from this "to add" panel instead of
-  // continuing to show an "Add" button for something already added.
-  const remainingItems = items.filter(
-    item => !addedPrescriptionItemIds?.has(item.prescription_item_id)
-  );
+  const balanceOf = (item) => Math.max((item.prescribed_quantity || 0) - ((addedQuantities || {})[item.prescription_item_id] || 0), 0);
+  const remainingItems = items.filter(item => balanceOf(item) > 0);
+  const wantedQty = (item) => parseInt(qtyOverrides[item.prescription_item_id], 10) || balanceOf(item) || 1;
+  const busy = (id, on) => setAdding(prev => { const n = new Set(prev); on ? n.add(id) : n.delete(id); return n; });
 
-  const handleAddMedicine = async (item) => {
-    // ✅ FIX: FetchPrescriptionMedicinesView returns flat fields
-    // (medicine_id, medicine_name, prescription_item_id) — there is no
-    // nested `item.medicine` object. Checking `item.medicine.medicine_id`
-    // was always false, so this fired "Medicine not linked to prescription"
-    // for every single medicine, even correctly linked ones.
-    if (!item.medicine_id) {
-      onError("Medicine not linked to prescription. Please contact pharmacy admin.");
-      return;
-    }
-
-    setAdding(prev => new Set([...prev, item.prescription_item_id]));
+  // System split: oldest expiry first, across as many batches as needed.
+  const handleAddAuto = async (item) => {
+    if (!item.medicine_id) { onError("Medicine not linked to prescription. Please contact pharmacy admin."); return; }
+    const total = item.total_available || 0;
+    if (total <= 0) { onError(`No stock available for ${item.medicine_name}. Please add to stock first.`); return; }
+    const wanted = wantedQty(item);
+    const qty = Math.min(wanted, total);
+    busy(item.prescription_item_id, true);
     try {
-      // The prescription-medicines endpoint already computed available
-      // batches (with expiry/stock filtering) per item — use that instead
-      // of a second, less precise getBatches() call.
-      const availableBatches = (item.available_batches || []).filter(b => b.is_available);
-      if (availableBatches.length === 0) {
-        onError(`No active batches available for ${item.medicine_name}. Please add to stock first.`);
-        return;
-      }
-
-      const batch = availableBatches[0];
-      const requestedQty = parseInt(qtyOverrides[item.prescription_item_id], 10) || item.prescribed_quantity || 1;
-      const qty = Math.min(requestedQty, batch.quantity);
-      if (requestedQty > batch.quantity) {
-        onError(`Only ${batch.quantity} in stock for ${item.medicine_name}; added ${qty} instead.`);
-      }
-
-      await addMedicine(billId, {
-        batch_id: batch.batch_id,
-        quantity: qty,
-        prescription_item_id: item.prescription_item_id,
-      });
+      await addMedicine(billId, { medicine_id: item.medicine_id, quantity: qty, prescription_item_id: item.prescription_item_id });
+      if (wanted > total) onError(`Only ${total} in stock for ${item.medicine_name} across all batches; added ${qty} of ${wanted}.`);
       onAdded();
     } catch(e) {
       onError("Failed to add medicine: " + flattenFormError(e));
     } finally {
-      setAdding(prev => { const s = new Set(prev); s.delete(item.prescription_item_id); return s; });
+      busy(item.prescription_item_id, false);
     }
   };
+
+  // Pharmacist-chosen split.
+  const handleAddManual = async (item) => {
+    const chosen = item.available_batches
+      .map(b => ({ batch_id: b.batch_id, quantity: parseInt((picks[item.prescription_item_id] || {})[b.batch_id], 10) || 0 }))
+      .filter(a => a.quantity > 0);
+    if (chosen.length === 0) { onError("Enter a quantity for at least one batch."); return; }
+    busy(item.prescription_item_id, true);
+    try {
+      await addMedicine(billId, { allocations: chosen, prescription_item_id: item.prescription_item_id });
+      setPicks(prev => ({ ...prev, [item.prescription_item_id]: {} }));
+      setManualOpen(prev => ({ ...prev, [item.prescription_item_id]: false }));
+      onAdded();
+    } catch(e) {
+      onError("Failed to add medicine: " + flattenFormError(e));
+    } finally {
+      busy(item.prescription_item_id, false);
+    }
+  };
+
+  const pickedTotal = (item) => Object.values(picks[item.prescription_item_id] || {}).reduce((t, v) => t + (parseInt(v, 10) || 0), 0);
+  const fmtExp = (d) => d ? new Date(d).toLocaleDateString("en-IN", { month: "short", year: "2-digit" }) : "no expiry";
 
   if (!prescriptionId) return null;
 
   return (
-    <div style={{ marginBottom:20, padding:"14px 16px", borderRadius:10, background:"#FFF5E6", border:`1px solid #FFD966` }}>
+    <div style={{ marginBottom:20, padding:"14px 16px", borderRadius: 6, background:"#FFF5E6", border:`1px solid #FFD966` }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
         <p style={{ fontSize:12, fontWeight:700, color:"#92400E", margin:0, textTransform:"uppercase", letterSpacing:"0.5px" }}>
           📋 Prescribed Medicines
         </p>
-        <button
-          onClick={onClose}
-          style={{ background:"none", border:"none", cursor:"pointer", padding:0, color:"#94A3B8" }}>
+        <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", padding:0, color:"#94A3B8" }}>
           <Ico d={ICONS.x} size={16} />
         </button>
       </div>
 
-      {loading ? (
+      {loading && items.length === 0 ? (
         <p style={{ fontSize:12, color:"#64748B", margin:0 }}>Loading medicines…</p>
       ) : items.length === 0 ? (
         <p style={{ fontSize:12, color:"#64748B", margin:0 }}>No prescribed medicines found.</p>
       ) : remainingItems.length === 0 ? (
         <p style={{ fontSize:12, color:"#64748B", margin:0 }}>All prescribed medicines have been added to this bill.</p>
       ) : (
-        <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-          {remainingItems.map(item => (
-            <div key={item.prescription_item_id} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
-              <div style={{ flex:1 }}>
-                <p style={{ fontSize:11, fontWeight:600, color:"#0F172A", margin:0 }}>{item.medicine_name}</p>
-                <p style={{ fontSize:10, color:"#64748B", margin:"2px 0 0" }}>Prescribed: {item.prescribed_quantity}</p>
+        <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+          {remainingItems.map(item => {
+            const id = item.prescription_item_id;
+            const bal = balanceOf(item);
+            const added = (addedQuantities || {})[id] || 0;
+            const total = item.total_available || 0;
+            const short = wantedQty(item) > total;
+            const isBusy = adding.has(id);
+            return (
+              <div key={id}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
+                  <div style={{ flex:1 }}>
+                    <p style={{ fontSize:11, fontWeight:600, color:"#0F172A", margin:0 }}>{item.medicine_name}</p>
+                    <p style={{ fontSize:10, color:"#64748B", margin:"2px 0 0" }}>
+                      Prescribed: {item.prescribed_quantity}{added > 0 ? ` · on bill: ${added} · balance: ${bal}` : ""}
+                      {" · "}<span style={{ color: total <= 0 ? "#DC2626" : short ? "#B45309" : "#15803D", fontWeight:600 }}>
+                        In stock: {total}{(item.available_batches || []).length > 1 ? ` (${item.available_batches.length} batches)` : ""}
+                      </span>
+                    </p>
+                  </div>
+                  <input
+                    type="number" min="1"
+                    value={qtyOverrides[id] ?? bal}
+                    onChange={(e) => setQtyOverrides(prev => ({ ...prev, [id]: e.target.value }))}
+                    title="Edit quantity before adding to bill"
+                    style={{ width:52, padding:"5px 6px", borderRadius:6, border:"1.5px solid #E5E7EB", fontSize:11, textAlign:"center" }}
+                  />
+                  <button
+                    onClick={() => handleAddAuto(item)}
+                    disabled={isBusy || total <= 0}
+                    title="Takes the oldest-expiry batch first and continues into the next batch for the balance"
+                    style={{ padding:"6px 12px", borderRadius:6, border:"none", background:(isBusy || total <= 0)?"#D1D5DB":G, color:"#fff", fontWeight:600, fontSize:11, cursor:(isBusy || total <= 0)?"not-allowed":"pointer" }}>
+                    {isBusy ? "…" : "Add"}
+                  </button>
+                  <button
+                    onClick={() => setManualOpen(prev => ({ ...prev, [id]: !prev[id] }))}
+                    disabled={total <= 0}
+                    style={{ padding:"6px 10px", borderRadius:6, border:`1.5px solid ${G}`, background:"#fff", color:G, fontWeight:600, fontSize:11, cursor: total <= 0 ? "not-allowed" : "pointer" }}>
+                    {manualOpen[id] ? "Hide batches" : "Choose batches"}
+                  </button>
+                </div>
+
+                {short && total > 0 && (
+                  <p style={{ fontSize:10, color:"#B45309", margin:"4px 0 0" }}>
+                    Only {total} available across all batches — {wantedQty(item) - total} short. Adding will take {total}.
+                  </p>
+                )}
+
+                {manualOpen[id] && (
+                  <div style={{ marginTop:8, padding:"8px 10px", background:"#fff", borderRadius:6, border:"1px solid #FDE68A" }}>
+                    {(item.available_batches || []).map(b => (
+                      <div key={b.batch_id} style={{ display:"flex", alignItems:"center", gap:8, padding:"4px 0" }}>
+                        <span style={{ flex:1, fontSize:11, color:"#0F172A" }}>
+                          Batch {b.batch_number} <span style={{ color:"#64748B" }}>· exp {fmtExp(b.expiry_date)} · ₹{parseFloat(b.mrp || 0).toFixed(2)} · {b.available_quantity} in stock</span>
+                        </span>
+                        <input
+                          type="number" min="0" max={b.available_quantity}
+                          value={(picks[id] || {})[b.batch_id] ?? ""}
+                          placeholder="0"
+                          onChange={(e) => setPicks(prev => ({ ...prev, [id]: { ...(prev[id] || {}), [b.batch_id]: e.target.value } }))}
+                          style={{ width:60, padding:"4px 6px", borderRadius:6, border:"1.5px solid #E5E7EB", fontSize:11, textAlign:"center" }}
+                        />
+                      </div>
+                    ))}
+                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:6, paddingTop:6, borderTop:"1px dashed #FDE68A" }}>
+                      <span style={{ fontSize:11, fontWeight:600, color: pickedTotal(item) === bal ? "#15803D" : "#92400E" }}>
+                        Selected {pickedTotal(item)} of {bal} needed
+                      </span>
+                      <button
+                        onClick={() => handleAddManual(item)}
+                        disabled={isBusy || pickedTotal(item) === 0}
+                        style={{ padding:"5px 12px", borderRadius:6, border:"none", background:(isBusy || pickedTotal(item) === 0)?"#D1D5DB":G, color:"#fff", fontWeight:600, fontSize:11, cursor:(isBusy || pickedTotal(item) === 0)?"not-allowed":"pointer" }}>
+                        {isBusy ? "…" : "Add selected"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-              <input
-                type="number"
-                min="1"
-                value={qtyOverrides[item.prescription_item_id] ?? item.prescribed_quantity ?? 1}
-                onChange={(e) => setQtyOverrides(prev => ({ ...prev, [item.prescription_item_id]: e.target.value }))}
-                title="Edit quantity before adding to bill"
-                style={{ width:52, padding:"5px 6px", borderRadius:6, border:"1.5px solid #E5E7EB", fontSize:11, textAlign:"center" }}
-              />
-              <button
-                onClick={() => handleAddMedicine(item)}
-                disabled={adding.has(item.prescription_item_id)}
-                style={{ padding:"6px 12px", borderRadius:6, border:"none", background:adding.has(item.prescription_item_id)?"#D1D5DB":G, color:"#fff", fontWeight:600, fontSize:11, cursor:adding.has(item.prescription_item_id)?"not-allowed":"pointer" }}>
-                {adding.has(item.prescription_item_id) ? "…" : "Add"}
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -1044,25 +1098,13 @@ function BillDetail({ billId, onClose, onRefreshList }) {
 
   const canAddRemoveItems = bill.can_add_items;
 
-  const medicineTotalAmount = (bill.medicine_items || []).reduce((sum, item) => {
-    return sum + (parseFloat(item.item_total) || 0);
-  }, 0);
-
-  const procedureTotalAmount = (bill.procedure_items || []).reduce((sum, item) => {
-    return sum + (parseFloat(item.item_total) || 0);
-  }, 0);
-
-  const generalItemsTotalAmount = (bill.general_items || []).reduce((sum, item) => {
-    return sum + (parseFloat(item.item_total) || 0);
-  }, 0);
-
   return (
     <div>
       <Toast msg={toast?.msg} ok={toast?.ok} />
 
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:20 }}>
         <div>
-          <h1 style={{ fontSize:20, fontWeight:700, color:"#0F172A", margin:"0 0 4px" }}>{bill.bill_number}</h1>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color:"#0F172A", margin:"0 0 4px" }}>{bill.bill_number}</h1>
           <p style={{ fontSize:12, color:"#64748B", margin:0 }}>{bill.patient_info?.name || bill.patient_name || "Walk-in"} • {new Date(bill.bill_date).toLocaleDateString("en-IN")}</p>
         </div>
         <StatusChip status={bill.bill_status} />
@@ -1092,15 +1134,76 @@ function BillDetail({ billId, onClose, onRefreshList }) {
         <PrescribedMedicines
           billId={billId}
           prescriptionId={bill.prescription}
-          addedPrescriptionItemIds={new Set(
-            (bill.medicine_items || [])
-              .map(mi => mi.prescription_item)
-              .filter(id => id !== null && id !== undefined)
-          )}
+          addedQuantities={(bill.medicine_items || []).reduce((acc, mi) => {
+            if (mi.prescription_item != null && !mi.cancelled) {
+              acc[mi.prescription_item] = (acc[mi.prescription_item] || 0) + (parseInt(mi.quantity, 10) || 0);
+            }
+            return acc;
+          }, {})}
           onAdded={load}
           onError={showToast}
           onClose={() => setShowPrescribed(false)}
         />
+      )}
+
+      {/* ── NURSE-RECORDED BEDSIDE CHARGES (READ-ONLY) ── */}
+      {((bill.administered_items && bill.administered_items.length > 0) ||
+        (bill.supply_items && bill.supply_items.length > 0) ||
+        (bill.procedure_items && bill.procedure_items.some(p => p.source_order_id || p.done_by_name))) && (
+        <div style={{ marginBottom: 20, padding: 14, background: "#F0FDF4", border: "1.5px solid #BBF7D0", borderRadius: 8 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: "#166534", margin: 0 }}>
+              Nurse-Recorded Bedside Charges
+            </h3>
+            <span style={{ fontSize: 11, color: "#15803D", fontWeight: 600 }}>
+              Read-only • Recorded bedside by nursing
+            </span>
+          </div>
+          <p style={{ fontSize: 11, color: "#166534", margin: "0 0 10px" }}>
+            These items were administered or used bedside by nurses for this consultation. Do not re-enter them.
+          </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {(bill.procedure_items || []).filter(p => p.source_order_id || p.done_by_name).map((p, i) => (
+              <div key={`proc-${i}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 6, background: "#fff", border: "1px solid #DCFCE7", fontSize: 12 }}>
+                <div>
+                  <span style={{ fontWeight: 600, color: "#0F172A" }}>{p.procedure_name}</span>
+                  <span style={{ marginLeft: 6, padding: "2px 6px", borderRadius: 4, background: "#E0F2FE", color: "#0369A1", fontSize: 10, fontWeight: 700 }}>PROCEDURE</span>
+                  <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+                    Qty: {p.quantity} • ₹{parseFloat(p.item_total || 0).toFixed(2)}
+                    {p.done_by_name && ` • Done by ${p.done_by_name}`}
+                    {p.source_order_id && ` • Order #${p.source_order_id}`}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {(bill.administered_items || []).map((m, i) => (
+              <div key={`med-${i}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 6, background: "#fff", border: "1px solid #DCFCE7", fontSize: 12 }}>
+                <div>
+                  <span style={{ fontWeight: 600, color: "#0F172A" }}>{m.medicine_name}</span>
+                  <span style={{ marginLeft: 6, padding: "2px 6px", borderRadius: 4, background: "#FEF3C7", color: "#92400E", fontSize: 10, fontWeight: 700 }}>{m.category || "PROCEDURE MEDICINE"}</span>
+                  <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+                    Qty: {m.quantity} • Batch: {m.batch_number} • ₹{parseFloat(m.item_total || 0).toFixed(2)}
+                    {m.given_by_name && ` • Administered by ${m.given_by_name}`}
+                    {m.source_order_id && ` • Order #${m.source_order_id}`}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {(bill.supply_items || []).map((s, i) => (
+              <div key={`sup-${i}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 6, background: "#fff", border: "1px solid #DCFCE7", fontSize: 12 }}>
+                <div>
+                  <span style={{ fontWeight: 600, color: "#0F172A" }}>{s.supply_item_name}</span>
+                  <span style={{ marginLeft: 6, padding: "2px 6px", borderRadius: 4, background: "#EDE9FE", color: "#5B21B6", fontSize: 10, fontWeight: 700 }}>{s.category || "PROCEDURE SUPPLY"}</span>
+                  <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+                    Qty: {s.quantity} • ₹{parseFloat(s.item_total || 0).toFixed(2)}
+                    {s.used_by_name && ` • Used by ${s.used_by_name}`}
+                    {s.source_order_id && ` • Order #${s.source_order_id}`}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* ── MEDICINE ITEMS ── */}
@@ -1111,7 +1214,19 @@ function BillDetail({ billId, onClose, onRefreshList }) {
             {bill.medicine_items.map(item => (
               <div key={item.item_id} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 12px", borderRadius:8, background:"#F8FAFC", border:"1px solid #E5E7EB", gap:8 }}>
                 <div style={{ flex:1 }}>
-                  <p style={{ fontSize:12, fontWeight:600, color:"#0F172A", margin:0 }}>{item.medicine_name}</p>
+                  <p style={{ fontSize:12, fontWeight:600, color:"#0F172A", margin:0 }}>
+                    {item.medicine_name}
+                    {item.is_expired && (
+                      <span title={`Expired on ${item.expiry_date}`} style={{ marginLeft:8, padding:"2px 6px", borderRadius:4, background:"#FEE2E2", color:"#B91C1C", fontSize:10, fontWeight:700 }}>
+                        EXPIRED {item.expiry_date}
+                      </span>
+                    )}
+                  </p>
+                  {item.is_expired && !item.is_dispensed && (
+                    <p style={{ fontSize:11, color:"#B91C1C", margin:"2px 0 0", fontWeight:600 }}>
+                      This batch has expired and cannot be sold — remove this line and add another batch.
+                    </p>
+                  )}
                   {editingMedItem === item.item_id ? (
                     <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:6 }}>
                       <span style={{ fontSize:11, color:"#64748B" }}>Batch: {item.batch_number} • Qty:</span>
@@ -1267,7 +1382,7 @@ function BillDetail({ billId, onClose, onRefreshList }) {
                       Cancel
                     </button>
                   </div>
-                ) : canAddRemoveItems && (
+                ) : canAddRemoveItems && !item.source_order_id && !item.done_by_name && (
                   <div style={{ display:"flex", gap:6 }}>
                     <button
                       onClick={() => handleStartEditProcedure(item)}
@@ -1399,7 +1514,7 @@ function BillDetail({ billId, onClose, onRefreshList }) {
                       Cancel
                     </button>
                   </div>
-                ) : canAddRemoveItems && (
+                ) : canAddRemoveItems && !item.source_order_id && !item.done_by_name && (
                   <div style={{ display:"flex", gap:6 }}>
                     <button
                       onClick={() => handleStartEditGeneralItem(item)}
@@ -1443,26 +1558,48 @@ function BillDetail({ billId, onClose, onRefreshList }) {
       </div>
 
       {/* ── BILL SUMMARY ── */}
-      <div style={{ padding:"14px 16px", borderRadius:10, background:"#F8FAFC", border:"1px solid #E5E7EB", marginBottom:20 }}>
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12, marginBottom:12 }}>
-          <div>
-            <p style={{ fontSize:11, color:"#64748B", margin:0, fontWeight:600, textTransform:"uppercase" }}>Medicine Total</p>
-            <p style={{ fontSize:16, fontWeight:700, color:"#0F172A", margin:"4px 0 0" }}>₹{medicineTotalAmount.toFixed(2)}</p>
-          </div>
-          <div>
-            <p style={{ fontSize:11, color:"#64748B", margin:0, fontWeight:600, textTransform:"uppercase" }}>Procedure Total</p>
-            <p style={{ fontSize:16, fontWeight:700, color:"#0F172A", margin:"4px 0 0" }}>₹{procedureTotalAmount.toFixed(2)}</p>
-          </div>
-          <div>
-            <p style={{ fontSize:11, color:"#64748B", margin:0, fontWeight:600, textTransform:"uppercase" }}>General Items Total</p>
-            <p style={{ fontSize:16, fontWeight:700, color:"#0F172A", margin:"4px 0 0" }}>₹{generalItemsTotalAmount.toFixed(2)}</p>
-          </div>
-        </div>
+      <div style={{ padding:"14px 16px", borderRadius: 6, background:"#F8FAFC", border:"1px solid #E5E7EB", marginBottom:20 }}>
+        {/* Every main heading on this bill with its own amount — the headings add up to the Subtotal below */}
+        <p style={{ fontSize:11, color:"#64748B", margin:"0 0 8px", fontWeight:700, textTransform:"uppercase", letterSpacing:"0.5px" }}>
+          Bill breakdown by heading
+        </p>
+        {(bill.sections || []).length === 0 ? (
+          <p style={{ fontSize:12, color:"#94A3B8", margin:"0 0 12px" }}>No items on this bill yet.</p>
+        ) : (
+          <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12, marginBottom:12 }}>
+            <thead>
+              <tr>
+                {["Heading", "Items", "Amount", "GST", "Total"].map((h, i) => (
+                  <th key={h} style={{ padding:"6px 8px", textAlign: i === 0 ? "left" : "right", fontSize:10, fontWeight:700, color:"#64748B", textTransform:"uppercase", borderBottom:"1px solid #E5E7EB" }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {bill.sections.map(sec => (
+                <tr key={sec.key} style={{ borderBottom:"1px solid #F1F5F9" }}>
+                  <td style={{ padding:"7px 8px", fontWeight:600, color:"#0F172A" }}>{sec.title}</td>
+                  <td style={{ padding:"7px 8px", textAlign:"right", color:"#64748B" }}>{sec.count}</td>
+                  <td style={{ padding:"7px 8px", textAlign:"right", color:"#0F172A" }}>₹{parseFloat(sec.amount).toFixed(2)}</td>
+                  <td style={{ padding:"7px 8px", textAlign:"right", color:"#64748B" }}>₹{parseFloat(sec.gst).toFixed(2)}</td>
+                  <td style={{ padding:"7px 8px", textAlign:"right", fontWeight:700, color:"#0F172A" }}>₹{parseFloat(sec.total).toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
         <div style={{ borderTop:"1px solid #E5E7EB", paddingTop:12 }}>
-          {parseFloat(bill.discount_amount ?? 0) > 0 && (
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
+            <p style={{ fontSize:12, color:"#64748B", margin:0 }}>Subtotal (before GST)</p>
+            <p style={{ fontSize:13, fontWeight:600, color:"#0F172A", margin:0 }}>₹{parseFloat(bill.subtotal||0).toFixed(2)}</p>
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
+            <p style={{ fontSize:12, color:"#64748B", margin:0 }}>GST</p>
+            <p style={{ fontSize:13, fontWeight:600, color:"#0F172A", margin:0 }}>₹{parseFloat(bill.gst_amount||0).toFixed(2)}</p>
+          </div>
+          {parseFloat(bill.margin_adjustment ?? 0) !== 0 && (
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
-              <p style={{ fontSize:12, color:"#64748B", margin:0 }}>Subtotal</p>
-              <p style={{ fontSize:13, fontWeight:600, color:"#0F172A", margin:0 }}>₹{parseFloat(bill.subtotal||0).toFixed(2)}</p>
+              <p style={{ fontSize:12, color:"#64748B", margin:0 }}>Adjustment</p>
+              <p style={{ fontSize:13, fontWeight:600, color:"#0F172A", margin:0 }}>₹{parseFloat(bill.margin_adjustment).toFixed(2)}</p>
             </div>
           )}
           {parseFloat(bill.discount_amount ?? 0) > 0 && (
@@ -1643,7 +1780,7 @@ function BillDetail({ billId, onClose, onRefreshList }) {
           COMPLETED and never moved to PAID (no dispensing/stock deduction). */}
       {showPaymentModal && (
         <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-          <div style={{ background:"#fff", borderRadius:14, maxWidth:420, width:"90%", padding:24 }}>
+          <div style={{ background:"#fff", borderRadius: 8, maxWidth:420, width:"90%", padding:24 }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
               <h3 style={{ fontSize:16, fontWeight:700, color:"#0F172A", margin:0 }}>Collect Payment</h3>
               <button onClick={() => setShowPaymentModal(false)} disabled={busy}
@@ -1652,7 +1789,7 @@ function BillDetail({ billId, onClose, onRefreshList }) {
               </button>
             </div>
 
-            <div style={{ padding:"12px 14px", borderRadius:10, background:"#F8FAFC", border:"1px solid #E5E7EB", marginBottom:16 }}>
+            <div style={{ padding:"12px 14px", borderRadius: 6, background:"#F8FAFC", border:"1px solid #E5E7EB", marginBottom:16 }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                 <span style={{ fontSize:13, fontWeight:600, color:"#0F172A" }}>{bill.bill_number}</span>
                 <span style={{ fontSize:18, fontWeight:800, color:G }}>₹{parseFloat(bill.total_amount||0).toFixed(2)}</span>
@@ -1766,7 +1903,7 @@ export default function BillsPage() {
     <div style={{ fontFamily:"'Inter',sans-serif", maxWidth:900 }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:20, flexWrap:"wrap", gap:10 }}>
         <div>
-          <h1 style={{ fontSize:22, fontWeight:700, color:"#0F172A", margin:0 }}>Bills</h1>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color:"#0F172A", margin:0 }}>Bills</h1>
           <p style={{ fontSize:13, color:"#94A3B8", margin:"4px 0 0" }}>
             {loading ? "Loading…" : `${filtered.length} bill${filtered.length !== 1 ? "s" : ""}`}
           </p>
@@ -1795,7 +1932,7 @@ export default function BillsPage() {
           <p style={{ fontSize:13, color:"#94A3B8" }}>Loading bills…</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding:"60px 20px", textAlign:"center", background:"#fff", borderRadius:14, border:"1px solid #EEF2F7" }}>
+        <div style={{ padding:"60px 20px", textAlign:"center", background:"#fff", borderRadius: 8, border:"1px solid #EEF2F7" }}>
           <div style={{ width:48, height:48, borderRadius:"50%", background:`${G}10`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
             <Ico d={ICONS.bill} size={22} color={G} />
           </div>
@@ -1807,7 +1944,7 @@ export default function BillsPage() {
         <div style={{ display:"grid", gap:10 }}>
           {filtered.map(bill => (
             <div key={bill.bill_id} onClick={() => setOpenBillId(bill.bill_id)}
-              style={{ padding:"14px 16px", borderRadius:12, background:"#fff", border:"1px solid #EEF2F7", cursor:"pointer", transition:"all 0.2s" }}
+              style={{ padding:"14px 16px", borderRadius: 8, background:"#fff", border:"1px solid #EEF2F7", cursor:"pointer", transition:"all 0.2s" }}
               onMouseOver={(e) => e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)"}
               onMouseOut={(e) => e.currentTarget.style.boxShadow = "none"}
             >
@@ -1830,7 +1967,7 @@ export default function BillsPage() {
       {/* Walk-In Bill Modal */}
       {showWalkIn && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999 }}>
-          <div style={{ background: "#fff", borderRadius: 14, maxWidth: 600, width: "95%", maxHeight: "90vh", overflow: "auto" }}>
+          <div style={{ background: "#fff", borderRadius: 8, maxWidth: 600, width: "95%", maxHeight: "90vh", overflow: "auto" }}>
             <WalkInBillPage 
               onClose={() => {
                 setShowWalkIn(false);

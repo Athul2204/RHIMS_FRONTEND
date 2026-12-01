@@ -94,7 +94,7 @@ function TestFormModal({ test, onClose, onSaved }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           background: "#fff",
-          borderRadius: "12px",
+          borderRadius: "8px",
           padding: "24px",
           maxWidth: "500px",
           width: "100%",
@@ -346,7 +346,7 @@ export default function LabTestsPage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "24px" }}>
         <div>
-          <h1 style={{ fontSize: "32px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "8px" }}>
             Lab Tests Catalogue
           </h1>
           <p style={{ fontSize: "14px", color: "#64748B" }}>
@@ -375,13 +375,13 @@ export default function LabTestsPage() {
  
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "12px", marginBottom: "24px" }}>
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px", border: "1px solid #EEF2F7" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px", border: "1px solid #EEF2F7" }}>
           <p style={{ fontSize: "12px", color: "#64748B", marginBottom: "4px" }}>Total Tests</p>
           <p style={{ fontSize: "24px", fontWeight: 700, color: "#0F172A" }}>
             {filteredTests.length}
           </p>
         </div>
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px", border: "1px solid #EEF2F7" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px", border: "1px solid #EEF2F7" }}>
           <p style={{ fontSize: "12px", color: "#64748B", marginBottom: "4px" }}>Active</p>
           <p style={{ fontSize: "24px", fontWeight: 700, color: GREEN }}>
             {activeTests}
@@ -424,7 +424,7 @@ export default function LabTestsPage() {
         <div
           style={{
             background: "#fff",
-            borderRadius: "12px",
+            borderRadius: "8px",
             border: "1px solid #EEF2F7",
             overflow: "hidden",
           }}

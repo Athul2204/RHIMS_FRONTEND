@@ -59,7 +59,7 @@ const SOURCE_LABEL = {
 function Modal({ title, onClose, children, width = "520px" }) {
   return (
     <div style={{ position:"fixed",inset:0,background:"rgba(15,23,42,0.5)",backdropFilter:"blur(4px)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:"20px" }} onClick={onClose}>
-      <div style={{ background:"#fff",borderRadius:"16px",width:"100%",maxWidth:width,maxHeight:"90vh",overflow:"auto",boxShadow:"0 24px 80px rgba(0,0,0,0.22)" }} onClick={e=>e.stopPropagation()}>
+      <div style={{ background:"#fff",borderRadius: "8px",width:"100%",maxWidth:width,maxHeight:"90vh",overflow:"auto",boxShadow:"0 24px 80px rgba(0,0,0,0.22)" }} onClick={e=>e.stopPropagation()}>
         <div style={{ padding:"18px 24px",borderBottom:"1px solid #F1F5F9",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,background:"#fff",zIndex:1 }}>
           <h2 style={{ margin:0,fontSize:"15px",fontWeight:700,color:"#0F172A" }}>{title}</h2>
           <button onClick={onClose} style={{ background:"none",border:"none",fontSize:"22px",cursor:"pointer",color:"#94A3B8",lineHeight:1,padding:"2px 6px" }}>×</button>
@@ -79,7 +79,7 @@ const lbl = { display:"block",fontSize:"12px",fontWeight:600,color:"#374151",mar
 
 function StatCard({ label, value, color = "#0F172A", sub }) {
   return (
-    <div style={{ background:"#fff",borderRadius:"12px",padding:"16px 20px",border:"1px solid #E8EDF4" }}>
+    <div style={{ background:"#fff",borderRadius: "8px",padding:"16px 20px",border:"1px solid #E8EDF4" }}>
       <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>{label}</p>
       <p style={{ fontSize:"20px",fontWeight:800,color,margin:"0 0 4px" }}>{value}</p>
       {sub && <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>{sub}</p>}
@@ -213,9 +213,9 @@ function DealerForm({ initial, onSubmit, onCancel, saving, error }) {
       </div>
 
       <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-        <button onClick={onCancel} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+        <button onClick={onCancel} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
         <button onClick={handleSubmitClick} disabled={saving || !form.name?.trim()}
-          style={{ padding:"9px 20px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!form.name?.trim())?0.6:1 }}>
+          style={{ padding:"9px 20px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!form.name?.trim())?0.6:1 }}>
           {saving ? "Saving…" : "Save Dealer"}
         </button>
       </div>
@@ -309,7 +309,7 @@ function FinalizeModal({ txn, onClose, onDone }) {
     <Modal title={`Review Transaction #${txn.transaction_id}`} onClose={onClose}>
       {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"8px",padding:"10px 14px",color:"#DC2626",fontSize:"13px",marginBottom:"12px" }}>{error}</div>}
 
-      <div style={{ background:"#F8FAFC",borderRadius:"10px",padding:"12px 14px",marginBottom:"16px",fontSize:"13px",color:"#334155" }}>
+      <div style={{ background:"#F8FAFC",borderRadius: "6px",padding:"12px 14px",marginBottom:"16px",fontSize:"13px",color:"#334155" }}>
         <div style={{ display:"flex",justifyContent:"space-between",marginBottom:"4px" }}>
           <span>Source</span><strong>{SOURCE_LABEL[txn.source_model] || txn.source_model}</strong>
         </div>
@@ -320,8 +320,8 @@ function FinalizeModal({ txn, onClose, onDone }) {
       </div>
 
       <div style={{ display:"flex",gap:"8px",marginBottom:"18px" }}>
-        <button onClick={()=>setAction("CONFIRM")} style={{ flex:1,padding:"9px",borderRadius:"9px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="CONFIRM"?"#16A34A":"#F1F5F9",color:action==="CONFIRM"?"#fff":"#64748B" }}>✓ Confirm</button>
-        <button onClick={()=>setAction("REJECT")} style={{ flex:1,padding:"9px",borderRadius:"9px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="REJECT"?"#DC2626":"#F1F5F9",color:action==="REJECT"?"#fff":"#64748B" }}>✕ Reject</button>
+        <button onClick={()=>setAction("CONFIRM")} style={{ flex:1,padding:"9px",borderRadius: "6px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="CONFIRM"?"#16A34A":"#F1F5F9",color:action==="CONFIRM"?"#fff":"#64748B" }}>✓ Confirm</button>
+        <button onClick={()=>setAction("REJECT")} style={{ flex:1,padding:"9px",borderRadius: "6px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="REJECT"?"#DC2626":"#F1F5F9",color:action==="REJECT"?"#fff":"#64748B" }}>✕ Reject</button>
       </div>
 
       {/* A PURCHASE-sourced batch sits at PENDING_APPROVAL — not sellable/
@@ -331,7 +331,7 @@ function FinalizeModal({ txn, onClose, onDone }) {
         <div style={{
           background: action === "REJECT" ? "#FEF2F2" : "#F0FDF4",
           border: `1px solid ${action === "REJECT" ? "#FECACA" : "#BBF7D0"}`,
-          borderRadius:"9px", padding:"10px 14px", marginBottom:"18px",
+          borderRadius: "6px", padding:"10px 14px", marginBottom:"18px",
           fontSize:"12px", color: action === "REJECT" ? "#991B1B" : "#166534",
         }}>
           {action === "REJECT"
@@ -360,7 +360,7 @@ function FinalizeModal({ txn, onClose, onDone }) {
             <label style={lbl}>How is this being settled?</label>
             <div style={{ display:"flex",gap:"8px" }}>
               <button type="button" onClick={()=>setSettlementMethod(paidNowMethod)}
-                style={{ flex:1,padding:"11px",borderRadius:"9px",border:isPaidNow?"2px solid #16A34A":"1px solid #E2E8F0",
+                style={{ flex:1,padding:"11px",borderRadius: "6px",border:isPaidNow?"2px solid #16A34A":"1px solid #E2E8F0",
                   background:isPaidNow?"#F0FDF4":"#fff",color:isPaidNow?"#166534":"#475569",fontWeight:700,fontSize:"12.5px",cursor:"pointer",textAlign:"left" }}>
                 💰 Paid Now
                 <div style={{ fontWeight:400,fontSize:"11px",color:"#94A3B8",marginTop:"2px" }}>
@@ -368,7 +368,7 @@ function FinalizeModal({ txn, onClose, onDone }) {
                 </div>
               </button>
               <button type="button" onClick={()=>setSettlementMethod("CREDIT")}
-                style={{ flex:1,padding:"11px",borderRadius:"9px",border:isPending?"2px solid #D97706":"1px solid #E2E8F0",
+                style={{ flex:1,padding:"11px",borderRadius: "6px",border:isPending?"2px solid #D97706":"1px solid #E2E8F0",
                   background:isPending?"#FFFBEB":"#fff",color:isPending?"#92400E":"#475569",fontWeight:700,fontSize:"12.5px",cursor:"pointer",textAlign:"left" }}>
                 🕒 Pending — Pay Later
                 <div style={{ fontWeight:400,fontSize:"11px",color:"#94A3B8",marginTop:"2px" }}>
@@ -433,9 +433,9 @@ function FinalizeModal({ txn, onClose, onDone }) {
       </div>
 
       <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
         <button onClick={submit} disabled={saving || (action==="CONFIRM" && !amount)}
-          style={{ padding:"9px 20px",borderRadius:"9px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",
+          style={{ padding:"9px 20px",borderRadius: "6px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",
             background: action==="CONFIRM" ? "#16A34A" : "#DC2626", color:"#fff",
             opacity:(saving||(action==="CONFIRM"&&!amount))?0.6:1 }}>
           {saving ? "Saving…" : action === "CONFIRM" ? "Confirm Transaction" : "Reject Transaction"}
@@ -487,7 +487,7 @@ function BulkFinalizeModal({ dealerId, txns, onClose, onDone }) {
     <Modal title={`Settle ${txns.length} Items As One Bill`} onClose={onClose}>
       {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"8px",padding:"10px 14px",color:"#DC2626",fontSize:"13px",marginBottom:"12px" }}>{error}</div>}
 
-      <div style={{ background:"#F8FAFC",borderRadius:"10px",padding:"4px",marginBottom:"16px",maxHeight:"180px",overflow:"auto" }}>
+      <div style={{ background:"#F8FAFC",borderRadius: "6px",padding:"4px",marginBottom:"16px",maxHeight:"180px",overflow:"auto" }}>
         {txns.map(t => (
           <div key={t.transaction_id} style={{ display:"flex",justifyContent:"space-between",padding:"8px 10px",fontSize:"12.5px",color:"#334155",borderBottom:"1px solid #EEF2F7" }}>
             <span>{TXN_TYPE_LABEL[t.transaction_type]} · {SOURCE_LABEL[t.source_model] || t.source_model}</span>
@@ -519,8 +519,8 @@ function BulkFinalizeModal({ dealerId, txns, onClose, onDone }) {
       )}
 
       <div style={{ display:"flex",gap:"8px",marginBottom:"18px" }}>
-        <button onClick={()=>setAction("CONFIRM")} style={{ flex:1,padding:"9px",borderRadius:"9px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="CONFIRM"?"#16A34A":"#F1F5F9",color:action==="CONFIRM"?"#fff":"#64748B" }}>✓ Confirm All</button>
-        <button onClick={()=>setAction("REJECT")} style={{ flex:1,padding:"9px",borderRadius:"9px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="REJECT"?"#DC2626":"#F1F5F9",color:action==="REJECT"?"#fff":"#64748B" }}>✕ Reject All</button>
+        <button onClick={()=>setAction("CONFIRM")} style={{ flex:1,padding:"9px",borderRadius: "6px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="CONFIRM"?"#16A34A":"#F1F5F9",color:action==="CONFIRM"?"#fff":"#64748B" }}>✓ Confirm All</button>
+        <button onClick={()=>setAction("REJECT")} style={{ flex:1,padding:"9px",borderRadius: "6px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:action==="REJECT"?"#DC2626":"#F1F5F9",color:action==="REJECT"?"#fff":"#64748B" }}>✕ Reject All</button>
       </div>
 
       {action === "CONFIRM" && (
@@ -529,12 +529,12 @@ function BulkFinalizeModal({ dealerId, txns, onClose, onDone }) {
             <label style={lbl}>How is this batch being settled?</label>
             <div style={{ display:"flex",gap:"8px" }}>
               <button type="button" onClick={()=>setSettlementMethod(hasCreditNote && !hasPurchase ? "REFUND" : "PAID")}
-                style={{ flex:1,padding:"11px",borderRadius:"9px",border:!isPending&&settlementMethod?"2px solid #16A34A":"1px solid #E2E8F0",
+                style={{ flex:1,padding:"11px",borderRadius: "6px",border:!isPending&&settlementMethod?"2px solid #16A34A":"1px solid #E2E8F0",
                   background:!isPending&&settlementMethod?"#F0FDF4":"#fff",color:!isPending&&settlementMethod?"#166534":"#475569",fontWeight:700,fontSize:"12.5px",cursor:"pointer" }}>
                 💰 Paid Now
               </button>
               <button type="button" onClick={()=>setSettlementMethod("CREDIT")}
-                style={{ flex:1,padding:"11px",borderRadius:"9px",border:isPending?"2px solid #D97706":"1px solid #E2E8F0",
+                style={{ flex:1,padding:"11px",borderRadius: "6px",border:isPending?"2px solid #D97706":"1px solid #E2E8F0",
                   background:isPending?"#FFFBEB":"#fff",color:isPending?"#92400E":"#475569",fontWeight:700,fontSize:"12.5px",cursor:"pointer" }}>
                 🕒 Pending — Pay Later
               </button>
@@ -561,9 +561,9 @@ function BulkFinalizeModal({ dealerId, txns, onClose, onDone }) {
       </div>
 
       <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
         <button onClick={submit} disabled={saving}
-          style={{ padding:"9px 20px",borderRadius:"9px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",
+          style={{ padding:"9px 20px",borderRadius: "6px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",
             background: action==="CONFIRM" ? "#16A34A" : "#DC2626", color:"#fff", opacity:saving?0.6:1 }}>
           {saving ? "Settling…" : action === "CONFIRM" ? `Confirm ${txns.length} Items` : `Reject ${txns.length} Items`}
         </button>
@@ -659,9 +659,9 @@ function LogTransactionModal({ dealerId, dealerName, onClose, onDone, initial })
       </div>
 
       <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
         <button onClick={submit} disabled={saving || !amount || parseFloat(amount) === 0}
-          style={{ padding:"9px 20px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!amount||parseFloat(amount)===0)?0.6:1 }}>
+          style={{ padding:"9px 20px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!amount||parseFloat(amount)===0)?0.6:1 }}>
           {saving ? "Logging…" : (initial?.submitLabel || "Log Transaction")}
         </button>
       </div>
@@ -722,7 +722,7 @@ function BulkPayModal({ dealerId, txns, onClose, onDone }) {
     <Modal title={`Pay / Collect ${txns.length} Due Items`} onClose={onClose}>
       {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"8px",padding:"10px 14px",color:"#DC2626",fontSize:"13px",marginBottom:"12px" }}>{error}</div>}
 
-      <div style={{ background:"#F8FAFC",borderRadius:"10px",padding:"4px",marginBottom:"16px",maxHeight:"200px",overflow:"auto" }}>
+      <div style={{ background:"#F8FAFC",borderRadius: "6px",padding:"4px",marginBottom:"16px",maxHeight:"200px",overflow:"auto" }}>
         {txns.map(t => (
           <div key={t.transaction_id} style={{ display:"flex",justifyContent:"space-between",padding:"8px 10px",fontSize:"12.5px",color:"#334155",borderBottom:"1px solid #EEF2F7" }}>
             <span>{t.transaction_type === "PURCHASE" ? "💰 Pay" : "↩ Collect"} · {TXN_TYPE_LABEL[t.transaction_type]} #{t.transaction_id}</span>
@@ -731,7 +731,7 @@ function BulkPayModal({ dealerId, txns, onClose, onDone }) {
         ))}
       </div>
 
-      <div style={{ background:"#F8FAFC",borderRadius:"10px",padding:"12px 14px",marginBottom:"16px",fontSize:"13px",color:"#334155" }}>
+      <div style={{ background:"#F8FAFC",borderRadius: "6px",padding:"12px 14px",marginBottom:"16px",fontSize:"13px",color:"#334155" }}>
         {payTotal > 0 && (
           <div style={{ display:"flex",justifyContent:"space-between",marginBottom: collectTotal > 0 ? "4px" : 0 }}>
             <span>Total to pay dealer</span><strong style={{ color:"#16A34A" }}>{fmt(payTotal)}</strong>
@@ -759,9 +759,9 @@ function BulkPayModal({ dealerId, txns, onClose, onDone }) {
       </div>
 
       <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+        <button onClick={onClose} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
         <button onClick={submit} disabled={saving}
-          style={{ padding:"9px 20px",borderRadius:"9px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:"#16A34A",color:"#fff",opacity:saving?0.6:1 }}>
+          style={{ padding:"9px 20px",borderRadius: "6px",border:"none",fontWeight:700,fontSize:"13px",cursor:"pointer",background:"#16A34A",color:"#fff",opacity:saving?0.6:1 }}>
           {saving ? "Logging…" : `Log ${txns.length} ${txns.length === 1 ? "Entry" : "Entries"}`}
         </button>
       </div>
@@ -985,11 +985,11 @@ function DealerDetail({ dealerId, onClose, onChanged }) {
 
         <div style={{ padding:"22px 28px" }}>
           {/* Balance */}
-          <div style={{ background:"#fff",borderRadius:"12px",padding:"20px 22px",border:`2px solid ${balance===0?"#E2E8F0":owedByUs?"#FED7AA":"#BBF7D0"}`,marginBottom:"20px" }}>
+          <div style={{ background:"#fff",borderRadius: "8px",padding:"20px 22px",border:`2px solid ${balance===0?"#E2E8F0":owedByUs?"#FED7AA":"#BBF7D0"}`,marginBottom:"20px" }}>
             <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>
               Current Balance
             </p>
-            <p style={{ fontSize:"26px",fontWeight:800,margin:"0 0 4px",color: balance===0 ? "#0F172A" : owedByUs ? "#EA580C" : "#16A34A" }}>
+            <p style={{ fontSize: "22px",fontWeight:800,margin:"0 0 4px",color: balance===0 ? "#0F172A" : owedByUs ? "#EA580C" : "#16A34A" }}>
               {fmt(Math.abs(balance))}
             </p>
             <p style={{ fontSize:"12px",color:"#64748B",margin:"0 0 14px" }}>
@@ -1004,7 +1004,7 @@ function DealerDetail({ dealerId, onClose, onChanged }) {
           </div>
 
           {dealer.gst_number || dealer.email || dealer.address ? (
-            <div style={{ background:"#fff",borderRadius:"12px",padding:"16px 20px",border:"1px solid #E8EDF4",marginBottom:"20px",fontSize:"13px",color:"#334155" }}>
+            <div style={{ background:"#fff",borderRadius: "8px",padding:"16px 20px",border:"1px solid #E8EDF4",marginBottom:"20px",fontSize:"13px",color:"#334155" }}>
               {dealer.gst_number && <div style={{ marginBottom:"6px" }}><strong>GST:</strong> {dealer.gst_number}</div>}
               {dealer.email && <div style={{ marginBottom:"6px" }}><strong>Email:</strong> {dealer.email}</div>}
               {dealer.address && <div><strong>Address:</strong> {dealer.address}</div>}
@@ -1035,7 +1035,7 @@ function DealerDetail({ dealerId, onClose, onChanged }) {
               </div>
               <div style={{ display:"flex",flexDirection:"column",gap:"8px" }}>
                 {pendingTxns.map(t => (
-                  <div key={t.transaction_id} style={{ background: selectedIds.includes(t.transaction_id) ? "#FEF3C7" : "#FFFBEB",border: selectedIds.includes(t.transaction_id) ? "1px solid #F59E0B" : "1px solid #FDE68A",borderRadius:"10px",padding:"12px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:"12px" }}>
+                  <div key={t.transaction_id} style={{ background: selectedIds.includes(t.transaction_id) ? "#FEF3C7" : "#FFFBEB",border: selectedIds.includes(t.transaction_id) ? "1px solid #F59E0B" : "1px solid #FDE68A",borderRadius: "6px",padding:"12px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:"12px" }}>
                     <div style={{ display:"flex",alignItems:"flex-start",gap:"10px" }}>
                       {pendingTxns.length > 1 && (
                         <input type="checkbox" style={{ marginTop:"3px" }}
@@ -1125,14 +1125,14 @@ function DealerDetail({ dealerId, onClose, onChanged }) {
 
               if (mainTxns.length === 0) {
                 return (
-                  <div style={{ textAlign:"center",padding:"40px",color:"#94A3B8",fontSize:"13px",background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4" }}>
+                  <div style={{ textAlign:"center",padding:"40px",color:"#94A3B8",fontSize:"13px",background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4" }}>
                     No transactions yet.
                   </div>
                 );
               }
 
               return (
-              <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
+              <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
                 {mainTxns.map((t, i) => {
                   const children = findChildren(t);
                   // ✅ FIX: trust the backend's is_settled as-is instead of
@@ -1395,11 +1395,11 @@ export default function DealersPage() {
       {/* Header */}
       <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px",flexWrap:"wrap",gap:"12px" }}>
         <div>
-          <h1 style={{ fontSize:"20px",fontWeight:800,color:"#0F172A",margin:0 }}>Dealers</h1>
+          <h1 style={{ fontSize: "18px",fontWeight: 600,color:"#0F172A",margin:0 }}>Dealers</h1>
           <p style={{ fontSize:"13px",color:"#64748B",margin:"4px 0 0" }}>Manage dealers, track purchases, and settle credit &amp; refunds</p>
         </div>
         <button onClick={() => setShowAdd(true)}
-          style={{ padding:"10px 18px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",display:"flex",alignItems:"center",gap:"6px" }}>
+          style={{ padding:"10px 18px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",display:"flex",alignItems:"center",gap:"6px" }}>
           + Add Dealer
         </button>
       </div>
@@ -1427,12 +1427,12 @@ export default function DealersPage() {
         </select>
       </div>
 
-      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
+      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
 
       {loading ? (
         <div style={{ textAlign:"center",padding:"60px",color:"#94A3B8" }}>Loading dealers…</div>
       ) : dealers.length === 0 ? (
-        <div style={{ textAlign:"center",padding:"60px",color:"#94A3B8",background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4" }}>
+        <div style={{ textAlign:"center",padding:"60px",color:"#94A3B8",background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4" }}>
           No dealers yet. Click "+ Add Dealer" to get started.
         </div>
       ) : (
@@ -1441,7 +1441,7 @@ export default function DealersPage() {
             const owedByUs = d.balance > 0;
             return (
               <div key={d.dealer_id} onClick={() => setSelectedDealer(d.dealer_id)}
-                style={{ background:"#fff",borderRadius:"12px",padding:"16px 18px",border:"1px solid #E8EDF4",cursor:"pointer",transition:"box-shadow 0.15s" }}
+                style={{ background:"#fff",borderRadius: "8px",padding:"16px 18px",border:"1px solid #E8EDF4",cursor:"pointer",transition:"box-shadow 0.15s" }}
                 onMouseEnter={e => e.currentTarget.style.boxShadow = "0 4px 16px rgba(15,23,42,0.08)"}
                 onMouseLeave={e => e.currentTarget.style.boxShadow = "none"}>
                 <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"10px" }}>

@@ -293,3 +293,46 @@ export const resolveAlert = (alertId) => {
     .then((res) => res.data)
     .catch((e) => err(e, "Failed to resolve alert"));
 };
+
+// ═════════════════════════════════════════════════════════════════════
+// STAGE 3 — PRICING (cost/MOP, MRP, GST). Repricing never changes bills already made.
+// ═════════════════════════════════════════════════════════════════════
+
+/** Batches still waiting for a price. filters: { search, include_non_billable, include_empty } */
+export const getPricePending = (filters = {}) => {
+  const params = {};
+  if (filters.search) params.search = filters.search;
+  if (filters.include_non_billable) params.include_non_billable = 1;
+  if (filters.include_empty) params.include_empty = 1;
+  if (filters.no_cost) params.no_cost = 1;
+  return API.get("/pharmacist/supplies/price-pending/", { params })
+    .then((res) => res.data)
+    .catch((e) => err(e, "Failed to load price-pending stock"));
+};
+
+/** Price ONE batch: { mrp, gst_percentage, unit_cost? } (unit_cost only when the batch has none). */
+export const priceBatch = (batchId, data) =>
+  API.post(`/pharmacist/supplies/batches/${batchId}/price/`, data)
+    .then((res) => res.data)
+    .catch((e) => err(e, "Failed to price batch"));
+
+/** Bulk: { rows: [{batch_id, mrp, gst_percentage, unit_cost?}] } or { batch_ids, markup_percent, gst_percentage }. All-or-nothing. */
+export const bulkPrice = (data) =>
+  API.post("/pharmacist/supplies/price-pending/bulk/", data)
+    .then((res) => res.data)
+    .catch((e) => {
+      const rows = e.response?.data?.errors;
+      try { err(e, "Failed to price batches"); } catch (ex) { ex.rowErrors = rows ?? []; throw ex; }
+    });
+
+/** One-time review: billable items that still have unpriced stock (+ suggestions for housekeeping/PPE). all=true lists every billable item. */
+export const getBillableReview = (all = false) =>
+  API.get("/pharmacist/supplies/billable-review/", { params: all ? { all: 1 } : {} })
+    .then((res) => res.data)
+    .catch((e) => err(e, "Failed to load the item list"));
+
+/** Mark many items billable / non-billable at once. Audited per item. */
+export const bulkBillable = (itemIds, isBillable) =>
+  API.post("/pharmacist/supplies/items/bulk-billable/", { item_ids: itemIds, is_billable: isBillable })
+    .then((res) => res.data)
+    .catch((e) => err(e, "Failed to update items"));

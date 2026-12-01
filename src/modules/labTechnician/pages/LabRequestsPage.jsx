@@ -187,7 +187,7 @@ function EnterResultModal({ item, onClose, onSaved }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           background: "#fff",
-          borderRadius: "12px",
+          borderRadius: "8px",
           padding: "24px",
           maxWidth: "480px",
           width: "100%",
@@ -254,7 +254,7 @@ function EnterResultModal({ item, onClose, onSaved }) {
               Abnormal
             </label>
             {autoFlagged && form.is_abnormal && (
-              <span style={{ fontSize: "10px", fontWeight: 600, color: "#DC2626", background: "#FEF2F2", padding: "2px 6px", borderRadius: "10px" }}>
+              <span style={{ fontSize: "10px", fontWeight: 600, color: "#DC2626", background: "#FEF2F2", padding: "2px 6px", borderRadius: "6px" }}>
                 Auto — out of range
               </span>
             )}
@@ -830,7 +830,7 @@ function RequestDetailModal({ requestId, onClose, onUpdated }) {
           onClick={(e) => e.stopPropagation()}
           style={{
             background: "#fff",
-            borderRadius: "12px",
+            borderRadius: "8px",
             padding: "40px",
             maxWidth: "600px",
             width: "90%",
@@ -861,7 +861,7 @@ function RequestDetailModal({ requestId, onClose, onUpdated }) {
           onClick={(e) => e.stopPropagation()}
           style={{
             background: "#fff",
-            borderRadius: "12px",
+            borderRadius: "8px",
             padding: "40px",
             maxWidth: "600px",
             width: "90%",
@@ -894,7 +894,7 @@ function RequestDetailModal({ requestId, onClose, onUpdated }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           background: "#fff",
-          borderRadius: "12px",
+          borderRadius: "8px",
           padding: "24px",
           maxWidth: "700px",
           width: "100%",
@@ -1333,7 +1333,7 @@ export default function LabRequestsPage() {
   return (
     <div style={{ padding: "24px", maxWidth: "1400px", margin: "0 auto" }}>
       <div style={{ marginBottom: "24px" }}>
-        <h1 style={{ fontSize: "32px", fontWeight: 700, color: "#0F172A", marginBottom: "8px" }}>
+        <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "8px" }}>
           Lab Requests
         </h1>
         <p style={{ fontSize: "14px", color: "#64748B" }}>
@@ -1420,7 +1420,7 @@ export default function LabRequestsPage() {
         <div
           style={{
             background: "#fff",
-            borderRadius: "12px",
+            borderRadius: "8px",
             border: "1px solid #EEF2F7",
             overflow: "hidden",
           }}

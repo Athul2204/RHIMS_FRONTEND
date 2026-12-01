@@ -23,7 +23,7 @@ const formatDate = (d) => {
 };
 
 const inp = {
-  padding: "10px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4",
+  padding: "10px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4",
   fontSize: "13px", color: "#1E293B", outline: "none", width: "100%",
   boxSizing: "border-box", background: "#fff", transition: "border-color 0.15s",
 };
@@ -43,7 +43,7 @@ const Toast = ({ toast }) => {
   if (!toast) return null;
   return (
     <div style={{
-      padding: "10px 14px", borderRadius: "9px", fontSize: "13px", fontWeight: 500,
+      padding: "10px 14px", borderRadius: "6px", fontSize: "13px", fontWeight: 500,
       background: toast.err ? "#FEF2F2" : "#F0FDF4",
       color: toast.err ? "#DC2626" : "#15803D",
       border: `1px solid ${toast.err ? "#FECACA" : "#BBF7D0"}`,
@@ -114,11 +114,11 @@ function PatientFormModal({ show, onClose, onSaved, editPatient }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(3px)" }} onClick={onClose} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: "18px", width: "100%", maxWidth: "560px", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1, maxHeight: "92vh", display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: "8px", width: "100%", maxWidth: "560px", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1, maxHeight: "92vh", display: "flex", flexDirection: "column" }}>
         {/* Header */}
         <div style={{ padding: "22px 26px 18px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div style={{ width: "38px", height: "38px", borderRadius: "10px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: "38px", height: "38px", borderRadius: "6px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Ico d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" extra="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" size={18} color={G} />
             </div>
             <div>
@@ -198,14 +198,14 @@ function PatientFormModal({ show, onClose, onSaved, editPatient }) {
 
         {/* Footer */}
         <div style={{ padding: "16px 26px 22px", borderTop: "1px solid #F1F5F9", display: "flex", justifyContent: "flex-end", gap: "10px", flexShrink: 0 }}>
-          <button onClick={onClose} style={{ padding: "10px 22px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+          <button onClick={onClose} style={{ padding: "10px 22px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
             Cancel
           </button>
           <button onClick={handleSave} disabled={saving} style={{
             display: "flex", alignItems: "center", gap: "7px", padding: "10px 22px",
-            borderRadius: "9px", border: "none", background: saving ? "#86EFAC" : G,
+            borderRadius: "6px", border: "none", background: saving ? "#86EFAC" : G,
             color: "#fff", fontSize: "13px", fontWeight: 600, cursor: saving ? "not-allowed" : "pointer",
-            boxShadow: "0 2px 8px #16a34a33",
+            boxShadow: "none",
           }}>
             <Ico d={saving ? "M12 6v6l4 2" : "M20 6 9 17l-5-5"} size={14} color="#fff" />
             {saving ? "Saving…" : isEdit ? "Save Changes" : "Register Patient"}
@@ -242,7 +242,7 @@ function PatientHistoryModal({ patient, onClose }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 1100, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.55)", backdropFilter: "blur(3px)" }} onClick={onClose} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: "18px", width: "100%", maxWidth: "620px", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1, maxHeight: "86vh", display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: "8px", width: "100%", maxWidth: "620px", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1, maxHeight: "86vh", display: "flex", flexDirection: "column" }}>
         <div style={{ padding: "22px 26px 18px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
           <div>
             <h2 style={{ fontSize: "17px", fontWeight: 700, color: "#0F172A", margin: 0 }}>Consultation History</h2>
@@ -331,7 +331,7 @@ function PatientRow({ p, onEdit, onHistory, onBook }) {
       <div style={{ display: "flex", gap: "5px" }}>
         {/* Book Consultation */}
         <button onClick={() => onBook(p)} title="Book consultation"
-          style={{ height: "32px", padding: "0 10px", borderRadius: "8px", border: "none", background: G, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 600, boxShadow: "0 1px 4px #16a34a28", whiteSpace: "nowrap" }}>
+          style={{ height: "32px", padding: "0 10px", borderRadius: "8px", border: "none", background: G, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 600, boxShadow: "none", whiteSpace: "nowrap" }}>
           <Ico d="M12 5v14 M5 12h14" size={12} color="#fff" /> Book
         </button>
         <button onClick={() => onHistory(p)} title="View history"
@@ -421,17 +421,17 @@ export default function PatientsPage() {
 
       {/* Header */}
       <div style={{ marginBottom: "24px", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-        <div style={{ width: "42px", height: "42px", borderRadius: "12px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: "42px", height: "42px", borderRadius: "8px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <Ico d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" extra="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" size={20} color={G} />
         </div>
         <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", marginBottom: "2px" }}>Patients</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "2px" }}>Patients</h1>
           <p style={{ fontSize: "13px", color: "#94A3B8" }}>{totalCount} registered patients</p>
         </div>
         <button onClick={() => setShowCreate(true)} style={{
           display: "flex", alignItems: "center", gap: "7px", padding: "10px 18px",
-          borderRadius: "10px", border: "none", background: G, color: "#fff",
-          fontSize: "13px", fontWeight: 600, cursor: "pointer", boxShadow: "0 2px 8px #16a34a33",
+          borderRadius: "6px", border: "none", background: G, color: "#fff",
+          fontSize: "13px", fontWeight: 600, cursor: "pointer", boxShadow: "none",
         }}>
           <Ico d="M12 5v14 M5 12h14" size={14} color="#fff" />
           New Patient
@@ -439,14 +439,14 @@ export default function PatientsPage() {
       </div>
 
       {/* Table Card */}
-      <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
         {/* Toolbar */}
         <div style={{ padding: "14px 20px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           {/* Search field selector */}
           <select
             value={searchField}
             onChange={e => handleSearchFieldChange(e.target.value)}
-            style={{ padding: "8px 12px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "12px", fontWeight: 600, color: "#475569", background: "#F8FAFC", cursor: "pointer", outline: "none" }}>
+            style={{ padding: "8px 12px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "12px", fontWeight: 600, color: "#475569", background: "#F8FAFC", cursor: "pointer", outline: "none" }}>
             {Object.entries(searchFieldLabels).map(([k,v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           {/* Search */}
@@ -455,7 +455,7 @@ export default function PatientsPage() {
               <Ico d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0" size={14} />
             </span>
             <input
-              style={{ padding: "8px 12px 8px 36px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#475569", background: "#F8FAFC", outline: "none", boxSizing: "border-box", width: "100%" }}
+              style={{ padding: "8px 12px 8px 36px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#475569", background: "#F8FAFC", outline: "none", boxSizing: "border-box", width: "100%" }}
               placeholder={`Search by ${searchFieldLabels[searchField].toLowerCase()}…`}
               value={search}
               onChange={e => handleSearchChange(e.target.value)}

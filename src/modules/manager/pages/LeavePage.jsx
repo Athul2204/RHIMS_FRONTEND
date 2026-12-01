@@ -30,7 +30,7 @@ function Badge({ label, style }) {
 function Modal({ title, onClose, children }) {
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(4px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }} onClick={onClose}>
-      <div style={{ background: "#fff", borderRadius: "16px", width: "100%", maxWidth: "520px", maxHeight: "90vh", overflow: "auto", boxShadow: "0 24px 80px rgba(0,0,0,0.22)" }} onClick={e => e.stopPropagation()}>
+      <div style={{ background: "#fff", borderRadius: "8px", width: "100%", maxWidth: "520px", maxHeight: "90vh", overflow: "auto", boxShadow: "0 24px 80px rgba(0,0,0,0.22)" }} onClick={e => e.stopPropagation()}>
         <div style={{ padding: "18px 24px", borderBottom: "1px solid #F1F5F9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: "#0F172A" }}>{title}</h2>
           <button onClick={onClose} style={{ background: "none", border: "none", fontSize: "22px", cursor: "pointer", color: "#94A3B8", lineHeight: 1, padding: "2px 6px" }}>×</button>
@@ -147,9 +147,9 @@ function AddLeaveModal({ onClose, onDone }) {
       </div>
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
+        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
         <button onClick={handleSubmit} disabled={saving || !form.id || !form.start_date || !form.end_date}
-          style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: (saving || !form.id || !form.start_date || !form.end_date) ? 0.6 : 1 }}>
+          style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: (saving || !form.id || !form.start_date || !form.end_date) ? 0.6 : 1 }}>
           {saving ? "Submitting…" : "Submit Leave"}
         </button>
       </div>
@@ -237,9 +237,9 @@ function EditLeaveModal({ leave, onClose, onDone }) {
       </div>
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
+        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
         <button onClick={handleSubmit} disabled={saving || !form.start_date || !form.end_date}
-          style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: (saving || !form.start_date || !form.end_date) ? 0.6 : 1 }}>
+          style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: (saving || !form.start_date || !form.end_date) ? 0.6 : 1 }}>
           {saving ? "Saving…" : "Save Changes"}
         </button>
       </div>
@@ -274,9 +274,9 @@ function RejectModal({ leave, onClose, onDone }) {
         <textarea value={reason} onChange={e => setReason(e.target.value)} rows={3} placeholder="Reason for rejection…" style={{ ...inp, resize: "vertical" }} />
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
+        <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "13px", cursor: "pointer" }}>Cancel</button>
         <button onClick={handleReject} disabled={saving}
-          style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: "#EF4444", color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: saving ? 0.7 : 1 }}>
+          style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: "#EF4444", color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer", opacity: saving ? 0.7 : 1 }}>
           {saving ? "Rejecting…" : "Reject Leave"}
         </button>
       </div>
@@ -325,11 +325,11 @@ export default function LeavePage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "22px", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 800, color: "#0F172A", margin: 0 }}>Leave Management</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: 0 }}>Leave Management</h1>
           <p style={{ fontSize: "13px", color: "#64748B", margin: "4px 0 0" }}>Manage paid leave, unpaid leave and approvals</p>
         </div>
         <button onClick={() => setShowAdd(true)}
-          style={{ padding: "9px 18px", borderRadius: "9px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer" }}>
+          style={{ padding: "9px 18px", borderRadius: "6px", border: "none", background: ACCENT, color: "#fff", fontWeight: 700, fontSize: "13px", cursor: "pointer" }}>
           + Add Leave Request
         </button>
       </div>
@@ -342,7 +342,7 @@ export default function LeavePage() {
           { label: "Approved", value: approved, icon: "✅", color: "#10B981" },
           { label: "Rejected", value: leaves.filter(l => l.status === "Rejected").length, icon: "❌", color: "#EF4444" },
         ].map(s => (
-          <div key={s.label} style={{ background: "#fff", borderRadius: "12px", padding: "16px 18px", border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+          <div key={s.label} style={{ background: "#fff", borderRadius: "8px", padding: "16px 18px", border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, margin: "0 0 4px", textTransform: "uppercase" }}>{s.label}</p>
@@ -355,7 +355,7 @@ export default function LeavePage() {
       </div>
 
       {/* Leave type info box */}
-      <div style={{ background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: "10px", padding: "12px 16px", marginBottom: "20px" }}>
+      <div style={{ background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: "6px", padding: "12px 16px", marginBottom: "20px" }}>
         <p style={{ fontSize: "12.5px", color: "#065F46", margin: 0 }}>
           <strong>✅ Paid Leave</strong> — Salary is paid for these days (counted as present). &nbsp;|&nbsp;
           <strong>📋 Unpaid Leave</strong> — Salary is deducted for these days (absent without pay).
@@ -378,18 +378,18 @@ export default function LeavePage() {
         <button onClick={load} style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #E2E8F0", background: "#fff", color: "#64748B", fontWeight: 600, fontSize: "12px", cursor: "pointer" }}>↻ Refresh</button>
       </div>
 
-      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "10px", padding: "12px 16px", color: "#DC2626", fontSize: "13px", marginBottom: "16px" }}>{error}</div>}
+      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "6px", padding: "12px 16px", color: "#DC2626", fontSize: "13px", marginBottom: "16px" }}>{error}</div>}
 
       {loading ? (
         <div style={{ textAlign: "center", padding: "60px", color: "#94A3B8" }}>Loading leave requests…</div>
       ) : leaves.length === 0 ? (
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "48px", textAlign: "center", border: "1px solid #E8EDF4" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "48px", textAlign: "center", border: "1px solid #E8EDF4" }}>
           <p style={{ fontSize: "14px", color: "#94A3B8", margin: 0 }}>No leave requests found.</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           {leaves.map(l => (
-            <div key={l.leave_id} style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E8EDF4", padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.03)" }}>
+            <div key={l.leave_id} style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.03)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", flexWrap: "wrap" }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: "8px" }}>

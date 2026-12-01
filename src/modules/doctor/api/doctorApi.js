@@ -183,6 +183,13 @@ export const createPrescriptionItem = async (prescriptionId, data) => {
     );
     return getData(res);
   } catch (e) {
+    // Stage 2B: a matching allergy comes back as 409 + warnings so the caller can ask for an override reason.
+    if (e.response?.status === 409 && e.response.data?.code === "allergy_override_required") {
+      const err = new Error(e.response.data.error);
+      err.code = "allergy_override_required";
+      err.allergy_warnings = e.response.data.allergy_warnings ?? [];
+      throw err;
+    }
     handleError(e, "Failed to add prescription item");
   }
 };
@@ -469,3 +476,52 @@ export const createBilling = async (data) => ({
 export const dispenseMedicine = async () => ({
   success: true,
 });
+
+// ─────────────────────────────────────────────
+// 🔹 STAYS — Observation / In-Patient (Stage 1)
+// ─────────────────────────────────────────────
+
+export const getStays = async (params = {}) => {
+  try {
+    const res = await API.get("/doctor/stays/", { params });
+    return getData(res);
+  } catch (e) {
+    handleError(e, "Failed to fetch stays");
+  }
+};
+
+export const getStayDetail = async (id) => {
+  try {
+    const res = await API.get(`/doctor/stays/${id}/`);
+    return getData(res);
+  } catch (e) {
+    handleError(e, "Failed to fetch stay");
+  }
+};
+
+export const observeConsultation = async (consultationId, data) => {
+  try {
+    const res = await API.post(`/doctor/consultations/${consultationId}/observe/`, data);
+    return getData(res);
+  } catch (e) {
+    handleError(e, "Failed to put patient under observation");
+  }
+};
+
+export const admitConsultation = async (consultationId, data) => {
+  try {
+    const res = await API.post(`/doctor/consultations/${consultationId}/admit/`, data);
+    return getData(res);
+  } catch (e) {
+    handleError(e, "Failed to admit patient");
+  }
+};
+
+export const convertStayToIP = async (stayId, data = {}) => {
+  try {
+    const res = await API.post(`/doctor/stays/${stayId}/convert-to-ip/`, data);
+    return getData(res);
+  } catch (e) {
+    handleError(e, "Failed to convert to in-patient");
+  }
+};

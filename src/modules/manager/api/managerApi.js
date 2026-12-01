@@ -294,6 +294,11 @@ const fetchList = async (defaultPath, arg = {}) => {
   return res.data;
 };
 
+export const getProcedureMedicineOptions = async () => {
+  const res = await API.get("/administration/procedure-medicines/");
+  return res.data;
+};
+
 export const getProcedureList = async (arg = {}) => {
   return fetchList("/administration/procedures/", arg);
 };
@@ -343,5 +348,29 @@ export const patchBillingDepartment = async (id, payload) => {
 
 export const deleteBillingDepartment = async (id) => {
   const res = await API.delete(`/administration/billing-departments/${id}/`);
+  return res.data;
+};
+
+// ─── LAB MONEY (Stage 8D) ─────────────────────────────────────────────────
+// Hospital-run lab -> "Lab profit"; third-party lab -> "Lab collections". params: { period, start, end, branch }
+export const getLabMoney = async (params = {}) => {
+  const res = await API.get("/manager/lab-money/", { params });
+  return res.data;
+};
+
+export const downloadLabMoneyCsv = async (params = {}) => {
+  const res = await API.get("/manager/lab-money/export/", { params, responseType: "blob" });
+  const url = URL.createObjectURL(res.data);
+  const a = document.createElement("a");
+  const cd = res.headers?.["content-disposition"] || "";
+  a.href = url;
+  a.download = (cd.match(/filename="([^"]+)"/) || [])[1] || "lab-money.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+};
+
+// Rent / share received from a third-party lab -> Other Income "Lab partner payment"
+export const recordLabPartnerPayment = async (payload) => {
+  const res = await API.post("/manager/lab-money/partner-payments/", payload);
   return res.data;
 };

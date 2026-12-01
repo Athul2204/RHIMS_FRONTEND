@@ -182,7 +182,7 @@ export default function YoutubeVideosTab({ showToast }) {
       ) : (
         <div style={{ display: "grid", gap: "10px" }}>
           {items.map((v, i) => (
-            <div key={v.id} style={{ display: "flex", gap: "14px", alignItems: "center", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "12px", background: "#fff" }}>
+            <div key={v.id} style={{ display: "flex", gap: "14px", alignItems: "center", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "8px", background: "#fff" }}>
               {canReorder && (
                 <ReorderButtons index={i} total={items.length} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)} />
               )}

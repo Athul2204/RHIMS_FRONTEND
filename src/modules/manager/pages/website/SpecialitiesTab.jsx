@@ -186,7 +186,7 @@ export default function SpecialitiesTab({ showToast }) {
       key={s.id}
       style={{
         display: "flex", gap: "14px", alignItems: "flex-start",
-        padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "12px",
+        padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "8px",
         background: "#fff", marginLeft: indent ? "32px" : 0,
         borderLeft: indent ? "2px solid #FED7AA" : "1px solid #F1F5F9",
       }}
@@ -200,7 +200,7 @@ export default function SpecialitiesTab({ showToast }) {
         />
       )}
       <div style={{
-        width: "44px", height: "44px", borderRadius: "10px", overflow: "hidden", flexShrink: 0,
+        width: "44px", height: "44px", borderRadius: "6px", overflow: "hidden", flexShrink: 0,
         background: "#F1F5F9", display: "flex", alignItems: "center", justifyContent: "center",
         color: "#94A3B8", fontWeight: 700,
       }}>

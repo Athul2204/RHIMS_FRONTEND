@@ -72,7 +72,7 @@ export default function WebsiteManagementPage() {
       <Toast toast={toast} />
 
       <div style={{ marginBottom: "20px" }}>
-        <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: "#0F172A" }}>Website Management</h1>
+        <h1 style={{ margin: 0, fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>Website Management</h1>
         <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748B" }}>
           Manage what appears on the public RHIMS website — doctor profiles and availability,
           branch Locations & Contact content, specialities, diseases & procedures, specialty page
@@ -88,7 +88,7 @@ export default function WebsiteManagementPage() {
             key={g.key}
             onClick={() => selectGroup(g.key)}
             style={{
-              padding: "10px 20px", borderRadius: "10px", cursor: "pointer",
+              padding: "10px 20px", borderRadius: "6px", cursor: "pointer",
               fontSize: "13.5px", fontWeight: 700,
               border: activeGroup === g.key ? "1px solid #EA580C" : "1px solid #E2E8F0",
               background: activeGroup === g.key ? "#FFF7ED" : "#fff",

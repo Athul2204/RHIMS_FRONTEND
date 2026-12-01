@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Toast, useToast } from "../../../components/shared/Toast";
 import {
-  getProcedureList, createProcedure, patchProcedure, deleteProcedure
+  getProcedureList, createProcedure, patchProcedure, deleteProcedure, getProcedureMedicineOptions
 } from "../api/adminApi";
 import useBranchScope from "../hooks/useBranchScope";
 
@@ -26,11 +26,11 @@ const ICONS = {
   rupee:  "M6 3h12 M6 8h12 M6 13h8a4 4 0 0 1 0 8H6l3-4H6",
 };
 
-const EMPTY = { name: "", description: "", charge: "", is_active: true, branch: "" };
+const EMPTY = { name: "", description: "", charge: "", gst_percentage: "0", medicine: "", medicine_quantity: 1, is_active: true, branch: "" };
 
 const Modal = ({ title, children, onClose }) => (
   <div style={{ position:"fixed", inset:0, background:"rgba(15,23,42,0.45)", display:"flex", alignItems:"center", justifyContent:"center", padding:"20px", zIndex:1000, backdropFilter:"blur(4px)" }}>
-    <div style={{ background:"#fff", borderRadius:"16px", width:"100%", maxWidth:"560px", padding:"28px", boxShadow:"0 20px 40px rgba(0,0,0,0.14)" }}>
+    <div style={{ background:"#fff", borderRadius: "8px", width:"100%", maxWidth:"560px", padding:"28px", boxShadow:"0 20px 40px rgba(0,0,0,0.14)" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"22px" }}>
         <h2 style={{ fontSize:"18px", fontWeight:700, color:"#0F172A", margin:0 }}>{title}</h2>
         <button onClick={onClose} style={{ background:"#F1F5F9", border:"none", borderRadius:"8px", width:"32px", height:"32px", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
@@ -52,7 +52,7 @@ const Field = ({ label, children, required }) => (
 );
 
 const inp = {
-  width:"100%", padding:"10px 13px", borderRadius:"9px", border:"1px solid #E2E8F0",
+  width:"100%", padding:"10px 13px", borderRadius: "6px", border:"1px solid #E2E8F0",
   outline:"none", fontSize:"14px", color:"#1E293B", boxSizing:"border-box",
 };
 
@@ -83,6 +83,7 @@ export default function ProceduresPage() {
   const [editTarget, setEditTarget] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError]   = useState("");
+  const [medOptions, setMedOptions]   = useState([]);   // pharmacy medicines of the chosen branch a procedure can give
   const [toast, showToast]        = useToast();
 
   const load = useCallback((arg = {}) => {
@@ -103,6 +104,7 @@ export default function ProceduresPage() {
   }, [showInactive, listParams]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (modal) getProcedureMedicineOptions(form.branch).then(d => setMedOptions(d.results ?? [])).catch(() => setMedOptions([])); }, [modal, form.branch]);
 
   const displayed = list.filter(p => {
     if (!search) return true;
@@ -113,7 +115,7 @@ export default function ProceduresPage() {
   const openAdd = () => { setForm(EMPTY); setFormError(""); setModal("add"); };
   const openEdit = (p) => {
     setEditTarget(p);
-    setForm({ name: p.name, description: p.description ?? "", charge: p.charge ?? "", is_active: p.is_active, branch: p.branch ?? "" });
+    setForm({ name: p.name, description: p.description ?? "", charge: p.charge ?? "", gst_percentage: p.gst_percentage ?? "0", medicine: p.medicine ?? "", medicine_quantity: p.medicine_quantity ?? 1, is_active: p.is_active, branch: p.branch ?? "" });
     setFormError(""); setModal("edit");
   };
 
@@ -126,7 +128,9 @@ export default function ProceduresPage() {
     }
     setSubmitting(true); setFormError("");
     try {
-      const payload = { ...form, charge: parseFloat(form.charge) || 0 };
+      const gst = parseFloat(form.gst_percentage);
+      if (Number.isNaN(gst) || gst < 0 || gst > 100) { setFormError("GST % must be between 0 and 100."); setSubmitting(false); return; }
+      const payload = { ...form, charge: parseFloat(form.charge) || 0, gst_percentage: gst, medicine: form.medicine ? Number(form.medicine) : null, medicine_quantity: parseInt(form.medicine_quantity, 10) || 1 };
       if (!isGroupAdmin || !payload.branch) {
         delete payload.branch;
       } else {
@@ -181,20 +185,20 @@ export default function ProceduresPage() {
       {/* Header */}
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:"20px", flexWrap:"wrap", gap:"12px" }}>
         <div>
-          <h1 style={{ fontSize:"20px", fontWeight:700, color:"#0F172A", margin:0 }}>Procedures</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color:"#0F172A", margin:0 }}>Procedures</h1>
           <p style={{ fontSize:"13px", color:"#64748B", marginTop:"3px" }}>{count} procedure{count !== 1 ? "s" : ""} total</p>
         </div>
-        <button onClick={openAdd} style={{ display:"flex", alignItems:"center", gap:"7px", background:G, color:"#fff", border:"none", borderRadius:"10px", padding:"10px 18px", fontSize:"13px", fontWeight:600, cursor:"pointer" }}>
+        <button onClick={openAdd} style={{ display:"flex", alignItems:"center", gap:"7px", background:G, color:"#fff", border:"none", borderRadius: "6px", padding:"10px 18px", fontSize:"13px", fontWeight:600, cursor:"pointer" }}>
           <Ico path={ICONS.plus} size={15} color="#fff" /> Add Procedure
         </button>
       </div>
 
       {error && (
-        <div style={{ background:"#FEF2F2", border:"1px solid #FECACA", color:"#DC2626", borderRadius:"10px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px" }}>{error}</div>
+        <div style={{ background:"#FEF2F2", border:"1px solid #FECACA", color:"#DC2626", borderRadius: "6px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px" }}>{error}</div>
       )}
 
       {/* Filters */}
-      <div style={{ background:"#fff", borderRadius:"14px", padding:"16px", border:"1px solid #F1F5F9", marginBottom:"16px", display:"flex", gap:"12px", alignItems:"center", flexWrap:"wrap" }}>
+      <div style={{ background:"#fff", borderRadius: "8px", padding:"16px", border:"1px solid #F1F5F9", marginBottom:"16px", display:"flex", gap:"12px", alignItems:"center", flexWrap:"wrap" }}>
         <div style={{ position:"relative", flex:1, minWidth:"200px" }}>
           <span style={{ position:"absolute", left:"10px", top:"50%", transform:"translateY(-50%)" }}>
             <Ico path={ICONS.search} size={15} color="#94A3B8" />
@@ -210,20 +214,20 @@ export default function ProceduresPage() {
 
       {/* Table */}
       {loading ? (
-        <div style={{ background:"#fff", borderRadius:"14px", padding:"24px", border:"1px solid #F1F5F9" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", padding:"24px", border:"1px solid #F1F5F9" }}>
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} style={{ height:"48px", borderRadius:"8px", background:"#E2E8F0", marginBottom:"10px", animation:"pulse 1.5s infinite" }} />
           ))}
         </div>
       ) : displayed.length === 0 ? (
-        <div style={{ background:"#fff", borderRadius:"14px", padding:"64px", textAlign:"center", border:"1px solid #F1F5F9" }}>
-          <div style={{ width:"56px", height:"56px", borderRadius:"14px", background:`${G}12`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", padding:"64px", textAlign:"center", border:"1px solid #F1F5F9" }}>
+          <div style={{ width:"56px", height:"56px", borderRadius: "8px", background:`${G}12`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
             <Ico path={ICONS.proc} size={26} color={G} />
           </div>
           <p style={{ color:"#94A3B8", fontSize:"14px" }}>No procedures found.</p>
         </div>
       ) : (
-        <div style={{ background:"#fff", borderRadius:"14px", border:"1px solid #F1F5F9", overflow:"hidden" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", border:"1px solid #F1F5F9", overflow:"hidden" }}>
           <div style={{ overflowX:"auto" }}>
             <table style={{ width:"100%", borderCollapse:"collapse" }}>
               <thead>
@@ -245,7 +249,7 @@ export default function ProceduresPage() {
                     onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                     <td style={{ padding:"12px 16px" }}>
                       <div style={{ display:"flex", alignItems:"center", gap:"10px" }}>
-                        <div style={{ width:"34px", height:"34px", borderRadius:"9px", background:`${G}10`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                        <div style={{ width:"34px", height:"34px", borderRadius: "6px", background:`${G}10`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                           <Ico path={ICONS.proc} size={16} color={G} />
                         </div>
                         <span style={{ fontSize:"14px", fontWeight:600, color:"#0F172A" }}>{p.name}</span>
@@ -288,8 +292,8 @@ export default function ProceduresPage() {
 
       {(next || prev) && (
         <div style={{ display:"flex", justifyContent:"center", gap:"10px", marginTop:"20px" }}>
-          <button onClick={() => prev && load(prev)} disabled={!prev} style={{ padding:"8px 18px", borderRadius:"9px", border:"1px solid #E2E8F0", background:"#fff", cursor: prev ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>&larr; Previous</button>
-          <button onClick={() => next && load(next)} disabled={!next} style={{ padding:"8px 18px", borderRadius:"9px", border:"1px solid #E2E8F0", background:"#fff", cursor: next ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>Next &rarr;</button>
+          <button onClick={() => prev && load(prev)} disabled={!prev} style={{ padding:"8px 18px", borderRadius: "6px", border:"1px solid #E2E8F0", background:"#fff", cursor: prev ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>&larr; Previous</button>
+          <button onClick={() => next && load(next)} disabled={!next} style={{ padding:"8px 18px", borderRadius: "6px", border:"1px solid #E2E8F0", background:"#fff", cursor: next ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>Next &rarr;</button>
         </div>
       )}
 
@@ -306,12 +310,29 @@ export default function ProceduresPage() {
           <Field label="Charge (₹)" required>
             <input style={inp} type="number" min="0" step="0.01" value={form.charge} onChange={e => handleChange("charge", e.target.value)} placeholder="0.00" />
           </Field>
+          <Field label="GST % (optional)">
+            <input style={inp} type="number" min="0" max="100" step="0.01" value={form.gst_percentage} onChange={e => handleChange("gst_percentage", e.target.value)} placeholder="0" />
+            <div style={{ fontSize: "11.5px", color: "#94A3B8", marginTop: "4px" }}>
+              Added on top of the charge when the procedure is billed. Leave 0 for no GST. Confirm the rate with your accountant.
+            </div>
+          </Field>
           {isGroupAdmin && (
             <Field label="Branch" required>
               <select style={{ ...inp, cursor:"pointer" }} value={form.branch} onChange={e => handleChange("branch", e.target.value)}>
                 <option value="">— Select a branch —</option>
                 {branches.map(b => <option key={b.branch_id} value={b.branch_id}>{b.name} ({b.code})</option>)}
               </select>
+            </Field>
+          )}
+          <Field label="Medicine given (optional)">
+            <select style={inp} value={form.medicine} onChange={e => handleChange("medicine", e.target.value)}>
+              <option value="">None — this procedure uses no pharmacy medicine</option>
+              {medOptions.map(m => <option key={m.medicine_id} value={m.medicine_id}>{m.name}{m.strength ? ` ${m.strength}` : ""}</option>)}
+            </select>
+          </Field>
+          {form.medicine && (
+            <Field label="Units used each time (vials)">
+              <input style={inp} type="number" min="1" max="100" step="1" value={form.medicine_quantity} onChange={e => handleChange("medicine_quantity", e.target.value)} />
             </Field>
           )}
           <Field label="Description">
@@ -329,9 +350,9 @@ export default function ProceduresPage() {
           )}
 
           <div style={{ display:"flex", justifyContent:"flex-end", gap:"10px", marginTop:"22px", paddingTop:"18px", borderTop:"1px solid #F1F5F9" }}>
-            <button onClick={() => setModal(null)} style={{ padding:"9px 20px", borderRadius:"9px", border:"1px solid #E2E8F0", background:"#fff", cursor:"pointer", fontSize:"13px", color:"#475569" }}>Cancel</button>
+            <button onClick={() => setModal(null)} style={{ padding:"9px 20px", borderRadius: "6px", border:"1px solid #E2E8F0", background:"#fff", cursor:"pointer", fontSize:"13px", color:"#475569" }}>Cancel</button>
             <button onClick={handleSubmit} disabled={submitting}
-              style={{ padding:"9px 22px", borderRadius:"9px", border:"none", background: submitting ? "#86EFAC" : G, cursor:"pointer", fontSize:"13px", fontWeight:600, color:"#fff" }}>
+              style={{ padding:"9px 22px", borderRadius: "6px", border:"none", background: submitting ? "#86EFAC" : G, cursor:"pointer", fontSize:"13px", fontWeight:600, color:"#fff" }}>
               {submitting ? "Saving…" : modal === "add" ? "Add Procedure" : "Save Changes"}
             </button>
           </div>

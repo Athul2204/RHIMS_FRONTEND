@@ -92,7 +92,7 @@ function PanelFormModal({ group, onClose, onSaved }) {
       style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}
       onClick={onClose}
     >
-      <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: "12px", padding: "24px", maxWidth: "480px", width: "100%" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: "8px", padding: "24px", maxWidth: "480px", width: "100%" }}>
         <h3 style={{ fontSize: "16px", fontWeight: 600, color: GRAY[900], marginBottom: "16px" }}>
           {isEdit ? "Edit Panel" : "Add New Panel"}
         </h3>
@@ -275,7 +275,7 @@ export default function LabPanelsPage() {
     <div style={{ padding: "24px", maxWidth: "1400px", margin: "0 auto" }}>
       {toast && (
         <div style={{
-          position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "11px 18px", borderRadius: 10,
+          position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "11px 18px", borderRadius: 6,
           fontSize: 13, fontWeight: 600, background: toast.ok ? "#F0FDF4" : "#FEF2F2",
           color: toast.ok ? "#166534" : "#B91C1C", border: `1px solid ${toast.ok ? "#BBF7D0" : "#FECACA"}`,
           boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
@@ -286,7 +286,7 @@ export default function LabPanelsPage() {
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "24px" }}>
         <div>
-          <h1 style={{ fontSize: "32px", fontWeight: 700, color: GRAY[900], marginBottom: "8px" }}>Test Panels</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: GRAY[900], marginBottom: "8px" }}>Test Panels</h1>
           <p style={{ fontSize: "14px", color: GRAY[500] }}>
             Group tests (e.g. LFT, KFT, Lipid Profile) billed once for the whole panel instead of per sub-test.
           </p>
@@ -300,11 +300,11 @@ export default function LabPanelsPage() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "12px", marginBottom: "24px" }}>
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px", border: `1px solid ${GRAY[100]}` }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px", border: `1px solid ${GRAY[100]}` }}>
           <p style={{ fontSize: "12px", color: GRAY[500], marginBottom: "4px" }}>Total Panels</p>
           <p style={{ fontSize: "24px", fontWeight: 700, color: GRAY[900] }}>{filteredGroups.length}</p>
         </div>
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px", border: `1px solid ${GRAY[100]}` }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px", border: `1px solid ${GRAY[100]}` }}>
           <p style={{ fontSize: "12px", color: GRAY[500], marginBottom: "4px" }}>Active</p>
           <p style={{ fontSize: "24px", fontWeight: 700, color: GREEN }}>{filteredGroups.filter((g) => g.is_active).length}</p>
         </div>
@@ -329,7 +329,7 @@ export default function LabPanelsPage() {
           No panels found. Click "+ Add Panel" to create one (e.g. Liver Function Test = SGOT + SGPT + Bilirubin + ALP).
         </div>
       ) : (
-        <div style={{ background: "#fff", borderRadius: "12px", border: `1px solid ${GRAY[100]}`, overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", border: `1px solid ${GRAY[100]}`, overflow: "hidden" }}>
           {filteredGroups.map((g, i) => {
             const isExpanded = expandedGroupId === g.group_id;
             const subTests = testsByGroup.get(g.group_id) || [];

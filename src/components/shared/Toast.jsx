@@ -20,7 +20,7 @@ export function Toast({ toast }) {
   return (
     <div style={{
       position: "fixed", top: 20, right: 20, zIndex: 4000,
-      padding: "11px 16px", borderRadius: 10, fontSize: 13, fontWeight: 600,
+      padding: "11px 16px", borderRadius: 6, fontSize: 13, fontWeight: 600,
       background: toast.ok ? "#F0FDF4" : "#FEF2F2",
       color:      toast.ok ? "#166534" : "#B91C1C",
       border: `1px solid ${toast.ok ? "#BBF7D0" : "#FECACA"}`,

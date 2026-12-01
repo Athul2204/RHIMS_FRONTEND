@@ -5,7 +5,10 @@ import { useAuth } from "../../../context/AuthContext";
 import {
   getConsultations,
   getLabRequests,
+  getStays,
 } from "../api/doctorApi";
+import { getClinicalAlerts } from "../../../api/clinicalApi";
+import AlertsCard from "../../../components/clinical/AlertsCard";
 
 const G = "#16A34A";
 
@@ -37,6 +40,8 @@ const STATUS_CFG = {
   LAB_COMPLETED:     { bg: "#F0FDF4", color: "#15803D", label: "Lab Completed" },
   FOLLOWUP_REQUIRED: { bg: "#FDF4FF", color: "#7E22CE", label: "Follow-up Required" },
   COMPLETED:         { bg: "#DCFCE7", color: "#15803D", label: "Completed" },
+  UNDER_OBSERVATION: { bg: "#FEF3C7", color: "#B45309", label: "Under Observation" },
+  ADMITTED:          { bg: "#DBEAFE", color: "#1D4ED8", label: "Admitted" },
 };
 
 function StatusBadge({ status }) {
@@ -52,7 +57,7 @@ function StatusBadge({ status }) {
 
 const StatCard = ({ label, value, sub, icon, accent = G, onClick }) => (
   <div onClick={onClick} style={{
-    background:"#fff", borderRadius:14, padding:"20px 22px",
+    background:"#fff", borderRadius: 8, padding:"20px 22px",
     boxShadow:"0 1px 3px rgba(0,0,0,0.06)", border:"1px solid #EEF2F7",
     display:"flex", alignItems:"flex-start", gap:16,
     cursor: onClick ? "pointer" : "default",
@@ -61,14 +66,14 @@ const StatCard = ({ label, value, sub, icon, accent = G, onClick }) => (
     onMouseEnter={e => { if(onClick){ e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 4px 12px rgba(0,0,0,0.1)"; }}}
     onMouseLeave={e => { e.currentTarget.style.transform="none"; e.currentTarget.style.boxShadow="0 1px 3px rgba(0,0,0,0.06)"; }}
   >
-    <div style={{ width:46, height:46, borderRadius:12, flexShrink:0,
+    <div style={{ width:46, height:46, borderRadius: 8, flexShrink:0,
       background:`${accent}12`, display:"flex", alignItems:"center", justifyContent:"center" }}>
       <Ico path={icon} color={accent} size={20} />
     </div>
     <div style={{ flex:1, minWidth:0 }}>
       <p style={{ fontSize:11, color:"#94A3B8", fontWeight:600, marginBottom:4,
         textTransform:"uppercase", letterSpacing:"0.6px" }}>{label}</p>
-      <p style={{ fontSize:28, fontWeight:700, color:"#0F172A", lineHeight:1.1, marginBottom:4 }}>
+      <p style={{ fontSize: 22, fontWeight:700, color:"#0F172A", lineHeight:1.1, marginBottom:4 }}>
         {value ?? <span style={{ color:"#CBD5E1" }}>—</span>}
       </p>
       {sub && <p style={{ fontSize:12, color:"#94A3B8" }}>{sub}</p>}
@@ -82,16 +87,23 @@ export default function DoctorDashboardPage() {
   const { user } = useAuth();
   const [consultations, setConsultations] = useState([]);
   const [labs, setLabs] = useState([]);
+  const [stayCounts, setStayCounts] = useState({ observation: null, ip: null });
   const [loading, setLoading] = useState(true);
   const [todayDate] = useState(new Date().toISOString().slice(0, 10));
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [cRes, lRes] = await Promise.allSettled([
+      const [cRes, lRes, oRes, iRes] = await Promise.allSettled([
         getConsultations({ date: todayDate }),
         getLabRequests({ requested_by: "me" }),
+        getStays({ type: "OBSERVATION", status: "ACTIVE", per_page: 1 }),
+        getStays({ type: "IP", status: "ACTIVE", per_page: 1 }),
       ]);
+      setStayCounts({
+        observation: oRes.status === "fulfilled" ? (oRes.value?.total ?? 0) : null,
+        ip:          iRes.status === "fulfilled" ? (iRes.value?.total ?? 0) : null,
+      });
       if (cRes.status === "fulfilled") {
         const list = Array.isArray(cRes.value) ? cRes.value : (cRes.value?.results ?? []);
         setConsultations(list);
@@ -132,12 +144,12 @@ export default function DoctorDashboardPage() {
       {/* Header */}
       <div style={{ marginBottom:28 }}>
         <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:6 }}>
-          <div style={{ width:44, height:44, borderRadius:12, background:`${G}12`,
+          <div style={{ width:44, height:44, borderRadius: 8, background:`${G}12`,
             display:"flex", alignItems:"center", justifyContent:"center" }}>
             <Ico path={ICONS.stethoscope} color={G} size={22} />
           </div>
           <div>
-            <h1 style={{ fontSize:22, fontWeight:700, color:"#0F172A", margin:0 }}>
+            <h1 style={{ fontSize: 18, fontWeight: 600, color:"#0F172A", margin:0 }}>
               {greeting()}, Dr. {user?.first_name || user?.username || ""}
             </h1>
             <p style={{ fontSize:13, color:"#94A3B8", margin:0, marginTop:2 }}>
@@ -161,12 +173,21 @@ export default function DoctorDashboardPage() {
         <StatCard label="Completed Today" value={loading ? "…" : completedToday.length}
           sub="Consultations done" icon={ICONS.check} accent="#0EA5E9"
           onClick={() => navigate("/doctor/consultations")} />
+        <StatCard label="Under Observation" value={loading ? "…" : (stayCounts.observation ?? "—")}
+          sub="Currently observed" icon={ICONS.clock} accent="#F59E0B"
+          onClick={() => navigate("/doctor/observation")} />
+        <StatCard label="Admitted" value={loading ? "…" : (stayCounts.ip ?? "—")}
+          sub="In-patients now" icon={ICONS.user} accent="#3B82F6"
+          onClick={() => navigate("/doctor/in-patients")} />
       </div>
+
+      {/* Stage 2: overdue tasks, abnormal vitals, nurse-added procedures awaiting acknowledgement */}
+      <AlertsCard fetcher={getClinicalAlerts} onOpen={(a) => navigate(`/doctor/consultations/${a.consultation_id}`)} />
 
       {/* Main Content */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 340px", gap:20 }}>
         {/* Recent Consultations */}
-        <div style={{ background:"#fff", borderRadius:14, border:"1px solid #EEF2F7",
+        <div style={{ background:"#fff", borderRadius: 8, border:"1px solid #EEF2F7",
           boxShadow:"0 1px 3px rgba(0,0,0,0.06)", overflow:"hidden" }}>
           <div style={{ padding:"18px 20px", borderBottom:"1px solid #F1F5F9",
             display:"flex", justifyContent:"space-between", alignItems:"center" }}>
@@ -189,7 +210,7 @@ export default function DoctorDashboardPage() {
             </div>
           ) : recentActivity.length === 0 ? (
             <div style={{ padding:48, textAlign:"center" }}>
-              <div style={{ width:48, height:48, borderRadius:12, background:"#F8FAFC",
+              <div style={{ width:48, height:48, borderRadius: 8, background:"#F8FAFC",
                 display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}>
                 <Ico path={ICONS.clipboard} color="#CBD5E1" size={22} />
               </div>
@@ -204,7 +225,7 @@ export default function DoctorDashboardPage() {
                     display:"flex", alignItems:"center", gap:14, cursor:"pointer", transition:"background 0.12s" }}
                   onMouseEnter={e => e.currentTarget.style.background="#FAFBFD"}
                   onMouseLeave={e => e.currentTarget.style.background="transparent"}>
-                  <div style={{ width:36, height:36, borderRadius:10, background:`${G}12`,
+                  <div style={{ width:36, height:36, borderRadius: 6, background:`${G}12`,
                     display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                     <Ico path={ICONS.user} color={G} size={16} />
                   </div>
@@ -227,7 +248,7 @@ export default function DoctorDashboardPage() {
         {/* Right Column */}
         <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
           {/* Quick Actions */}
-          <div style={{ background:"#fff", borderRadius:14, border:"1px solid #EEF2F7",
+          <div style={{ background:"#fff", borderRadius: 8, border:"1px solid #EEF2F7",
             boxShadow:"0 1px 3px rgba(0,0,0,0.06)", padding:"18px 20px" }}>
             <h3 style={{ fontSize:14, fontWeight:700, color:"#0F172A", margin:"0 0 14px" }}>Quick Actions</h3>
             <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
@@ -239,7 +260,7 @@ export default function DoctorDashboardPage() {
               ].map(a => (
                 <button key={a.path} onClick={() => navigate(a.path)}
                   style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px",
-                    borderRadius:10, border:"1px solid #F1F5F9", background:"#FAFBFC",
+                    borderRadius: 6, border:"1px solid #F1F5F9", background:"#FAFBFC",
                     cursor:"pointer", transition:"all 0.12s", textAlign:"left" }}
                   onMouseEnter={e => { e.currentTarget.style.background=`${a.accent}08`; e.currentTarget.style.borderColor=`${a.accent}30`; }}
                   onMouseLeave={e => { e.currentTarget.style.background="#FAFBFC"; e.currentTarget.style.borderColor="#F1F5F9"; }}>
@@ -255,7 +276,7 @@ export default function DoctorDashboardPage() {
           </div>
 
           {/* Status Summary */}
-          <div style={{ background:"#fff", borderRadius:14, border:"1px solid #EEF2F7",
+          <div style={{ background:"#fff", borderRadius: 8, border:"1px solid #EEF2F7",
             boxShadow:"0 1px 3px rgba(0,0,0,0.06)", padding:"18px 20px" }}>
             <h3 style={{ fontSize:14, fontWeight:700, color:"#0F172A", margin:"0 0 14px" }}>Today's Status</h3>
             {loading ? (

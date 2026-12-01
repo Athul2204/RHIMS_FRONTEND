@@ -121,7 +121,7 @@ function Toast({ msg, ok }) {
       right: 20, 
       zIndex: 9999, 
       padding: "11px 18px", 
-      borderRadius: 10, 
+      borderRadius: 6, 
       fontSize: 13, 
       fontWeight: 600, 
       background: ok ? "#F0FDF4" : "#FEF2F2", 
@@ -162,7 +162,7 @@ function PatientSearch({ onSelect, onClose }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9998 }}>
-      <div style={{ background: "#fff", borderRadius: 14, padding: 20, maxWidth: 500, width: "90%", maxHeight: "80vh", overflow: "auto" }}>
+      <div style={{ background: "#fff", borderRadius: 8, padding: 20, maxWidth: 500, width: "90%", maxHeight: "80vh", overflow: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Search Patient</h2>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
@@ -939,7 +939,7 @@ export default function WalkInBillPage({ onClose }) {
 
           {/* ADDED MEDICINES */}
           {medicines.length > 0 && (
-            <div style={{ marginBottom: 24, padding: 16, background: "#F8FAFC", borderRadius: 10 }}>
+            <div style={{ marginBottom: 24, padding: 16, background: "#F8FAFC", borderRadius: 6 }}>
               <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.5px", margin: "0 0 12px" }}>
                 Medicines Added ({medicines.length})
               </p>
@@ -1080,7 +1080,7 @@ export default function WalkInBillPage({ onClose }) {
 
           {/* ADDED PROCEDURES */}
           {procedures.length > 0 && (
-            <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 10 }}>
+            <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 6 }}>
               <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.5px", margin: "0 0 12px" }}>
                 Procedures Added ({procedures.length})
               </p>
@@ -1248,7 +1248,7 @@ export default function WalkInBillPage({ onClose }) {
 
           {/* ADDED GENERAL ITEMS */}
           {generalItems.length > 0 && (
-            <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 10 }}>
+            <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 6 }}>
               <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.5px", margin: "0 0 12px" }}>
                 General Items Added ({generalItems.length})
               </p>
@@ -1483,7 +1483,7 @@ export default function WalkInBillPage({ onClose }) {
           </button>
         </div>
 
-        <div style={{ padding: "14px 16px", borderRadius: 10, background: "#F8FAFC", border: "1px solid #E5E7EB", marginBottom: 20 }}>
+        <div style={{ padding: "14px 16px", borderRadius: 6, background: "#F8FAFC", border: "1px solid #E5E7EB", marginBottom: 20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>Bill #{billId}</span>
             <span style={{ fontSize: 18, fontWeight: 800, color: G }}>₹{displayTotal.toFixed(2)}</span>
@@ -1596,7 +1596,7 @@ export default function WalkInBillPage({ onClose }) {
       <div style={{ padding: 20 }}>
         {/* ADDED MEDICINES (read-only) */}
         {medicines.length > 0 && (
-          <div style={{ marginBottom: 24, padding: 16, background: "#F8FAFC", borderRadius: 10 }}>
+          <div style={{ marginBottom: 24, padding: 16, background: "#F8FAFC", borderRadius: 6 }}>
             <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.5px", margin: "0 0 12px" }}>
               Medicines ({medicines.length})
             </p>
@@ -1618,7 +1618,7 @@ export default function WalkInBillPage({ onClose }) {
 
         {/* ADDED PROCEDURES (read-only) */}
         {procedures.length > 0 && (
-          <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 10 }}>
+          <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 6 }}>
             <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.5px", margin: "0 0 12px" }}>
               Procedures ({procedures.length})
             </p>
@@ -1636,7 +1636,7 @@ export default function WalkInBillPage({ onClose }) {
 
         {/* ADDED GENERAL ITEMS (read-only) */}
         {generalItems.length > 0 && (
-          <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 10 }}>
+          <div style={{ marginBottom: 24, padding: 16, background: "#F0F9FF", borderRadius: 6 }}>
             <p style={{ fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.5px", margin: "0 0 12px" }}>
               General Items ({generalItems.length})
             </p>
@@ -1663,7 +1663,7 @@ export default function WalkInBillPage({ onClose }) {
         )}
 
         {/* BILL SUMMARY */}
-        <div style={{ padding: 14, background: "#F0FDF4", borderRadius: 10, marginBottom: 20, border: "2px solid #BBF7D0" }}>
+        <div style={{ padding: 14, background: "#F0FDF4", borderRadius: 6, marginBottom: 20, border: "2px solid #BBF7D0" }}>
           <p style={{ fontSize: 11, fontWeight: 700, color: "#15803D", margin: "0 0 12px", textTransform: "uppercase" }}>Bill Summary</p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, fontSize: 12, marginBottom: 10 }}>
             <div>

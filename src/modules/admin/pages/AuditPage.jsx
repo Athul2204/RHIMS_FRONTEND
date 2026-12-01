@@ -198,10 +198,10 @@ export default function AuditPage() {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "24px", flexWrap: "wrap", gap: "12px" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "3px" }}>
-            <div style={{ width: "38px", height: "38px", borderRadius: "10px", background: "#FEF2F2", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: "38px", height: "38px", borderRadius: "6px", background: "#FEF2F2", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Ico path={ICONS.shield} color="#EF4444" size={18} />
             </div>
-            <h1 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A" }}>Audit Logs</h1>
+            <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>Audit Logs</h1>
           </div>
           <p style={{ fontSize: "14px", color: "#94A3B8", marginLeft: "48px" }}>
             System activity trail — {loading ? "…" : count.toLocaleString()} events recorded
@@ -211,7 +211,7 @@ export default function AuditPage() {
           onClick={exportCSV}
           style={{
             display: "flex", alignItems: "center", gap: "7px",
-            background: "#fff", color: "#475569", borderRadius: "10px",
+            background: "#fff", color: "#475569", borderRadius: "6px",
             padding: "9px 16px", fontSize: "13px", fontWeight: 600,
             cursor: "pointer", border: "1px solid #E2E8F0",
             transition: "all 0.15s",
@@ -225,7 +225,7 @@ export default function AuditPage() {
       </div>
 
       {/* ── Filter Bar ── */}
-      <div style={{ background: "#fff", borderRadius: "14px", padding: "18px 20px", border: "1px solid #EEF2F7", marginBottom: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", padding: "18px 20px", border: "1px solid #EEF2F7", marginBottom: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "14px" }}>
           <Ico path={ICONS.filter} size={14} color="#64748B" />
           <span style={{ fontSize: "13px", fontWeight: 600, color: "#475569" }}>Filters</span>
@@ -292,13 +292,13 @@ export default function AuditPage() {
       </div>
 
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>
           {error}
         </div>
       )}
 
       {/* ── Table ── */}
-      <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #EEF2F7", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #EEF2F7", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "700px" }}>
             <thead>

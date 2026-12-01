@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { getBills, getMedicines, getStockAlerts, getDashboardSummary }  from "../api/pharmacistApi";
+import { localDateStr } from "../../../utils/dates";
 
 const G = "#8B5CF6";
 const INP = { padding: "9px 12px", borderRadius: 8, border: "1.5px solid #E5E7EB", fontSize: 13, color: "#1E293B", outline: "none", background: "#fff", boxSizing: "border-box" };
@@ -34,17 +35,17 @@ const BILL_STATUS = {
 function StatCard({ icon, label, value, sub, accent, onClick }) {
   return (
     <div onClick={onClick}
-      style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 8, cursor: onClick ? "pointer" : "default", transition: "box-shadow 0.15s" }}
+      style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 8, cursor: onClick ? "pointer" : "default", transition: "box-shadow 0.15s" }}
       onMouseEnter={e => onClick && (e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.08)")}
       onMouseLeave={e => (e.currentTarget.style.boxShadow = "none")}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div style={{ width: 38, height: 38, borderRadius: 10, background: `${accent}15`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 38, height: 38, borderRadius: 6, background: `${accent}15`, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Ico d={icon} size={18} color={accent} />
         </div>
         {sub && <span style={{ fontSize: 11, color: "#94A3B8", fontWeight: 500 }}>{sub}</span>}
       </div>
       <div>
-        <p style={{ fontSize: 26, fontWeight: 700, color: "#0F172A", margin: 0, lineHeight: 1.1 }}>{value}</p>
+        <p style={{ fontSize: 22, fontWeight: 700, color: "#0F172A", margin: 0, lineHeight: 1.1 }}>{value}</p>
         <p style={{ fontSize: 12, color: "#64748B", margin: "3px 0 0" }}>{label}</p>
       </div>
     </div>
@@ -122,7 +123,7 @@ const [billData, alertData, medData] = await Promise.all([
   const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
 
   // Derived stats
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = localDateStr();
   const todayBills = bills.filter(b => b.bill_date === todayStr);
   const openBills = bills.filter(b => b.bill_status === "OPEN");
   const completedBills = bills.filter(b => b.bill_status === "COMPLETED");
@@ -161,7 +162,7 @@ const [billData, alertData, medData] = await Promise.all([
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#0F172A", margin: 0 }}>Pharmacy Dashboard</h1>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", margin: 0 }}>Pharmacy Dashboard</h1>
           <p style={{ fontSize: 13, color: "#94A3B8", margin: "4px 0 0" }}>{today}</p>
         </div>
         <button onClick={handleRefresh} disabled={refreshing}
@@ -174,7 +175,7 @@ const [billData, alertData, medData] = await Promise.all([
       {/* Alerts Banner */}
       {(lowStockAlerts.length > 0 || expiryAlerts.length > 0) && (
         <div onClick={() => navigate("/pharmacy/stock")}
-          style={{ background: "#FFF7ED", border: "1px solid #FFD966", borderRadius: 10, padding: "12px 16px", marginBottom: 20, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          style={{ background: "#FFF7ED", border: "1px solid #FFD966", borderRadius: 6, padding: "12px 16px", marginBottom: 20, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 13, color: "#92400E", fontWeight: 600 }}>
             ⚠️ Stock alerts:
           </span>
@@ -190,7 +191,7 @@ const [billData, alertData, medData] = await Promise.all([
       {loading ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14, marginBottom: 24 }}>
           {[...Array(4)].map((_, i) => (
-            <div key={i} style={{ height: 100, background: "#F8FAFC", borderRadius: 14, border: "1px solid #EEF2F7", animation: "pulse 1.5s ease-in-out infinite" }} />
+            <div key={i} style={{ height: 100, background: "#F8FAFC", borderRadius: 8, border: "1px solid #EEF2F7", animation: "pulse 1.5s ease-in-out infinite" }} />
           ))}
         </div>
       ) : (
@@ -232,12 +233,12 @@ const [billData, alertData, medData] = await Promise.all([
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginBottom: 18 }}>
 
         {/* Quick Links */}
-        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
+        <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
           <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: "0 0 14px" }}>Quick Actions</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {QUICK_LINKS.map(q => (
               <button key={q.path} onClick={() => navigate(q.path)}
-                style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 9, border: "1px solid #F1F5F9", background: "#FAFBFC", cursor: "pointer", textAlign: "left", transition: "border-color 0.12s" }}
+                style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 6, border: "1px solid #F1F5F9", background: "#FAFBFC", cursor: "pointer", textAlign: "left", transition: "border-color 0.12s" }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = q.accent; e.currentTarget.style.background = `${q.accent}08`; }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = "#F1F5F9"; e.currentTarget.style.background = "#FAFBFC"; }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: `${q.accent}15`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -251,7 +252,7 @@ const [billData, alertData, medData] = await Promise.all([
         </div>
 
         {/* Low Stock Medicines */}
-        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
+        <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
             <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>Low Stock Medicines</h2>
             <button onClick={() => navigate("/pharmacy/stock")}
@@ -293,7 +294,7 @@ const [billData, alertData, medData] = await Promise.all([
       </div>
 
       {/* Recent Bills */}
-      <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
+      <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", padding: "18px 20px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
           <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>Recent Bills</h2>
           <button onClick={() => navigate("/pharmacy/bills")}
@@ -330,7 +331,7 @@ const [billData, alertData, medData] = await Promise.all([
                   <span style={{ color: "#94A3B8", fontSize: 12 }}>{b.bill_date ? new Date(b.bill_date).toLocaleDateString("en-IN") : "—"}</span>
                   <span style={{ textAlign: "right", fontWeight: 600, color: "#0F172A" }}>₹{isNaN(amount) ? 0 : amount.toFixed(0)}</span>
                   <div style={{ textAlign: "right" }}>
-                    <span style={{ padding: "2px 8px", borderRadius: 12, fontSize: 10, fontWeight: 700, background: s.bg, color: s.color }}>{s.label}</span>
+                    <span style={{ padding: "2px 8px", borderRadius: 8, fontSize: 10, fontWeight: 700, background: s.bg, color: s.color }}>{s.label}</span>
                   </div>
                 </div>
               );

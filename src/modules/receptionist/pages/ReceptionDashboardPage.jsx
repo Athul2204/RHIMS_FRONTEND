@@ -31,12 +31,12 @@ const unpack = (raw) => {
 
 const StatCard = ({ label, value, icon, accent, sub, loading }) => (
   <div style={{
-    background: "#fff", borderRadius: "14px", padding: "20px 22px",
+    background: "#fff", borderRadius: "8px", padding: "20px 22px",
     border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
     display: "flex", alignItems: "flex-start", gap: "14px",
   }}>
     <div style={{
-      width: "46px", height: "46px", borderRadius: "12px",
+      width: "46px", height: "46px", borderRadius: "8px",
       background: `${accent}18`, display: "flex", alignItems: "center",
       justifyContent: "center", flexShrink: 0,
     }}>
@@ -46,24 +46,27 @@ const StatCard = ({ label, value, icon, accent, sub, loading }) => (
       <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.6px", marginBottom: "4px" }}>{label}</p>
       {loading
         ? <div style={{ height: "32px", width: "60px", borderRadius: "6px", background: "#F1F5F9", animation: "shimmer 1.5s infinite" }} />
-        : <p style={{ fontSize: "30px", fontWeight: 700, color: "#0F172A", lineHeight: 1.1 }}>{value}</p>
+        : <p style={{ fontSize: "24px", fontWeight: 700, color: "#0F172A", lineHeight: 1.1 }}>{value}</p>
       }
       {sub && <p style={{ fontSize: "11.5px", color: "#94A3B8", marginTop: "3px" }}>{sub}</p>}
     </div>
   </div>
 );
 
-const PayBadge = ({ status }) => (
-  <span style={{
-    display: "inline-flex", alignItems: "center", gap: "5px",
-    padding: "3px 9px", borderRadius: "20px", fontSize: "11px", fontWeight: 600,
-    background: status === "PAID" ? LIGHT_G : "#FEF3C7",
-    color:      status === "PAID" ? "#15803D" : "#D97706",
-  }}>
-    <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: status === "PAID" ? G : "#F59E0B" }} />
-    {status === "PAID" ? "Paid" : "Pending"}
-  </span>
-);
+const PayBadge = ({ status, cancelled }) => {
+  const paid = status === "PAID";
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: "5px",
+      padding: "3px 9px", borderRadius: "20px", fontSize: "11px", fontWeight: 600,
+      background: cancelled ? "#F1F5F9" : (paid ? LIGHT_G : "#FEF3C7"),
+      color:      cancelled ? "#64748B" : (paid ? "#15803D" : "#D97706"),
+    }}>
+      <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: cancelled ? "#94A3B8" : (paid ? G : "#F59E0B") }} />
+      {cancelled ? "Cancelled" : (paid ? "Paid" : "Pending")}
+    </span>
+  );
+};
 
 const TypeBadge = ({ type }) => (
   <span style={{
@@ -129,14 +132,14 @@ export default function ReceptionDashboardPage() {
       {/* Header */}
       <div style={{ marginBottom: "24px", display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <h1 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", marginBottom: "3px" }}>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "3px" }}>
             Reception Dashboard
           </h1>
           <p style={{ fontSize: "13px", color: "#94A3B8" }}>{dateStr}</p>
         </div>
         <div style={{
           display: "flex", alignItems: "center", gap: "8px",
-          padding: "9px 16px", borderRadius: "10px", border: "1px solid #E8EDF4",
+          padding: "9px 16px", borderRadius: "6px", border: "1px solid #E8EDF4",
           background: "#F8FAFC", fontSize: "12px", fontWeight: 600, color: "#475569",
         }}>
           <Ico d={ICONS.today.d} size={14} color={G} />
@@ -156,7 +159,7 @@ export default function ReceptionDashboardPage() {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }} className="reception-grid">
 
         {/* Recent Patients */}
-        <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h2 style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>Recent Patients</h2>
             <span style={{ fontSize: "11px", fontWeight: 600, color: G, background: LIGHT_G, padding: "3px 9px", borderRadius: "20px" }}>
@@ -196,11 +199,11 @@ export default function ReceptionDashboardPage() {
         </div>
 
         {/* Today's Bills */}
-        <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h2 style={{ fontSize: "14px", fontWeight: 600, color: "#0F172A" }}>Today's Consultations</h2>
             <span style={{ fontSize: "11px", fontWeight: 600, color: "#F59E0B", background: "#FEF3C7", padding: "3px 9px", borderRadius: "20px" }}>
-              {todayBills.filter(b => b.payment_status === "PENDING").length} pending
+              {todayBills.filter(b => b.payment_status === "PENDING" && b.consultation_status !== "CANCELLED").length} pending
             </span>
           </div>
           {loading ? (
@@ -219,7 +222,7 @@ export default function ReceptionDashboardPage() {
                   onMouseEnter={e => e.currentTarget.style.background = "#FAFBFD"}
                   onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                 >
-                  <div>
+                  <div style={{ opacity: b.consultation_status === "CANCELLED" ? 0.6 : 1 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
                       <span style={{ fontSize: "13px", fontWeight: 500, color: "#1E293B" }}>{b.patient_name}</span>
                       <TypeBadge type={b.consultation_type} />
@@ -232,7 +235,7 @@ export default function ReceptionDashboardPage() {
                     <span style={{ fontSize: "12px", fontWeight: 600, color: "#475569" }}>
                       ₹{parseFloat(b.total_amount ?? b.consultation_fee ?? 0).toLocaleString("en-IN")}
                     </span>
-                    <PayBadge status={b.payment_status} />
+                    <PayBadge status={b.payment_status} cancelled={b.consultation_status === "CANCELLED"} />
                   </div>
                 </li>
               ))}

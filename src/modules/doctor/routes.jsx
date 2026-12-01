@@ -5,6 +5,9 @@ import AppointmentsPage     from "./pages/AppointmentsPage";
 import ConsultationsPage    from "./pages/ConsultationsPage";
 import LabRequestsPage      from "./pages/LabRequestsPage";
 import PrescriptionsPage    from "./pages/PrescriptionsPage";
+import StaysPage            from "./pages/StaysPage";
+import StayPage             from "./pages/StayPage";
+import PrintDischargeSummaryPage from "./pages/PrintDischargeSummaryPage";
 
 export default function DoctorRoutes() {
   return (
@@ -16,6 +19,10 @@ export default function DoctorRoutes() {
       <Route path="consultations/:id" element={<ConsultationsPage />} />
       <Route path="lab-requests"      element={<LabRequestsPage />} />
       <Route path="prescriptions"     element={<PrescriptionsPage />} />
+      <Route path="observation"       element={<StaysPage type="OBSERVATION" />} />
+      <Route path="in-patients"       element={<StaysPage type="IP" />} />
+      <Route path="stays/:stayId"     element={<StayPage />} />
+      <Route path="stays/:stayId/discharge-print" element={<PrintDischargeSummaryPage />} />
       <Route path="*"                 element={<Navigate to="/doctor" replace />} />
     </Routes>
   );

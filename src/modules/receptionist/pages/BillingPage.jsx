@@ -17,6 +17,8 @@
 // ─────────────────────────────────────────────────────────────────
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import { AmountReceivedField, ChangeDueBadge, ChangeDueNotice, SettleChangeDialog, changePayload, receivedProblem } from "../../../components/clinical/ChangeDueParts";
+import { listPendingChange, lookupChange } from "../../../api/changeDueApi";
 import { getBills, payBill, createBill, getPatients, getDoctors, checkFollowUp, toArray, reassignBillDoctor, cancelBill, getPrebookings, cancelPrebooking, getHomeVisitDefaults, getBillingDepartments } from "../api/receptionApi";
 import ConvertDialog from "../components/ConvertDialog";
 import ConfirmDialog from "../../../components/shared/ConfirmDialog";
@@ -38,7 +40,7 @@ const Toast = ({ t, onDismiss }) => {
   return (
     <div style={{
       position: "fixed", top: "20px", right: "20px", zIndex: 3000,
-      padding: "12px 18px", borderRadius: "12px", fontSize: "13px", fontWeight: 600,
+      padding: "12px 18px", borderRadius: "8px", fontSize: "13px", fontWeight: 600,
       background: t.ok ? "#F0FDF4" : "#FEF2F2",
       color: t.ok ? "#15803D" : "#DC2626",
       border: `1px solid ${t.ok ? "#BBF7D0" : "#FECACA"}`,
@@ -83,22 +85,30 @@ const PayBadge = ({ status, type, cancelled }) => {
 function ConfirmPaymentDialog({ bill, onConfirm, onCancel, paying }) {
   const [method, setMethod] = useState("CASH");
   const [ref, setRef] = useState("");
+  // Stage 6C (internal): cash received above the bill is remembered as "change due", never printed.
+  const [received, setReceived] = useState("");
+  const [pending, setPending] = useState(0);
+  const [usePending, setUsePending] = useState(false);
 
   useEffect(() => {
     if (bill) {
-      setMethod(bill.payment_method === "UPI" ? "UPI" : "CASH");
+      setMethod(["UPI", "CARD"].includes(bill.payment_method) ? bill.payment_method : "CASH");
       setRef(bill.upi_reference ?? "");
+      setReceived(""); setUsePending(false); setPending(0);
+      const pid = bill.patient ?? bill.patient_id;
+      if (pid) lookupChange({ patient_id: pid }).then(r => setPending(parseFloat(r.pending_change_due) || 0)).catch(() => {});
     }
   }, [bill]);
 
   if (!bill) return null;
   const total = parseFloat(bill.total_amount ?? bill.consultation_fee ?? 0);
   const regFee = parseFloat(bill.registration_fee ?? 0);
-  const canConfirm = method === "CASH" || ref.trim();
+  const recvProblem = receivedProblem({ method, due: total, value: received, pending, usePending });
+  const canConfirm = (method === "CASH" || ref.trim()) && !recvProblem;
 
   const tabBtn = (val, label, icon) => (
     <button onClick={() => setMethod(val)} style={{
-      flex: 1, padding: "10px 8px", borderRadius: "9px", border: "2px solid",
+      flex: 1, padding: "10px 8px", borderRadius: "6px", border: "2px solid",
       borderColor: method === val ? G : "#E8EDF4",
       background: method === val ? "#F0FDF4" : "#F8FAFC",
       color: method === val ? "#15803D" : "#64748B",
@@ -112,7 +122,7 @@ function ConfirmPaymentDialog({ bill, onConfirm, onCancel, paying }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(3px)" }} onClick={onCancel} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: "18px", padding: "28px 28px 24px", maxWidth: "420px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: "8px", padding: "28px 28px 24px", maxWidth: "420px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
         <h3 style={{ fontSize: "16px", fontWeight: 700, color: "#0F172A", marginBottom: "6px" }}>Confirm Payment</h3>
         <p style={{ fontSize: "13px", color: "#64748B", marginBottom: "16px" }}>
           <strong>{bill.patient_name}</strong> — ₹{total.toLocaleString("en-IN")}
@@ -124,13 +134,14 @@ function ConfirmPaymentDialog({ bill, onConfirm, onCancel, paying }) {
         </label>
         <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
           {tabBtn("CASH", "Cash", "M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6")}
+          {tabBtn("CARD", "Card", "M2 5h20v14H2z M2 10h20")}
           {tabBtn("UPI", "UPI", "M5 12h14 M12 5l7 7-7 7")}
         </div>
 
         {method === "UPI" && (
           <input
             autoFocus
-            style={{ width: "100%", padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "18px" }}
+            style={{ width: "100%", padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "18px" }}
             placeholder="e.g. TXN1234567890"
             value={ref}
             onChange={e => setRef(e.target.value)}
@@ -139,10 +150,12 @@ function ConfirmPaymentDialog({ bill, onConfirm, onCancel, paying }) {
           />
         )}
 
-        <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: method === "CASH" ? "4px" : 0 }}>
-          <button onClick={onCancel} style={{ padding: "9px 20px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
-          <button onClick={() => onConfirm(method, ref.trim())} disabled={!canConfirm || paying}
-            style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: !canConfirm ? "#86EFAC" : G, color: "#fff", fontSize: "13px", fontWeight: 600, cursor: !canConfirm ? "not-allowed" : "pointer", boxShadow: "0 2px 8px #16a34a33" }}>
+        <AmountReceivedField method={method} due={total} value={received} onChange={setReceived} pending={pending} usePending={usePending} onUsePending={setUsePending} />
+
+        <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "14px" }}>
+          <button onClick={onCancel} style={{ padding: "9px 20px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+          <button onClick={() => onConfirm(method, ref.trim(), changePayload({ method, value: received, usePending }))} disabled={!canConfirm || paying}
+            style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: !canConfirm ? "#86EFAC" : G, color: "#fff", fontSize: "13px", fontWeight: 600, cursor: !canConfirm ? "not-allowed" : "pointer", boxShadow: "none" }}>
             {paying ? "Processing…" : "Confirm Payment"}
           </button>
         </div>
@@ -169,7 +182,7 @@ function ReassignDoctorDialog({ bill, doctors, onConfirm, onCancel, saving }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(3px)" }} onClick={onCancel} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: "18px", padding: "28px 28px 24px", maxWidth: "440px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: "8px", padding: "28px 28px 24px", maxWidth: "440px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
         <h3 style={{ fontSize: "16px", fontWeight: 700, color: "#0F172A", marginBottom: "6px" }}>Reassign Doctor</h3>
         <p style={{ fontSize: "13px", color: "#64748B", marginBottom: "16px", lineHeight: 1.5 }}>
           Move <strong>{bill.patient_name}</strong>'s ongoing consultation from <strong>{bill.doctor_name}</strong> to another doctor.
@@ -180,7 +193,7 @@ function ReassignDoctorDialog({ bill, doctors, onConfirm, onCancel, saving }) {
         <select
           value={choice}
           onChange={e => setChoice(e.target.value)}
-          style={{ width: "100%", padding: "10px 12px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "14px", background: "#fff" }}
+          style={{ width: "100%", padding: "10px 12px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "14px", background: "#fff" }}
         >
           <option value="">Select a doctor…</option>
           {options.map(d => (
@@ -201,11 +214,11 @@ function ReassignDoctorDialog({ bill, doctors, onConfirm, onCancel, saving }) {
           onChange={e => setReason(e.target.value)}
           rows={2}
           placeholder="e.g. Dr. became unavailable mid-consultation"
-          style={{ width: "100%", padding: "10px 12px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "18px", resize: "vertical", fontFamily: "inherit" }}
+          style={{ width: "100%", padding: "10px 12px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "18px", resize: "vertical", fontFamily: "inherit" }}
         />
 
         <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
-          <button onClick={onCancel} style={{ padding: "9px 20px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+          <button onClick={onCancel} style={{ padding: "9px 20px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
           <button
             onClick={() => {
               if (!choice) return;
@@ -218,7 +231,7 @@ function ReassignDoctorDialog({ bill, doctors, onConfirm, onCancel, saving }) {
               );
             }}
             disabled={!choice || saving}
-            style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: !choice ? "#86EFAC" : G, color: "#fff", fontSize: "13px", fontWeight: 600, cursor: !choice ? "not-allowed" : "pointer", boxShadow: "0 2px 8px #16a34a33" }}
+            style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: !choice ? "#86EFAC" : G, color: "#fff", fontSize: "13px", fontWeight: 600, cursor: !choice ? "not-allowed" : "pointer", boxShadow: "none" }}
           >
             {saving ? "Reassigning…" : "Reassign"}
           </button>
@@ -253,7 +266,7 @@ function CancelAppointmentDialog({ bill, onConfirm, onCancel, cancelling }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(3px)" }} onClick={onCancel} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: "18px", padding: "28px 28px 24px", maxWidth: "420px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: "8px", padding: "28px 28px 24px", maxWidth: "420px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
         <h3 style={{ fontSize: "16px", fontWeight: 700, color: "#0F172A", marginBottom: "6px" }}>Cancel Appointment</h3>
         <p style={{ fontSize: "13px", color: "#64748B", marginBottom: "16px", lineHeight: 1.5 }}>
           Cancel <strong>{bill.patient_name}</strong>'s appointment with <strong>{bill.doctor_name}</strong>?
@@ -264,7 +277,7 @@ function CancelAppointmentDialog({ bill, onConfirm, onCancel, cancelling }) {
         </p>
 
         {mrdFeeCollected && (
-          <div style={{ background: "#FFFBEB", border: "1.5px solid #FDE68A", borderRadius: "10px", padding: "12px 14px", marginBottom: "16px" }}>
+          <div style={{ background: "#FFFBEB", border: "1.5px solid #FDE68A", borderRadius: "6px", padding: "12px 14px", marginBottom: "16px" }}>
             <p style={{ fontSize: "12.5px", color: "#92400E", margin: "0 0 10px", lineHeight: 1.5 }}>
               This bill includes a <strong>one-time MRD registration fee</strong> of ₹{parseFloat(bill.registration_fee).toLocaleString("en-IN")}, already collected.
               Choose what happens to it:
@@ -302,15 +315,15 @@ function CancelAppointmentDialog({ bill, onConfirm, onCancel, cancelling }) {
           onChange={e => setReason(e.target.value)}
           rows={2}
           placeholder="e.g. Patient did not show up"
-          style={{ width: "100%", padding: "10px 12px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "18px", resize: "vertical", fontFamily: "inherit" }}
+          style={{ width: "100%", padding: "10px 12px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", outline: "none", boxSizing: "border-box", marginBottom: "18px", resize: "vertical", fontFamily: "inherit" }}
         />
 
         <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
-          <button onClick={onCancel} style={{ padding: "9px 20px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>Keep appointment</button>
+          <button onClick={onCancel} style={{ padding: "9px 20px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>Keep appointment</button>
           <button
             onClick={() => onConfirm(reason.trim(), refundChoice === "refund")}
             disabled={cancelling || !canConfirm}
-            style={{ padding: "9px 20px", borderRadius: "9px", border: "none", background: "#DC2626", color: "#fff", fontSize: "13px", fontWeight: 600, cursor: (cancelling || !canConfirm) ? "not-allowed" : "pointer", boxShadow: "0 2px 8px #dc262633", opacity: canConfirm ? 1 : 0.6 }}
+            style={{ padding: "9px 20px", borderRadius: "6px", border: "none", background: "#DC2626", color: "#fff", fontSize: "13px", fontWeight: 600, cursor: (cancelling || !canConfirm) ? "not-allowed" : "pointer", boxShadow: "none", opacity: canConfirm ? 1 : 0.6 }}
           >
             {cancelling ? "Cancelling…" : "Yes, Cancel Appointment"}
           </button>
@@ -376,7 +389,7 @@ function EditBillDialog({ bill, onSave, onCancel, saving }) {
   };
 
   const inp = {
-    padding: "10px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4",
+    padding: "10px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4",
     fontSize: "14px", color: "#1E293B", outline: "none", width: "100%",
     boxSizing: "border-box", background: "#fff", transition: "border-color 0.15s",
   };
@@ -390,7 +403,7 @@ function EditBillDialog({ bill, onSave, onCancel, saving }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.5)", backdropFilter: "blur(3px)" }} onClick={onCancel} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: "18px", padding: "28px", maxWidth: "480px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: "8px", padding: "28px", maxWidth: "480px", width: "calc(100% - 32px)", margin: "0 16px", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", zIndex: 1 }}>
 
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "22px" }}>
@@ -407,7 +420,7 @@ function EditBillDialog({ bill, onSave, onCancel, saving }) {
         </div>
 
         {err && (
-          <div style={{ marginBottom: "16px", padding: "10px 14px", borderRadius: "9px", background: "#FEF2F2", color: "#DC2626", border: "1px solid #FECACA", fontSize: "13px", fontWeight: 500 }}>
+          <div style={{ marginBottom: "16px", padding: "10px 14px", borderRadius: "6px", background: "#FEF2F2", color: "#DC2626", border: "1px solid #FECACA", fontSize: "13px", fontWeight: 500 }}>
             {err}
           </div>
         )}
@@ -508,7 +521,7 @@ function EditBillDialog({ bill, onSave, onCancel, saving }) {
                 onBlur={e => e.target.style.borderColor = "#E8EDF4"}
                 placeholder="0"
               />
-              <div style={{ display: "flex", flexDirection: "column", gap: "3px", marginTop: "4px", padding: "10px 12px", borderRadius: "9px", background: "#F8FAFC", fontSize: "12px", color: "#475569" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "3px", marginTop: "4px", padding: "10px 12px", borderRadius: "6px", background: "#F8FAFC", fontSize: "12px", color: "#475569" }}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}><span>Subtotal</span><span>₹{subtotalForCalc.toLocaleString("en-IN")}</span></div>
                 {isHomeVisit && travelForCalc > 0 && (
                   <div style={{ display: "flex", justifyContent: "space-between" }}><span>(incl. Travel Charge)</span><span>₹{travelForCalc.toLocaleString("en-IN")}</span></div>
@@ -561,11 +574,11 @@ function EditBillDialog({ bill, onSave, onCancel, saving }) {
 
         {/* Footer */}
         <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "24px" }}>
-          <button onClick={onCancel} style={{ padding: "10px 22px", borderRadius: "9px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+          <button onClick={onCancel} style={{ padding: "10px 22px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
             Cancel
           </button>
           <button onClick={handleSave} disabled={saving}
-            style={{ padding: "10px 22px", borderRadius: "9px", border: "none", background: saving ? "#86EFAC" : G, color: "#fff", fontSize: "13px", fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", boxShadow: "0 2px 8px #16a34a33", display: "flex", alignItems: "center", gap: "7px" }}>
+            style={{ padding: "10px 22px", borderRadius: "6px", border: "none", background: saving ? "#86EFAC" : G, color: "#fff", fontSize: "13px", fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", boxShadow: "none", display: "flex", alignItems: "center", gap: "7px" }}>
             <Ico d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v14a2 2 0 0 1-2 2z M17 21v-8H7v8 M7 3v5h8" size={14} color="#fff" />
             {saving ? "Saving…" : "Save Changes"}
           </button>
@@ -578,7 +591,7 @@ function EditBillDialog({ bill, onSave, onCancel, saving }) {
 
 const DoctorCard = ({ d, selected, onClick }) => (
   <div onClick={onClick} style={{
-    padding: "14px 16px", borderRadius: "12px", border: "2px solid",
+    padding: "14px 16px", borderRadius: "8px", border: "2px solid",
     borderColor: selected ? G : "#E8EDF4",
     background: selected ? "#F0FDF4" : "#fff",
     cursor: "pointer", transition: "all 0.15s",
@@ -588,7 +601,7 @@ const DoctorCard = ({ d, selected, onClick }) => (
     onMouseEnter={e => { if (!selected) e.currentTarget.style.borderColor = "#CBD5E1"; }}
     onMouseLeave={e => { if (!selected) e.currentTarget.style.borderColor = "#E8EDF4"; }}
   >
-    <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: selected ? G : "#F1F5F9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", fontWeight: 700, color: selected ? "#fff" : "#64748B", flexShrink: 0 }}>
+    <div style={{ width: "40px", height: "40px", borderRadius: "6px", background: selected ? G : "#F1F5F9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", fontWeight: 700, color: selected ? "#fff" : "#64748B", flexShrink: 0 }}>
       {(d.full_name?.[0] ?? "D").toUpperCase()}
     </div>
     <div style={{ flex: 1, minWidth: 0 }}>
@@ -917,7 +930,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
 
   // ── Common styles ─────────────────────────────────────────────
   const inputStyle = {
-    padding: "10px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4",
+    padding: "10px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4",
     fontSize: "14px", color: "#1E293B", outline: "none", width: "100%",
     boxSizing: "border-box", background: "#fff", transition: "border-color 0.15s",
   };
@@ -929,7 +942,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
     return (
       <button onClick={() => { setDoctorMode(mode); setCommonNameErr(""); }}
         style={{
-          flex: 1, padding: "11px 10px", borderRadius: "10px", border: "2px solid",
+          flex: 1, padding: "11px 10px", borderRadius: "6px", border: "2px solid",
           borderColor: active ? G : "#E8EDF4",
           background: active ? "#F0FDF4" : "#F8FAFC",
           color: active ? "#15803D" : "#64748B",
@@ -948,7 +961,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
     <div style={{ padding: "10px 0" }}>
       {/* Page header */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "30px" }}>
-        <button onClick={onClose} style={{ width: "36px", height: "36px", borderRadius: "10px", border: "1.5px solid #E8EDF4", background: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <button onClick={onClose} style={{ width: "36px", height: "36px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Ico d="M19 12H5 M12 19l-7-7 7-7" size={18} color="#475569" />
         </button>
         <h2 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A" }}>New Consultation Bill</h2>
@@ -984,7 +997,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
 
           {/* Common doctor indicator (sidebar only) */}
           {step >= 2 && doctorMode === "common" && (
-            <div style={{ padding: "10px 12px", borderRadius: "10px", background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: "12px", color: "#92400E", fontWeight: 500, display: "flex", gap: "7px", alignItems: "flex-start" }}>
+            <div style={{ padding: "10px 12px", borderRadius: "6px", background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: "12px", color: "#92400E", fontWeight: 500, display: "flex", gap: "7px", alignItems: "flex-start" }}>
               <Ico d="M12 9v4 M12 17h.01 M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" size={14} color="#D97706" />
               <span>Common Doctor mode — fee must be entered manually.</span>
             </div>
@@ -994,7 +1007,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
         {/* ── Main content ── */}
         <div style={{ flex: 1, maxWidth: "700px" }}>
           {toast && (
-            <div style={{ marginBottom: "20px", padding: "12px 16px", borderRadius: "10px", background: toast.err ? "#FEF2F2" : "#F0FDF4", color: toast.err ? "#DC2626" : G, border: `1px solid ${toast.err ? "#FECACA" : "#BBF7D0"}`, fontSize: "13px", fontWeight: 500, display: "flex", alignItems: "flex-start", gap: "8px" }}>
+            <div style={{ marginBottom: "20px", padding: "12px 16px", borderRadius: "6px", background: toast.err ? "#FEF2F2" : "#F0FDF4", color: toast.err ? "#DC2626" : G, border: `1px solid ${toast.err ? "#FECACA" : "#BBF7D0"}`, fontSize: "13px", fontWeight: 500, display: "flex", alignItems: "flex-start", gap: "8px" }}>
               <Ico d={toast.err ? "M18 6 6 18 M6 6l12 12" : "M20 6 9 17l-5-5"} size={14} color={toast.err ? "#DC2626" : G} style={{ flexShrink: 0, marginTop: "1px" }} />
               {toast.msg}
             </div>
@@ -1017,7 +1030,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                 />
               </div>
               {filtPat.length === 0 ? (
-                <div style={{ padding: "48px", textAlign: "center", color: "#94A3B8", background: "#F8FAFC", borderRadius: "12px", border: "1.5px dashed #E2E8F0" }}>
+                <div style={{ padding: "48px", textAlign: "center", color: "#94A3B8", background: "#F8FAFC", borderRadius: "8px", border: "1.5px dashed #E2E8F0" }}>
                   <Ico d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" extra="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" size={32} color="#CBD5E1" />
                   <p style={{ marginTop: "10px", fontWeight: 500 }}>No patients found.</p>
                 </div>
@@ -1026,7 +1039,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                   {filtPat.map(p => (
                     <div key={p.patient_id} onClick={() => handleSelectPatient(p)}
                       style={{
-                        padding: "13px 15px", borderRadius: "12px", border: "2px solid",
+                        padding: "13px 15px", borderRadius: "8px", border: "2px solid",
                         borderColor: form.patient?.patient_id === p.patient_id ? G : "#E8EDF4",
                         background: form.patient?.patient_id === p.patient_id ? "#F0FDF4" : "#fff",
                         cursor: "pointer", transition: "all 0.15s",
@@ -1080,7 +1093,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                   </div>
 
                   {filtDoc.length === 0 ? (
-                    <div style={{ padding: "40px", textAlign: "center", color: "#94A3B8", background: "#F8FAFC", borderRadius: "12px", border: "1.5px dashed #E2E8F0" }}>
+                    <div style={{ padding: "40px", textAlign: "center", color: "#94A3B8", background: "#F8FAFC", borderRadius: "8px", border: "1.5px dashed #E2E8F0" }}>
                       <Ico d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" extra="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" size={32} color="#CBD5E1" />
                       <p style={{ marginTop: "10px", fontWeight: 500 }}>No active doctors found.</p>
                       <p style={{ fontSize: "12px", marginTop: "4px" }}>Switch to <strong>Common / Guest Doctor</strong> above to enter a name manually.</p>
@@ -1160,9 +1173,9 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                               setStep(3);
                             }}
                             style={{
-                              padding: "11px", borderRadius: "10px", border: "none",
+                              padding: "11px", borderRadius: "6px", border: "none",
                               background: G, color: "#fff", fontSize: "14px", fontWeight: 600,
-                              cursor: "pointer", boxShadow: "0 2px 8px #16a34a33",
+                              cursor: "pointer", boxShadow: "none",
                               display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
                             }}>
                             <Ico d="M5 12h14 M12 5l7 7-7 7" size={16} color="#fff" />
@@ -1173,7 +1186,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                     </div>
                   ) : (
                     /* No guest profiles — fall back to free-text entry */
-                    <div style={{ background: "#F8FAFC", border: "1.5px solid #E8EDF4", borderRadius: "14px", padding: "20px 22px" }}>
+                    <div style={{ background: "#F8FAFC", border: "1.5px solid #E8EDF4", borderRadius: "8px", padding: "20px 22px" }}>
                       <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "20px" }}>
                         <label style={{ ...labelStyle }}>Doctor Full Name <span style={{ color: "#EF4444" }}>*</span></label>
                         <div style={{ position: "relative" }}>
@@ -1199,9 +1212,9 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                         {commonNameErr && <p style={{ fontSize: "12px", color: "#EF4444", margin: 0 }}>{commonNameErr}</p>}
                       </div>
                       <button onClick={handleConfirmCommonDoctor} style={{
-                        width: "100%", padding: "12px", borderRadius: "10px", border: "none",
+                        width: "100%", padding: "12px", borderRadius: "6px", border: "none",
                         background: G, color: "#fff", fontSize: "14px", fontWeight: 600,
-                        cursor: "pointer", boxShadow: "0 2px 8px #16a34a33",
+                        cursor: "pointer", boxShadow: "none",
                         display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
                       }}>
                         <Ico d="M5 12h14 M12 5l7 7-7 7" size={16} color="#fff" />
@@ -1221,10 +1234,10 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
 
           {/* ════════ STEP 3 — Bill Details ════════ */}
           {step === 3 && (
-            <div style={{ background: "#fff", borderRadius: "16px", border: "1.5px solid #E8EDF4", padding: "24px", maxWidth: "520px" }}>
+            <div style={{ background: "#fff", borderRadius: "8px", border: "1.5px solid #E8EDF4", padding: "24px", maxWidth: "520px" }}>
               {/* Revisit eligible notice */}
               {form.is_revisit_eligible && (
-                <div style={{ marginBottom: "18px", padding: "12px 14px", borderRadius: "10px", background: "#F0FDF4", color: G, border: "1px solid #BBF7D0", fontSize: "13px", fontWeight: 500, display: "flex", gap: "8px", alignItems: "flex-start" }}>
+                <div style={{ marginBottom: "18px", padding: "12px 14px", borderRadius: "6px", background: "#F0FDF4", color: G, border: "1px solid #BBF7D0", fontSize: "13px", fontWeight: 500, display: "flex", gap: "8px", alignItems: "flex-start" }}>
                   <Ico d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01l-3-3" size={15} color={G} />
                   {form.revisit_message || "Patient is eligible for a FREE revisit consultation."}
                 </div>
@@ -1234,7 +1247,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                   cancelled) — surface it so reception isn't left guessing
                   why a recent-looking visit isn't offering a free revisit. */}
               {!form.is_revisit_eligible && form.revisit_message && (
-                <div style={{ marginBottom: "18px", padding: "12px 14px", borderRadius: "10px", background: "#F8FAFC", color: "#64748B", border: "1px solid #E8EDF4", fontSize: "12.5px", fontWeight: 500, display: "flex", gap: "8px", alignItems: "flex-start" }}>
+                <div style={{ marginBottom: "18px", padding: "12px 14px", borderRadius: "6px", background: "#F8FAFC", color: "#64748B", border: "1px solid #E8EDF4", fontSize: "12.5px", fontWeight: 500, display: "flex", gap: "8px", alignItems: "flex-start" }}>
                   <Ico d="M13 16h-1v-4h-1 M12 8h.01 M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Z" size={15} color="#94A3B8" />
                   {form.revisit_message}
                 </div>
@@ -1244,7 +1257,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
               <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "18px" }}>
                 <label style={labelStyle}>Consultation Type</label>
                 <select
-                  style={{ padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", background: "#fff", cursor: "pointer" }}
+                  style={{ padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", background: "#fff", cursor: "pointer" }}
                   value={form.type}
                   onChange={async e => {
                     const t = e.target.value;
@@ -1291,7 +1304,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                     readOnly={doctorMode === "active" && form.type === "NEW"}
                     disabled={form.type === "HOME_VISIT" && loadingHomeVisitDefaults}
                     style={{
-                      padding: "11px 14px", borderRadius: "9px",
+                      padding: "11px 14px", borderRadius: "6px",
                       border: "1.5px solid #E8EDF4", fontSize: "18px", fontWeight: 700,
                       background: (doctorMode === "active" && form.type === "NEW") ? "#F8FAFC" : "#fff",
                       color: G, outline: "none", width: "100%", boxSizing: "border-box",
@@ -1319,7 +1332,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                   <label style={labelStyle}>Payment Method</label>
                   <select
-                    style={{ padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", background: "#fff", cursor: "pointer", outline: "none" }}
+                    style={{ padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", background: "#fff", cursor: "pointer", outline: "none" }}
                     value={form.method}
                     onChange={e => set("method", e.target.value)}>
                     <option value="CASH">💵  Cash</option>
@@ -1332,7 +1345,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
               <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "18px" }}>
                 <label style={labelStyle}>Billed Department</label>
                 <select
-                  style={{ padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", background: "#fff", cursor: "pointer", outline: "none" }}
+                  style={{ padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", background: "#fff", cursor: "pointer", outline: "none" }}
                   value={form.billed_department?.department_id ?? ""}
                   onChange={e => {
                     const dept = deptOptions.find(o => String(o.department_id) === e.target.value) ?? null;
@@ -1353,7 +1366,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "18px" }}>
                   <label style={labelStyle}>UPI Reference Number <span style={{ color: "#EF4444" }}>*</span></label>
                   <input
-                    style={{ padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" }}
+                    style={{ padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" }}
                     placeholder="e.g. TXN987654321"
                     value={form.upi_reference}
                     onChange={e => set("upi_reference", e.target.value)}
@@ -1371,7 +1384,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                   <input
                     type="number" min="0"
                     disabled={loadingHomeVisitDefaults}
-                    style={{ padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" }}
+                    style={{ padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" }}
                     placeholder="0"
                     value={form.travel_charge}
                     onChange={e => set("travel_charge", e.target.value)}
@@ -1387,7 +1400,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                 <label style={labelStyle}>Discount (₹)</label>
                 <input
                   type="number" min="0"
-                  style={{ padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" }}
+                  style={{ padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "14px", color: "#1E293B", outline: "none", width: "100%", boxSizing: "border-box" }}
                   placeholder="0"
                   value={form.discount_amount}
                   onChange={e => set("discount_amount", e.target.value)}
@@ -1400,7 +1413,7 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
               <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "24px" }}>
                 <label style={labelStyle}>Internal Notes</label>
                 <textarea rows={2}
-                  style={{ padding: "11px 14px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", resize: "none", outline: "none", width: "100%", boxSizing: "border-box", lineHeight: 1.5 }}
+                  style={{ padding: "11px 14px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#1E293B", resize: "none", outline: "none", width: "100%", boxSizing: "border-box", lineHeight: 1.5 }}
                   placeholder="Any special instructions or remarks…"
                   value={form.notes}
                   onChange={e => set("notes", e.target.value)}
@@ -1434,12 +1447,12 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
                 return (
               <>
               {mrdFeeApplies && (
-                <div style={{ marginBottom: "14px", padding: "10px 14px", borderRadius: "10px", background: "#EFF6FF", color: "#2563EB", border: "1px solid #BFDBFE", fontSize: "12.5px", fontWeight: 500, display: "flex", gap: "8px", alignItems: "flex-start" }}>
+                <div style={{ marginBottom: "14px", padding: "10px 14px", borderRadius: "6px", background: "#EFF6FF", color: "#2563EB", border: "1px solid #BFDBFE", fontSize: "12.5px", fontWeight: 500, display: "flex", gap: "8px", alignItems: "flex-start" }}>
                   <Ico d="M12 16v-4 M12 8h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" size={14} color="#2563EB" />
                   A one-time MRD registration fee{mrdFee != null ? ` of ₹${mrdFee.toLocaleString("en-IN")}` : ""} will be added automatically to this bill, since this patient hasn't been charged it before.
                 </div>
               )}
-              <div style={{ background: "#F8FAFC", borderRadius: "12px", padding: "14px 16px", marginBottom: "20px", border: "1px solid #F1F5F9" }}>
+              <div style={{ background: "#F8FAFC", borderRadius: "8px", padding: "14px 16px", marginBottom: "20px", border: "1px solid #F1F5F9" }}>
                 <p style={{ ...labelStyle, marginBottom: "10px" }}>Bill Summary</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
                   {[
@@ -1477,11 +1490,11 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
               })()}
 
               <div style={{ display: "flex", gap: "10px" }}>
-                <button onClick={() => setStep(2)} style={{ flex: 1, padding: "12px", borderRadius: "10px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontWeight: 600, cursor: "pointer", fontSize: "14px" }}>
+                <button onClick={() => setStep(2)} style={{ flex: 1, padding: "12px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontWeight: 600, cursor: "pointer", fontSize: "14px" }}>
                   ← Back
                 </button>
                 <button onClick={handleCreate} disabled={saving} style={{
-                  flex: 2, padding: "12px", borderRadius: "10px", border: "none",
+                  flex: 2, padding: "12px", borderRadius: "6px", border: "none",
                   background: saving ? "#86EFAC" : G, color: "#fff", fontWeight: 700,
                   cursor: saving ? "not-allowed" : "pointer", fontSize: "14px",
                   boxShadow: "0 4px 12px rgba(22,163,74,0.2)",
@@ -1533,6 +1546,16 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
   // UPI pay dialog
   const [payDialog, setPayDialog] = useState(null); // bill object
   const [paying,    setPaying]    = useState(false);
+  // Stage 6C: pending change per patient (badge on bill rows) + the "Return ₹X" reminder
+  const [changeNotice, setChangeNotice] = useState(null);
+  const [changeByPatient, setChangeByPatient] = useState({});
+  const [settleItem, setSettleItem] = useState(null);
+  const loadPendingChange = () => listPendingChange().then(r => {
+    const m = {};
+    (r.results || []).forEach(c => { if (c.patient_id) { (m[c.patient_id] ||= { sum: 0, first: c }).sum += parseFloat(c.remaining) || 0; } });
+    setChangeByPatient(m);
+  }).catch(() => {});
+  useEffect(() => { loadPendingChange(); }, []); // eslint-disable-line
 
   // Reassign-doctor dialog
   const [reassignTarget, setReassignTarget] = useState(null); // bill object
@@ -1624,15 +1647,17 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
   };
 
   // ── Confirm payment (Cash or UPI) ────────────────────────────
-  const handlePaymentConfirm = async (method, upiRef) => {
+  const handlePaymentConfirm = async (method, upiRef, extra = {}) => {
     if (!payDialog) return;
     setPaying(true);
     try {
-      const payload = { payment_method: method };
+      const payload = { payment_method: method, ...extra };
       if (method === "UPI") {
         payload.upi_reference = upiRef;
       }
-      await payBill(payDialog.bill_id, payload);
+      const res = await payBill(payDialog.bill_id, payload);
+      if (res?.change_due_notice) setChangeNotice(res.change_due_notice);      // on-screen reminder only (R15)
+      loadPendingChange();
       setBills(prev => prev.map(b => b.bill_id === payDialog.bill_id ? { ...b, payment_status: "PAID", payment_method: method, upi_reference: method === "UPI" ? upiRef : "" } : b));
       showToast("Payment confirmed!", true);
       setPayDialog(null);
@@ -1721,7 +1746,7 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
 
   const cancelledCount = bills.filter(b => b.consultation_status === "CANCELLED").length;
 
-  const srchInp = { padding: "8px 12px 8px 36px", borderRadius: "9px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#475569", background: "#F8FAFC", outline: "none", boxSizing: "border-box", width: "100%" };
+  const srchInp = { padding: "8px 12px 8px 36px", borderRadius: "6px", border: "1.5px solid #E8EDF4", fontSize: "13px", color: "#475569", background: "#F8FAFC", outline: "none", boxSizing: "border-box", width: "100%" };
   const filterBtn = (val, label) => (
     <button onClick={() => setFilter(val)} style={{
       padding: "7px 14px", borderRadius: "8px", border: "1.5px solid",
@@ -1736,6 +1761,8 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
     <div>
       <Toast t={toast} onDismiss={() => setToast(null)} />
       <ConfirmPaymentDialog bill={payDialog} onConfirm={handlePaymentConfirm} onCancel={() => setPayDialog(null)} paying={paying} />
+      <ChangeDueNotice notice={changeNotice} onClose={() => setChangeNotice(null)} />
+      {settleItem && <SettleChangeDialog item={settleItem} role="receptionist" onClose={(ok) => { setSettleItem(null); if (ok) loadPendingChange(); }} />}
       <ReassignDoctorDialog bill={reassignTarget} doctors={doctors} onConfirm={handleReassign} onCancel={() => setReassignTarget(null)} saving={reassigning} />
       <CancelAppointmentDialog bill={cancelTarget} onConfirm={handleCancelAppointment} onCancel={() => setCancelTarget(null)} cancelling={cancelling} />
       {cancelPrebookingTarget && (
@@ -1766,11 +1793,11 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
 
       {/* Header */}
       <div style={{ marginBottom: "24px", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-        <div style={{ width: "42px", height: "42px", borderRadius: "12px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: "42px", height: "42px", borderRadius: "8px", background: LIGHT_G, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <Ico d="M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" size={20} color={G} />
         </div>
         <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", marginBottom: "2px" }}>Billing</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "2px" }}>Billing</h1>
           <p style={{ fontSize: "13px", color: "#94A3B8" }}>{bills.length} total bills · {pendingCount} pending payment</p>
         </div>
       </div>
@@ -1783,16 +1810,16 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
             note: prepaidPrebookings.length > 0 ? `incl. ₹${prebookingCollected.toLocaleString("en-IN")} from ${prepaidPrebookings.length} prepaid prebooking${prepaidPrebookings.length !== 1 ? "s" : ""}` : null },
           { l: "Pending Bills", v: pendingCount,                                c: "#F59E0B", bg: "#FEF3C7" },
         ].map(c => (
-          <div key={c.l} style={{ background: "#fff", borderRadius: "14px", padding: "18px 20px", border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+          <div key={c.l} style={{ background: "#fff", borderRadius: "8px", padding: "18px 20px", border: "1px solid #E8EDF4", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
             <p style={{ fontSize: "11px", fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.6px", marginBottom: "6px" }}>{c.l}</p>
-            <p style={{ fontSize: "26px", fontWeight: 700, color: c.c }}>{loading ? "…" : c.v}</p>
+            <p style={{ fontSize: "22px", fontWeight: 700, color: c.c }}>{loading ? "…" : c.v}</p>
             {c.note && !loading && <p style={{ fontSize: "10.5px", color: "#94A3B8", marginTop: "4px" }}>{c.note}</p>}
           </div>
         ))}
       </div>
 
       {/* Table card */}
-      <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
         {/* Toolbar */}
         <div style={{ padding: "14px 20px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <div style={{ position: "relative", flex: 1, minWidth: "200px", maxWidth: "340px" }}>
@@ -1809,8 +1836,8 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
           </div>
           <button onClick={() => { setQuickPatient(null); setCreating(true); }} style={{
             display: "flex", alignItems: "center", gap: "6px", padding: "8px 16px",
-            borderRadius: "9px", border: "none", background: G, color: "#fff",
-            fontSize: "13px", fontWeight: 600, cursor: "pointer", boxShadow: "0 2px 8px #16a34a33", marginLeft: "auto",
+            borderRadius: "6px", border: "none", background: G, color: "#fff",
+            fontSize: "13px", fontWeight: 600, cursor: "pointer", boxShadow: "none", marginLeft: "auto",
           }}>
             <Ico d="M12 5v14 M5 12h14" size={14} color="#fff" /> New Bill
           </button>
@@ -1907,6 +1934,9 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
 
               {/* Status + Type badges */}
               <PayBadge status={b.payment_status} type={b.consultation_type} cancelled={isCancelled} />
+              {changeByPatient[b.patient ?? b.patient_id] && (
+                <ChangeDueBadge amount={changeByPatient[b.patient ?? b.patient_id].sum} onClick={() => setSettleItem(changeByPatient[b.patient ?? b.patient_id].first)} />
+              )}
 
               {isCancelled ? (
                 <span style={{ fontSize: "12px", color: "#94A3B8", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
@@ -1917,7 +1947,7 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
                   {b.isPrebooking ? (
                     <>
                       <button onClick={() => setConvertTargetPrebooking(b.rawPrebooking)}
-                        style={{ padding: "6px 14px", borderRadius: "8px", border: "none", background: G, color: "#fff", fontSize: "12px", fontWeight: 600, cursor: "pointer", boxShadow: "0 2px 6px #16a34a28" }}>
+                        style={{ padding: "6px 14px", borderRadius: "8px", border: "none", background: G, color: "#fff", fontSize: "12px", fontWeight: 600, cursor: "pointer", boxShadow: "none" }}>
                         Convert to Bill
                       </button>
                       <button onClick={() => setCancelPrebookingTarget(b)}
@@ -1927,7 +1957,7 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
                     </>
                   ) : !isPaid ? (
                     <button onClick={() => handleMarkPaid(b)}
-                      style={{ padding: "6px 14px", borderRadius: "8px", border: "none", background: G, color: "#fff", fontSize: "12px", fontWeight: 600, cursor: "pointer", boxShadow: "0 2px 6px #16a34a28" }}>
+                      style={{ padding: "6px 14px", borderRadius: "8px", border: "none", background: G, color: "#fff", fontSize: "12px", fontWeight: 600, cursor: "pointer", boxShadow: "none" }}>
                       Mark Paid
                     </button>
                   ) : (

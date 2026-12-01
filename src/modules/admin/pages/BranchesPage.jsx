@@ -35,7 +35,7 @@ const ICONS = {
 };
 
 const inp = {
-  width: "100%", padding: "9px 12px", borderRadius: "9px",
+  width: "100%", padding: "9px 12px", borderRadius: "6px",
   border: "1px solid #E2E8F0", fontSize: "13px", color: "#1E293B",
   outline: "none", background: "#fff", boxSizing: "border-box",
 };
@@ -52,7 +52,7 @@ const Field = ({ label, required, children }) => (
 const Modal = ({ title, onClose, children }) => (
   <div style={{ position: "fixed", inset: 0, zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", backdropFilter: "blur(4px)" }}>
     <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.4)" }} onClick={onClose} />
-    <div style={{ position: "relative", background: "#fff", borderRadius: "16px", width: "100%", maxWidth: "520px", padding: "28px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)" }}>
+    <div style={{ position: "relative", background: "#fff", borderRadius: "8px", width: "100%", maxWidth: "520px", padding: "28px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "22px" }}>
         <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#0F172A" }}>{title}</h2>
         <button onClick={onClose} style={{ background: "#F1F5F9", border: "none", borderRadius: "8px", width: "32px", height: "32px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -64,7 +64,16 @@ const Modal = ({ title, onClose, children }) => (
   </div>
 );
 
-const EMPTY_FORM = { name: "", code: "", address: "", phone: "", is_active: true };
+const EMPTY_FORM = { name: "", code: "", address: "", phone: "", lab_operator: "HOSPITAL", is_active: true };
+
+// Stage 8 (D53): who runs the lab at this branch decides how lab charges and lab-staff pay work.
+const LAB_OPTIONS = [
+  { value: "HOSPITAL", title: "Hospital-run lab (own branch lab)",
+    text: "Lab charges of an admitted patient go on the discharge bill. The manager decides the salary of the lab staff, with accounts and attendance." },
+  { value: "THIRD_PARTY", title: "Third-party lab",
+    text: "The patient pays at the lab before the sample is taken, and results are entered only after payment. Lab staff get an account and attendance only: no salary, and lab charges are not on the discharge bill." },
+];
+const labLabel = (v) => (v === "THIRD_PARTY" ? "Third-party lab" : "Hospital-run lab");
 
 export default function BranchesPage() {
   const { isGroupAdmin, refreshBranches, selectedBranch, setSelectedBranch } = useAuth();
@@ -107,6 +116,7 @@ export default function BranchesPage() {
     setForm({
       name: b.name ?? "", code: b.code ?? "",
       address: b.address ?? "", phone: b.phone ?? "",
+      lab_operator: b.lab_operator ?? "HOSPITAL",
       is_active: b.is_active ?? true,
     });
     setFormError("");
@@ -190,7 +200,7 @@ export default function BranchesPage() {
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A" }}>Branch Management</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>Branch Management</h1>
           <p style={{ fontSize: "13px", color: "#64748B", marginTop: "2px" }}>
             {displayedBranches.length} branch{displayedBranches.length === 1 ? "" : "es"}
             {isGroupAdmin && selectedBranch ? ` (filtered from ${branches.length})` : ""}
@@ -198,14 +208,14 @@ export default function BranchesPage() {
         </div>
         {isGroupAdmin && (
           <button onClick={openAdd}
-            style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "10px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+            style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "6px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
             <Ico path={ICONS.plus} size={15} color="#fff" /> Add Branch
           </button>
         )}
       </div>
 
       {isGroupAdmin && selectedBranch && (
-        <div style={{ background: "#F0FDF4", border: "1px solid #BBF7D0", color: "#15803D", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+        <div style={{ background: "#F0FDF4", border: "1px solid #BBF7D0", color: "#15803D", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
           <span>Showing only the branch selected in the header switcher.</span>
           <button onClick={() => setSelectedBranch(null)}
             style={{ background: "#fff", border: "1px solid #BBF7D0", borderRadius: "7px", padding: "5px 12px", fontSize: "12px", fontWeight: 600, color: "#15803D", cursor: "pointer", flexShrink: 0 }}>
@@ -215,24 +225,24 @@ export default function BranchesPage() {
       )}
 
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: "16px" }}>
         {loading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} style={{ height: "150px", borderRadius: "14px", background: "#E2E8F0", animation: "pulse 1.5s infinite" }} />
+            <div key={i} style={{ height: "150px", borderRadius: "8px", background: "#E2E8F0", animation: "pulse 1.5s infinite" }} />
           ))
         ) : displayedBranches.length === 0 ? (
-          <div style={{ gridColumn: "1/-1", background: "#fff", borderRadius: "14px", padding: "48px", textAlign: "center", border: "1px solid #F1F5F9", color: "#94A3B8" }}>
+          <div style={{ gridColumn: "1/-1", background: "#fff", borderRadius: "8px", padding: "48px", textAlign: "center", border: "1px solid #F1F5F9", color: "#94A3B8" }}>
             No branches found.
           </div>
         ) : (
           displayedBranches.map((b) => (
-            <div key={b.branch_id} style={{ background: "#fff", borderRadius: "14px", padding: "20px", border: `1px solid ${b.is_active ? "#BBF7D0" : "#F1F5F9"}`, boxShadow: "0 1px 3px rgba(0,0,0,0.07)" }}>
+            <div key={b.branch_id} style={{ background: "#fff", borderRadius: "8px", padding: "20px", border: `1px solid ${b.is_active ? "#BBF7D0" : "#F1F5F9"}`, boxShadow: "0 1px 3px rgba(0,0,0,0.07)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#F0FDF4", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <div style={{ width: "40px", height: "40px", borderRadius: "6px", background: "#F0FDF4", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <Ico path={ICONS.building} size={18} color={G} />
                   </div>
                   <div>
@@ -253,6 +263,12 @@ export default function BranchesPage() {
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "7px", fontSize: "12px", color: "#64748B" }}>
                   <Ico path={ICONS.phone} size={13} color="#94A3B8" /> {b.phone || "—"}
+                </div>
+                <div style={{ fontSize: "12px", color: "#64748B" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 600, padding: "2px 8px", borderRadius: "20px",
+                    background: b.lab_operator === "THIRD_PARTY" ? "#FEF3C7" : "#DBEAFE", color: b.lab_operator === "THIRD_PARTY" ? "#B45309" : "#1D4ED8" }}>
+                    {labLabel(b.lab_operator)}
+                  </span>
                 </div>
               </div>
 
@@ -292,6 +308,21 @@ export default function BranchesPage() {
             <Field label="Phone">
               <input style={inp} value={form.phone} onChange={(e) => handleChange("phone", e.target.value)} placeholder="Branch contact number" />
             </Field>
+            <Field label="Who runs the lab at this branch?" required>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                {LAB_OPTIONS.map((o) => (
+                  <label key={o.value} style={{ display: "flex", gap: "10px", padding: "10px 12px", borderRadius: "6px", cursor: "pointer",
+                    border: `1.5px solid ${form.lab_operator === o.value ? G : "#E2E8F0"}`, background: form.lab_operator === o.value ? "#F0FDF4" : "#fff" }}>
+                    <input type="radio" name="lab_operator" checked={form.lab_operator === o.value}
+                      onChange={() => handleChange("lab_operator", o.value)} style={{ marginTop: "3px", accentColor: G }} />
+                    <span>
+                      <span style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0F172A" }}>{o.title}</span>
+                      <span style={{ display: "block", fontSize: "12px", color: "#64748B", marginTop: "2px", textTransform: "none", fontWeight: 400, letterSpacing: 0 }}>{o.text}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </Field>
             {modal === "edit" && (
               <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "#475569", cursor: "pointer", userSelect: "none" }}>
                 <input type="checkbox" checked={form.is_active} onChange={(e) => handleChange("is_active", e.target.checked)} style={{ accentColor: G }} />
@@ -302,11 +333,11 @@ export default function BranchesPage() {
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "22px", paddingTop: "16px", borderTop: "1px solid #F1F5F9" }}>
             <button onClick={() => setModal(null)}
-              style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", fontWeight: 500, color: "#475569" }}>
+              style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", fontWeight: 500, color: "#475569" }}>
               Cancel
             </button>
             <button onClick={handleSubmit} disabled={submitting}
-              style={{ padding: "9px 22px", borderRadius: "9px", border: "none", background: submitting ? "#86EFAC" : G, cursor: submitting ? "not-allowed" : "pointer", fontSize: "13px", fontWeight: 600, color: "#fff", minWidth: "110px" }}>
+              style={{ padding: "9px 22px", borderRadius: "6px", border: "none", background: submitting ? "#86EFAC" : G, cursor: submitting ? "not-allowed" : "pointer", fontSize: "13px", fontWeight: 600, color: "#fff", minWidth: "110px" }}>
               {submitting ? "Saving…" : modal === "add" ? "Create Branch" : "Save Changes"}
             </button>
           </div>

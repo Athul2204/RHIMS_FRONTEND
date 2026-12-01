@@ -31,20 +31,20 @@ const ICONS = {
 /* ── Stat Card ── */
 const StatCard = ({ label, value, sub, icon, accent = G, trend }) => (
   <div style={{
-    background: "#fff", borderRadius: "14px", padding: "20px 22px",
+    background: "#fff", borderRadius: "8px", padding: "20px 22px",
     boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)",
     border: "1px solid #EEF2F7",
     display: "flex", alignItems: "flex-start", gap: "16px",
   }}>
     <div style={{
-      width: "46px", height: "46px", borderRadius: "12px", flexShrink: 0,
+      width: "46px", height: "46px", borderRadius: "8px", flexShrink: 0,
       background: `${accent}12`, display: "flex", alignItems: "center", justifyContent: "center",
     }}>
       <Ico path={icon} color={accent} size={20} />
     </div>
     <div style={{ flex: 1, minWidth: 0 }}>
       <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, marginBottom: "4px", textTransform: "uppercase", letterSpacing: "0.6px" }}>{label}</p>
-      <p style={{ fontSize: "28px", fontWeight: 700, color: "#0F172A", lineHeight: 1.1, marginBottom: "4px" }}>
+      <p style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", lineHeight: 1.1, marginBottom: "4px" }}>
         {value ?? <span style={{ color: "#CBD5E1" }}>—</span>}
       </p>
       {sub && <p style={{ fontSize: "12px", color: "#94A3B8" }}>{sub}</p>}
@@ -113,6 +113,7 @@ const QUICK_LINKS = [
   { label: "Guest Doctors",   to: "/admin/guest-doctors",  color: "#06B6D4", icon: ICONS.guest },
   { label: "Receptionists",   to: "/admin/receptionists",  color: "#10B981", icon: ICONS.patient },
   { label: "Lab Technicians", to: "/admin/lab-techs",      color: "#F59E0B", icon: ICONS.lab },
+  { label: "Nurses",          to: "/admin/nurses",         color: "#0EA5E9", icon: ICONS.patient },
   { label: "Pharmacists",     to: "/admin/pharmacists",    color: "#8B5CF6", icon: ICONS.pharmacy },
   { label: "Audit Logs",      to: "/admin/audit",          color: "#EF4444", icon: ICONS.audit },
 ];
@@ -174,7 +175,7 @@ export default function AdminDashboardPage() {
       {/* ── Page Header ── */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "24px", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <h1 style={{ fontSize: "22px", fontWeight: 700, color: "#0F172A", marginBottom: "3px" }}>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", marginBottom: "3px" }}>
             Admin Dashboard
           </h1>
           <p style={{ fontSize: "14px", color: "#94A3B8" }}>Hospital management overview</p>
@@ -183,7 +184,7 @@ export default function AdminDashboardPage() {
           onClick={() => navigate("/admin/audit")}
           style={{
             display: "flex", alignItems: "center", gap: "7px",
-            background: G, color: "#fff", borderRadius: "10px",
+            background: G, color: "#fff", borderRadius: "6px",
             padding: "9px 18px", fontSize: "13px", fontWeight: 600,
             cursor: "pointer", border: "none", boxShadow: `0 2px 8px ${G}40`,
           }}
@@ -194,7 +195,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "20px", fontSize: "14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "20px", fontSize: "14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
           <span>{error}</span>
           <button
             onClick={fetchStats}
@@ -208,7 +209,7 @@ export default function AdminDashboardPage() {
       {/* ── Stat Cards ── */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: "16px", marginBottom: "24px" }}>
         {loading ? Array.from({ length: 12 }).map((_, i) => (
-          <div key={i} style={{ height: "100px", borderRadius: "14px", background: "#fff", border: "1px solid #EEF2F7", padding: "20px 22px", display: "flex", gap: "16px" }}>
+          <div key={i} style={{ height: "100px", borderRadius: "8px", background: "#fff", border: "1px solid #EEF2F7", padding: "20px 22px", display: "flex", gap: "16px" }}>
             <Skeleton h={46} w="46px" radius={12} />
             <div style={{ flex: 1 }}><Skeleton h={10} w="60%" /><div style={{ marginTop: "8px" }}><Skeleton h={24} w="40%" /></div></div>
           </div>
@@ -218,6 +219,7 @@ export default function AdminDashboardPage() {
           <StatCard label="Doctors"           value={stats?.by_role?.doctors}              icon={ICONS.doctor}   accent="#3B82F6"  sub="Registered" />
           <StatCard label="Receptionists"     value={stats?.by_role?.receptionists}        icon={ICONS.patient}  accent="#10B981"  sub="Registered" />
           <StatCard label="Lab Technicians"   value={stats?.by_role?.lab_technicians}      icon={ICONS.lab}      accent="#F59E0B"  sub="Registered" />
+          <StatCard label="Nurses"            value={stats?.by_role?.nurses}               icon={ICONS.patient}  accent="#0EA5E9"  sub="Registered" />
           <StatCard label="Pharmacists"       value={stats?.by_role?.pharmacists}          icon={ICONS.pharmacy} accent="#8B5CF6"  sub="Registered" />
           <StatCard label="Guest Doctors"     value={stats?.guest_doctors?.active}         icon={ICONS.guest}    accent="#06B6D4"  sub={`of ${stats?.guest_doctors?.total ?? 0} total`} />
           <StatCard label="Total Patients"    value={stats?.patients?.total}               icon={ICONS.patient}  accent="#EC4899"  sub="All time" />
@@ -230,7 +232,7 @@ export default function AdminDashboardPage() {
       {/* ── Chart + Quick Actions ── */}
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "20px", marginBottom: "20px" }} className="admin-grid-2">
         {/* Chart */}
-        <div style={{ background: "#fff", borderRadius: "14px", padding: "22px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", border: "1px solid #EEF2F7" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "22px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", border: "1px solid #EEF2F7" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
             <div>
               <h2 style={{ fontSize: "15px", fontWeight: 600, color: "#0F172A" }}>Hospital Overview</h2>
@@ -248,14 +250,14 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Quick Actions */}
-        <div style={{ background: "#fff", borderRadius: "14px", padding: "22px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", border: "1px solid #EEF2F7" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "22px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", border: "1px solid #EEF2F7" }}>
           <h2 style={{ fontSize: "15px", fontWeight: 600, color: "#0F172A", marginBottom: "16px" }}>Quick Actions</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             {QUICK_LINKS.map(({ label, to, color, icon }) => (
               <Link key={to} to={to}
                 style={{
                   display: "flex", alignItems: "center", gap: "12px",
-                  padding: "10px 12px", borderRadius: "10px",
+                  padding: "10px 12px", borderRadius: "6px",
                   textDecoration: "none", transition: "all 0.15s",
                   border: "1px solid #EEF2F7",
                 }}
@@ -274,7 +276,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* ── Recent Audit Logs ── */}
-      <div style={{ background: "#fff", borderRadius: "14px", padding: "22px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", border: "1px solid #EEF2F7" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", padding: "22px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", border: "1px solid #EEF2F7" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
           <div>
             <h2 style={{ fontSize: "15px", fontWeight: 600, color: "#0F172A" }}>Recent Audit Logs</h2>

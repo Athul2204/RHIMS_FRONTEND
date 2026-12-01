@@ -31,7 +31,7 @@ const style = {
     marginBottom: 30,
   },
   title: {
-    fontSize: 28,
+    fontSize: 22,
     fontWeight: 700,
     color: SLATE,
     margin: 0,
@@ -62,7 +62,7 @@ const style = {
   card: {
     background: "#fff",
     border: `1px solid ${BORDER}`,
-    borderRadius: 10,
+    borderRadius: 6,
     padding: 16,
     marginBottom: 12,
     cursor: "pointer",
@@ -71,7 +71,7 @@ const style = {
   cardHover: {
     background: "#fff",
     border: `2px solid ${G}`,
-    borderRadius: 10,
+    borderRadius: 6,
     padding: 16,
     marginBottom: 12,
     cursor: "pointer",

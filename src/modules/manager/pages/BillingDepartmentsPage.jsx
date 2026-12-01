@@ -26,7 +26,7 @@ const EMPTY = { name: "", display_order: 0, is_active: true };
 
 const Modal = ({ title, children, onClose }) => (
   <div style={{ position:"fixed", inset:0, background:"rgba(15,23,42,0.45)", display:"flex", alignItems:"center", justifyContent:"center", padding:"20px", zIndex:1000, backdropFilter:"blur(4px)" }}>
-    <div style={{ background:"#fff", borderRadius:"16px", width:"100%", maxWidth:"560px", padding:"28px", boxShadow:"0 20px 40px rgba(0,0,0,0.14)" }}>
+    <div style={{ background:"#fff", borderRadius: "8px", width:"100%", maxWidth:"560px", padding:"28px", boxShadow:"0 20px 40px rgba(0,0,0,0.14)" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"22px" }}>
         <h2 style={{ fontSize:"18px", fontWeight:700, color:"#0F172A", margin:0 }}>{title}</h2>
         <button onClick={onClose} style={{ background:"#F1F5F9", border:"none", borderRadius:"8px", width:"32px", height:"32px", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
@@ -48,7 +48,7 @@ const Field = ({ label, children, required }) => (
 );
 
 const inp = {
-  width:"100%", padding:"10px 13px", borderRadius:"9px", border:"1px solid #E2E8F0",
+  width:"100%", padding:"10px 13px", borderRadius: "6px", border:"1px solid #E2E8F0",
   outline:"none", fontSize:"14px", color:"#1E293B", boxSizing:"border-box",
 };
 
@@ -164,22 +164,22 @@ export default function BillingDepartmentsPage() {
       {/* Header */}
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:"20px", flexWrap:"wrap", gap:"12px" }}>
         <div>
-          <h1 style={{ fontSize:"20px", fontWeight:700, color:"#0F172A", margin:0 }}>Billing Departments</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color:"#0F172A", margin:0 }}>Billing Departments</h1>
           <p style={{ fontSize:"13px", color:"#64748B", marginTop:"3px" }}>
             {count} department{count !== 1 ? "s" : ""} total — departments a consultation can be billed against (e.g. General Medicine, Emergency), independent of a doctor's own department.
           </p>
         </div>
-        <button onClick={openAdd} style={{ display:"flex", alignItems:"center", gap:"7px", background:G, color:"#fff", border:"none", borderRadius:"10px", padding:"10px 18px", fontSize:"13px", fontWeight:600, cursor:"pointer" }}>
+        <button onClick={openAdd} style={{ display:"flex", alignItems:"center", gap:"7px", background:G, color:"#fff", border:"none", borderRadius: "6px", padding:"10px 18px", fontSize:"13px", fontWeight:600, cursor:"pointer" }}>
           <Ico path={ICONS.plus} size={15} color="#fff" /> Add Department
         </button>
       </div>
 
       {error && (
-        <div style={{ background:"#FEF2F2", border:"1px solid #FECACA", color:"#DC2626", borderRadius:"10px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px" }}>{error}</div>
+        <div style={{ background:"#FEF2F2", border:"1px solid #FECACA", color:"#DC2626", borderRadius: "6px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px" }}>{error}</div>
       )}
 
       {/* Filters */}
-      <div style={{ background:"#fff", borderRadius:"14px", padding:"16px", border:"1px solid #F1F5F9", marginBottom:"16px", display:"flex", gap:"12px", alignItems:"center", flexWrap:"wrap" }}>
+      <div style={{ background:"#fff", borderRadius: "8px", padding:"16px", border:"1px solid #F1F5F9", marginBottom:"16px", display:"flex", gap:"12px", alignItems:"center", flexWrap:"wrap" }}>
         <div style={{ position:"relative", flex:1, minWidth:"200px" }}>
           <span style={{ position:"absolute", left:"10px", top:"50%", transform:"translateY(-50%)" }}>
             <Ico path={ICONS.search} size={15} color="#94A3B8" />
@@ -195,20 +195,20 @@ export default function BillingDepartmentsPage() {
 
       {/* Table */}
       {loading ? (
-        <div style={{ background:"#fff", borderRadius:"14px", padding:"24px", border:"1px solid #F1F5F9" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", padding:"24px", border:"1px solid #F1F5F9" }}>
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} style={{ height:"48px", borderRadius:"8px", background:"#E2E8F0", marginBottom:"10px", animation:"pulse 1.5s infinite" }} />
           ))}
         </div>
       ) : displayed.length === 0 ? (
-        <div style={{ background:"#fff", borderRadius:"14px", padding:"64px", textAlign:"center", border:"1px solid #F1F5F9" }}>
-          <div style={{ width:"56px", height:"56px", borderRadius:"14px", background:`${G}12`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", padding:"64px", textAlign:"center", border:"1px solid #F1F5F9" }}>
+          <div style={{ width:"56px", height:"56px", borderRadius: "8px", background:`${G}12`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
             <Ico path={ICONS.dept} size={26} color={G} />
           </div>
           <p style={{ color:"#94A3B8", fontSize:"14px" }}>No billing departments found.</p>
         </div>
       ) : (
-        <div style={{ background:"#fff", borderRadius:"14px", border:"1px solid #F1F5F9", overflow:"hidden" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", border:"1px solid #F1F5F9", overflow:"hidden" }}>
           <div style={{ overflowX:"auto" }}>
             <table style={{ width:"100%", borderCollapse:"collapse" }}>
               <thead>
@@ -226,7 +226,7 @@ export default function BillingDepartmentsPage() {
                     onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                     <td style={{ padding:"12px 16px" }}>
                       <div style={{ display:"flex", alignItems:"center", gap:"10px" }}>
-                        <div style={{ width:"34px", height:"34px", borderRadius:"9px", background:`${G}10`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                        <div style={{ width:"34px", height:"34px", borderRadius: "6px", background:`${G}10`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                           <Ico path={ICONS.dept} size={16} color={G} />
                         </div>
                         <span style={{ fontSize:"14px", fontWeight:600, color:"#0F172A" }}>{d.name}</span>
@@ -258,8 +258,8 @@ export default function BillingDepartmentsPage() {
 
       {(next || prev) && (
         <div style={{ display:"flex", justifyContent:"center", gap:"10px", marginTop:"20px" }}>
-          <button onClick={() => prev && load(prev)} disabled={!prev} style={{ padding:"8px 18px", borderRadius:"9px", border:"1px solid #E2E8F0", background:"#fff", cursor: prev ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>&larr; Previous</button>
-          <button onClick={() => next && load(next)} disabled={!next} style={{ padding:"8px 18px", borderRadius:"9px", border:"1px solid #E2E8F0", background:"#fff", cursor: next ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>Next &rarr;</button>
+          <button onClick={() => prev && load(prev)} disabled={!prev} style={{ padding:"8px 18px", borderRadius: "6px", border:"1px solid #E2E8F0", background:"#fff", cursor: prev ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>&larr; Previous</button>
+          <button onClick={() => next && load(next)} disabled={!next} style={{ padding:"8px 18px", borderRadius: "6px", border:"1px solid #E2E8F0", background:"#fff", cursor: next ? "pointer" : "not-allowed", fontSize:"13px", color:"#475569" }}>Next &rarr;</button>
         </div>
       )}
 
@@ -288,9 +288,9 @@ export default function BillingDepartmentsPage() {
           )}
 
           <div style={{ display:"flex", justifyContent:"flex-end", gap:"10px", marginTop:"22px", paddingTop:"18px", borderTop:"1px solid #F1F5F9" }}>
-            <button onClick={() => setModal(null)} style={{ padding:"9px 20px", borderRadius:"9px", border:"1px solid #E2E8F0", background:"#fff", cursor:"pointer", fontSize:"13px", color:"#475569" }}>Cancel</button>
+            <button onClick={() => setModal(null)} style={{ padding:"9px 20px", borderRadius: "6px", border:"1px solid #E2E8F0", background:"#fff", cursor:"pointer", fontSize:"13px", color:"#475569" }}>Cancel</button>
             <button onClick={handleSubmit} disabled={submitting}
-              style={{ padding:"9px 22px", borderRadius:"9px", border:"none", background: submitting ? "#86EFAC" : G, cursor:"pointer", fontSize:"13px", fontWeight:600, color:"#fff" }}>
+              style={{ padding:"9px 22px", borderRadius: "6px", border:"none", background: submitting ? "#86EFAC" : G, cursor:"pointer", fontSize:"13px", fontWeight:600, color:"#fff" }}>
               {submitting ? "Saving…" : modal === "add" ? "Add Department" : "Save Changes"}
             </button>
           </div>

@@ -262,7 +262,7 @@ export default function BillsPage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", marginBottom: "22px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 800, color: "#0F172A", margin: 0 }}>All Bills</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A", margin: 0 }}>All Bills</h1>
           <p style={{ fontSize: "13px", color: "#64748B", margin: "4px 0 0" }}>Consolidated view of all hospital bills — Consultation, Pharmacy & Lab, plus Other Income</p>
         </div>
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -282,7 +282,7 @@ export default function BillsPage() {
       </div>
 
       {/* Date filters */}
-      <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E8EDF4", padding: "16px 20px", marginBottom: "20px" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", padding: "16px 20px", marginBottom: "20px" }}>
         <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "flex-end" }}>
           <div>
             <label style={{ display: "block", fontSize: "11px", fontWeight: 600, color: "#374151", marginBottom: "4px", textTransform: "uppercase" }}>Period</label>
@@ -386,14 +386,14 @@ export default function BillsPage() {
       {/* KPI cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "12px", marginBottom: "20px" }}>
         {/* Total bills */}
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
           <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, margin: "0 0 4px", textTransform: "uppercase" }}>Total Bills</p>
           <p style={{ fontSize: "22px", fontWeight: 800, color: "#0F172A", margin: 0 }}>{filtered.length}</p>
           {source === 'all' && <p style={{ fontSize: "10px", color: "#94A3B8", margin: "2px 0 0" }}>🏥 Reception + 💊 Pharmacy</p>}
         </div>
 
         {/* Revenue = Reception + Pharmacy + Other Income */}
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px 18px", border: "2px solid #D1FAE5" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px 18px", border: "2px solid #D1FAE5" }}>
           <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, margin: "0 0 2px", textTransform: "uppercase" }}>Revenue Collected</p>
           <p style={{ fontSize: "9.5px", color: "#10B981", fontWeight: 600, margin: "0 0 4px" }}>🏥 Reception + 💊 Pharmacy + 📥 Other Income</p>
           <p style={{ fontSize: "18px", fontWeight: 800, color: "#10B981", margin: 0 }}>{fmt(totalRevenue)}</p>
@@ -403,7 +403,7 @@ export default function BillsPage() {
         </div>
 
         {/* Other Income — separate model from bills, folded into Revenue Collected above */}
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
           <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, margin: "0 0 4px", textTransform: "uppercase" }}>📥 Other Income</p>
           <p style={{ fontSize: "16px", fontWeight: 800, color: "#16A34A", margin: 0 }}>{fmt(otherIncome.amount)}</p>
           <p style={{ fontSize: "11px", color: "#94A3B8", margin: "2px 0 0" }}>{otherIncome.count} records</p>
@@ -417,7 +417,7 @@ export default function BillsPage() {
         </div>
 
         {/* Lab Revenue — reference only, the hospital doesn't collect lab payments itself */}
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px 18px", border: "2px solid #FED7AA" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px 18px", border: "2px solid #FED7AA" }}>
           <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, margin: "0 0 2px", textTransform: "uppercase" }}>Lab Revenue</p>
           <p style={{ fontSize: "9.5px", color: "#EA580C", fontWeight: 600, margin: "0 0 4px" }}>🔬 Reference only — not hospital revenue</p>
           <p style={{ fontSize: "18px", fontWeight: 800, color: "#EA580C", margin: 0 }}>{fmt(labRevenue)}</p>
@@ -427,7 +427,7 @@ export default function BillsPage() {
         </div>
 
         {/* Pending — Reception + Pharmacy only, same scope as Revenue Collected above */}
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
           <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, margin: "0 0 4px", textTransform: "uppercase" }}>Pending</p>
           <p style={{ fontSize: "18px", fontWeight: 800, color: "#F59E0B", margin: 0 }}>{fmt(pendingAmount)}</p>
         </div>
@@ -437,7 +437,7 @@ export default function BillsPage() {
             source — so its total is folded into Reception's card as a
             sub-field instead of shown twice. */}
         {bySource.map(s => (
-          <div key={s.src} style={{ background: "#fff", borderRadius: "12px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
+          <div key={s.src} style={{ background: "#fff", borderRadius: "8px", padding: "16px 18px", border: "1px solid #E8EDF4" }}>
             <p style={{ fontSize: "11px", color: "#94A3B8", fontWeight: 600, margin: "0 0 4px", textTransform: "uppercase" }}>
               {SOURCE_STYLE[s.src]?.icon} {s.src}
             </p>
@@ -459,10 +459,10 @@ export default function BillsPage() {
         ))}
       </div>
 
-      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "10px", padding: "12px 16px", color: "#DC2626", fontSize: "13px", marginBottom: "16px" }}>{error}</div>}
+      {error && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "6px", padding: "12px 16px", color: "#DC2626", fontSize: "13px", marginBottom: "16px" }}>{error}</div>}
 
       {failedSources.length > 0 && (
-        <div style={{ background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: "10px", padding: "12px 16px", color: "#92400E", fontSize: "13px", marginBottom: "16px" }}>
+        <div style={{ background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: "6px", padding: "12px 16px", color: "#92400E", fontSize: "13px", marginBottom: "16px" }}>
           ⚠️ Couldn't load {failedSources.join(", ")} bills — those totals/rows below may be incomplete. This is a backend error, not necessarily "no data"; check server logs or try refreshing.
         </div>
       )}
@@ -470,11 +470,11 @@ export default function BillsPage() {
       {loading ? (
         <div style={{ textAlign: "center", padding: "60px", color: "#94A3B8" }}>Loading bills…</div>
       ) : filtered.length === 0 ? (
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "48px", textAlign: "center", border: "1px solid #E8EDF4" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", padding: "48px", textAlign: "center", border: "1px solid #E8EDF4" }}>
           <p style={{ fontSize: "14px", color: "#94A3B8", margin: 0 }}>No bills found for the selected filters.</p>
         </div>
       ) : (
-        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E8EDF4", overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #E8EDF4", overflow: "hidden" }}>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12.5px" }}>
               <thead>
@@ -565,7 +565,7 @@ export default function BillsPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ background: "#fff", borderRadius: "14px", width: "100%", maxWidth: "520px", maxHeight: "85vh", overflowY: "auto", boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}
+            style={{ background: "#fff", borderRadius: "8px", width: "100%", maxWidth: "520px", maxHeight: "85vh", overflowY: "auto", boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}
           >
             <div style={{ padding: "18px 22px", borderBottom: "1px solid #E8EDF4", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
@@ -594,7 +594,7 @@ export default function BillsPage() {
 
             <div style={{ padding: "20px 22px" }}>
               {detailLoading && <div style={{ textAlign: "center", padding: "30px", color: "#94A3B8", fontSize: "13px" }}>Loading bill details…</div>}
-              {detailError && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "10px", padding: "10px 14px", color: "#DC2626", fontSize: "12.5px" }}>{detailError}</div>}
+              {detailError && <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "6px", padding: "10px 14px", color: "#DC2626", fontSize: "12.5px" }}>{detailError}</div>}
 
               {detail && !detailLoading && (
                 <>
@@ -643,7 +643,7 @@ export default function BillsPage() {
                   </div>
 
                   {selectedBill.consultation_type === "HOME_VISIT" && (
-                    <div style={{ border: "1px solid #F5D0FE", background: "#FDF4FF", borderRadius: "10px", padding: "12px 14px", marginBottom: "16px" }}>
+                    <div style={{ border: "1px solid #F5D0FE", background: "#FDF4FF", borderRadius: "6px", padding: "12px 14px", marginBottom: "16px" }}>
                       <p style={{ fontSize: "10.5px", color: "#A21CAF", fontWeight: 700, textTransform: "uppercase", margin: "0 0 8px" }}>🏠 Home Visit Breakdown</p>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12.5px", marginBottom: "4px" }}>
                         <span style={{ color: "#701A75" }}>Home Visit Fee</span>
@@ -657,13 +657,13 @@ export default function BillsPage() {
                   )}
 
                   {detail.converted_bill_id && (
-                    <div style={{ background: "#FDF4FF", border: "1px solid #F5D0FE", borderRadius: "10px", padding: "10px 14px", marginBottom: "16px", fontSize: "12.5px", color: "#A21CAF" }}>
+                    <div style={{ background: "#FDF4FF", border: "1px solid #F5D0FE", borderRadius: "6px", padding: "10px 14px", marginBottom: "16px", fontSize: "12.5px", color: "#A21CAF" }}>
                       Converted to Reception bill #{detail.converted_bill_id}.
                     </div>
                   )}
 
                   {detail.line_items?.length > 0 && (
-                    <div style={{ border: "1px solid #E8EDF4", borderRadius: "10px", overflow: "hidden", marginBottom: "16px" }}>
+                    <div style={{ border: "1px solid #E8EDF4", borderRadius: "6px", overflow: "hidden", marginBottom: "16px" }}>
                       {detail.line_items.map((li, idx) => (
                         <div key={idx} style={{ display: "flex", justifyContent: "space-between", padding: "9px 14px", borderBottom: idx < detail.line_items.length - 1 ? "1px solid #F1F5F9" : "none", fontSize: "12.5px" }}>
                           <span style={{ color: "#374151" }}>{li.label}</span>
@@ -680,7 +680,7 @@ export default function BillsPage() {
                     </div>
                   )}
 
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px", background: "#F8FAFC", borderRadius: "10px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px", background: "#F8FAFC", borderRadius: "6px" }}>
                     <span style={{ fontSize: "13px", fontWeight: 700, color: "#0F172A" }}>Total</span>
                     <span style={{ fontSize: "17px", fontWeight: 800, color: ACCENT }}>{fmt(detail.total_amount)}</span>
                   </div>

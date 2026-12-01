@@ -56,7 +56,7 @@ function SectionPreview({ heading, intro, items, subsections = [] }) {
     );
   }
   return (
-    <div style={{ background: "#fff", border: "1px solid #F1F5F9", borderRadius: "10px", padding: "18px 20px" }}>
+    <div style={{ background: "#fff", border: "1px solid #F1F5F9", borderRadius: "6px", padding: "18px 20px" }}>
       <h3 style={{ margin: "0 0 8px", fontSize: "17px", fontWeight: 700, color: "#0F172A" }}>
         {heading.trim() || <span style={{ color: "#CBD5E1" }}>Heading…</span>}
       </h3>
@@ -318,7 +318,7 @@ export default function ContentSectionsTab({ showToast }) {
       ) : (
         <div style={{ display: "grid", gap: "10px" }}>
           {items.map((s, i) => (
-            <div key={s.id} style={{ display: "flex", gap: "14px", alignItems: "flex-start", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "12px", background: "#fff" }}>
+            <div key={s.id} style={{ display: "flex", gap: "14px", alignItems: "flex-start", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "8px", background: "#fff" }}>
               {canReorder && (
                 <ReorderButtons index={i} total={items.length} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)} />
               )}

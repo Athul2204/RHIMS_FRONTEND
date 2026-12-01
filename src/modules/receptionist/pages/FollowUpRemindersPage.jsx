@@ -72,7 +72,7 @@ function Toast({ msg, type }) {
   }[type] || {};
   return (
     <div style={{ position: "fixed", top: 20, right: 24, zIndex: 9999,
-      padding: "11px 18px", borderRadius: 10, background: c.bg,
+      padding: "11px 18px", borderRadius: 6, background: c.bg,
       border: `1px solid ${c.border}`, color: c.color,
       fontSize: 13, fontWeight: 600, boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}>
       {msg}
@@ -121,7 +121,7 @@ function SummaryPill({ label, value, color, active, onClick }) {
   return (
     <button onClick={onClick} style={{
       background: active ? color + "18" : "#fff",
-      borderRadius: 12, border: `1.5px solid ${active ? color : BORDER}`,
+      borderRadius: 8, border: `1.5px solid ${active ? color : BORDER}`,
       padding: "12px 18px", minWidth: 90, textAlign: "center",
       cursor: "pointer", transition: "all 0.15s",
     }}>
@@ -164,7 +164,7 @@ function UpdateModal({ reminder, onClose, onSaved }) {
     <div style={{ position: "fixed", inset: 0, zIndex: 1000,
       background: "rgba(15,23,42,0.5)", display: "flex",
       alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div style={{ background: "#fff", borderRadius: 18, width: "100%", maxWidth: 500,
+      <div style={{ background: "#fff", borderRadius: 8, width: "100%", maxWidth: 500,
         boxShadow: "0 20px 60px rgba(0,0,0,0.2)", overflow: "hidden" }}>
         {/* Header */}
         <div style={{ padding: "20px 24px", borderBottom: `1px solid ${BORDER}`,
@@ -188,7 +188,7 @@ function UpdateModal({ reminder, onClose, onSaved }) {
         <div style={{ padding: "20px 24px" }}>
           {/* Patient / Doctor info */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 18 }}>
-            <div style={{ background: SURFACE, borderRadius: 10, padding: "12px 14px",
+            <div style={{ background: SURFACE, borderRadius: 6, padding: "12px 14px",
               border: `1px solid ${BORDER}` }}>
               <p style={{ fontSize: 10, color: MUTED, fontWeight: 700, margin: "0 0 4px",
                 textTransform: "uppercase", letterSpacing: "0.6px" }}>Phone</p>
@@ -196,7 +196,7 @@ function UpdateModal({ reminder, onClose, onSaved }) {
                 {reminder.patient_phone || "—"}
               </p>
             </div>
-            <div style={{ background: SURFACE, borderRadius: 10, padding: "12px 14px",
+            <div style={{ background: SURFACE, borderRadius: 6, padding: "12px 14px",
               border: `1px solid ${BORDER}` }}>
               <p style={{ fontSize: 10, color: MUTED, fontWeight: 700, margin: "0 0 4px",
                 textTransform: "uppercase", letterSpacing: "0.6px" }}>Doctor</p>
@@ -208,7 +208,7 @@ function UpdateModal({ reminder, onClose, onSaved }) {
 
           {/* Follow-up instructions */}
           {reminder.followup_instructions && (
-            <div style={{ background: "#FFFBEB", borderRadius: 10, padding: "12px 14px",
+            <div style={{ background: "#FFFBEB", borderRadius: 6, padding: "12px 14px",
               border: `1px solid #FDE68A`, marginBottom: 18 }}>
               <p style={{ fontSize: 10, color: AMBER, fontWeight: 700, margin: "0 0 4px",
                 textTransform: "uppercase", letterSpacing: "0.6px" }}>
@@ -256,7 +256,7 @@ function UpdateModal({ reminder, onClose, onSaved }) {
               onChange={e => setNotes(e.target.value)}
               placeholder="Add reception notes (e.g. Patient confirmed, appointment booked for…)"
               rows={3}
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 10,
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 6,
                 border: `1.5px solid ${BORDER}`, fontSize: 13, color: SLATE,
                 resize: "vertical", fontFamily: "inherit", outline: "none",
                 background: "#fff", boxSizing: "border-box", lineHeight: 1.5 }}
@@ -273,13 +273,13 @@ function UpdateModal({ reminder, onClose, onSaved }) {
         {/* Footer */}
         <div style={{ padding: "16px 24px", borderTop: `1px solid ${BORDER}`,
           display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button onClick={onClose} style={{ padding: "9px 18px", borderRadius: 9,
+          <button onClick={onClose} style={{ padding: "9px 18px", borderRadius: 6,
             border: `1.5px solid ${BORDER}`, background: "#fff", color: MUTED,
             fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
             Cancel
           </button>
           <button onClick={handleSave} disabled={saving} style={{
-            padding: "9px 22px", borderRadius: 9, border: "none",
+            padding: "9px 22px", borderRadius: 6, border: "none",
             background: saving ? "#D1FAE5" : G, color: "#fff",
             fontSize: 13, fontWeight: 700, cursor: saving ? "not-allowed" : "pointer",
             transition: "all 0.15s",
@@ -308,7 +308,7 @@ function ReminderCard({ reminder, onUpdate }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         background: "#fff",
-        borderRadius: 14,
+        borderRadius: 8,
         border: `1.5px solid ${hovered ? s.dot || G : BORDER}`,
         padding: "16px 18px",
         transition: "all 0.18s",
@@ -319,11 +319,11 @@ function ReminderCard({ reminder, onUpdate }) {
       }}>
       {/* Left accent */}
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4,
-        background: s.dot || G, borderRadius: "14px 0 0 14px" }} />
+        background: s.dot || G, borderRadius: "8px 0 0 8px" }} />
 
       <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
         {/* Avatar */}
-        <div style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+        <div style={{ width: 44, height: 44, borderRadius: 8, flexShrink: 0,
           background: s.bg || SURFACE, color: s.color || G,
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 15, fontWeight: 800, border: `2px solid ${s.dot || BORDER}30` }}>
@@ -380,7 +380,7 @@ function ReminderCard({ reminder, onUpdate }) {
           <button
             onClick={() => onUpdate(reminder)}
             style={{
-              padding: "7px 14px", borderRadius: 9, border: `1.5px solid ${hovered ? G : BORDER}`,
+              padding: "7px 14px", borderRadius: 6, border: `1.5px solid ${hovered ? G : BORDER}`,
               background: hovered ? `${G}08` : SURFACE, color: hovered ? G : MUTED,
               fontSize: 12, fontWeight: 600, cursor: "pointer", transition: "all 0.15s",
               flexShrink: 0, whiteSpace: "nowrap",
@@ -390,7 +390,7 @@ function ReminderCard({ reminder, onUpdate }) {
         )}
         {reminder.status === "BOOKED" && (
           <div style={{ display: "flex", alignItems: "center", gap: 4,
-            padding: "7px 14px", borderRadius: 9, background: "#D1FAE5",
+            padding: "7px 14px", borderRadius: 6, background: "#D1FAE5",
             color: "#059669", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
             <Ico d={ICONS.check} size={12} color="#059669" /> Booked
           </div>
@@ -493,7 +493,7 @@ export default function FollowUpRemindersPage() {
         <div style={{ display: "flex", justifyContent: "space-between",
           alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 18 }}>
           <div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, color: SLATE, margin: "0 0 4px",
+            <h1 style={{ fontSize: 18, fontWeight: 600, color: SLATE, margin: "0 0 4px",
               letterSpacing: "-0.5px" }}>Follow-up Reminders</h1>
             <p style={{ fontSize: 13, color: MUTED, margin: 0 }}>
               Contact patients and help them book follow-up appointments
@@ -582,7 +582,7 @@ export default function FollowUpRemindersPage() {
         <div style={{ display: "flex", gap: 10, marginBottom: 20, flexWrap: "wrap" }}>
           {overdueCount > 0 && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px",
-              borderRadius: 10, background: "#FEF2F2", border: "1px solid #FECACA",
+              borderRadius: 6, background: "#FEF2F2", border: "1px solid #FECACA",
               color: RED, fontSize: 13, fontWeight: 600 }}>
               <Ico d={ICONS.alert} size={15} color={RED} />
               {overdueCount} overdue reminder{overdueCount !== 1 ? "s" : ""} need attention
@@ -590,7 +590,7 @@ export default function FollowUpRemindersPage() {
           )}
           {dueTodayCount > 0 && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px",
-              borderRadius: 10, background: "#FFFBEB", border: "1px solid #FDE68A",
+              borderRadius: 6, background: "#FFFBEB", border: "1px solid #FDE68A",
               color: AMBER, fontSize: 13, fontWeight: 600 }}>
               <Ico d={ICONS.clock} size={15} color={AMBER} />
               {dueTodayCount} patient{dueTodayCount !== 1 ? "s" : ""} due today
@@ -601,7 +601,7 @@ export default function FollowUpRemindersPage() {
 
       {/* ── List ─────────────────────────────────────────────────────────── */}
       {loading ? (
-        <div style={{ background: "#fff", borderRadius: 14, border: `1px solid ${BORDER}`,
+        <div style={{ background: "#fff", borderRadius: 8, border: `1px solid ${BORDER}`,
           padding: 56, textAlign: "center" }}>
           <div style={{ width: 32, height: 32, borderRadius: "50%",
             border: `3px solid ${G}20`, borderTopColor: G,
@@ -609,9 +609,9 @@ export default function FollowUpRemindersPage() {
           <p style={{ fontSize: 13, color: MUTED }}>Loading follow-up reminders…</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ background: "#fff", borderRadius: 14, border: `1px solid ${BORDER}`,
+        <div style={{ background: "#fff", borderRadius: 8, border: `1px solid ${BORDER}`,
           padding: "56px 24px", textAlign: "center" }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: SURFACE,
+          <div style={{ width: 56, height: 56, borderRadius: 8, background: SURFACE,
             display: "flex", alignItems: "center", justifyContent: "center",
             margin: "0 auto 14px" }}>
             <Ico d={ICONS.calendar} size={26} color="#CBD5E1" />

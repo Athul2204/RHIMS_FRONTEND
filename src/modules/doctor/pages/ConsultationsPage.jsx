@@ -18,9 +18,15 @@ import {
   deletePrescriptionItem,
   getLabResultsByRequest,
   getPatientConsultationHistory,
+  getStays,
 } from "../api/doctorApi";
 import API from "../../../api";
 import MedicineAutocomplete from "../components/MedicineAutocomplete";
+import StayActions from "../components/StayActions";
+import GiveNowOrders from "../components/GiveNowOrders";
+import AllergyPanel from "../../../components/clinical/AllergyPanel";
+import MedicineAlertCards, { PatientAllergyStrip } from "../../../components/clinical/MedicineAlertCards";
+import { withAllergyOverride } from "../../../components/clinical/askAllergyOverride";
 import { groupLabRequestItems, subTestIdsCoveredByGroups } from "../../../utils/labItemGrouping";
 import { flattenFormError } from "../../../utils/formErrors";
 
@@ -94,6 +100,8 @@ const STATUS_CFG = {
   FOLLOWUP_REQUIRED: { bg:"#FDF4FF", color:"#7E22CE", dot:"#A855F7", label:"Follow-up" },
   COMPLETED:         { bg:"#DCFCE7", color:"#15803D", dot:G,         label:"Completed" },
   CANCELLED:         { bg:"#F1F5F9", color:"#64748B", dot:"#94A3B8", label:"Cancelled (by reception)" },
+  UNDER_OBSERVATION: { bg:"#FEF3C7", color:"#B45309", dot:"#F59E0B", label:"Under Observation" },
+  ADMITTED:          { bg:"#DBEAFE", color:"#1D4ED8", dot:"#3B82F6", label:"Admitted" },
 };
 
 const VITALS_KEYS = ["bp","pulse","temp","spo2","weight","blood_sugar"];
@@ -165,7 +173,7 @@ function Toast({ msg, type, onDismiss }) {
   const c = { success:{bg:"#F0FDF4",border:"#BBF7D0",color:"#15803D"}, error:{bg:"#FEF2F2",border:"#FECACA",color:"#DC2626"}, info:{bg:"#EFF6FF",border:"#BFDBFE",color:"#1D4ED8"} }[type] || { bg:"#EFF6FF",border:"#BFDBFE",color:"#1D4ED8" };
   return (
     <div onClick={onDismiss} style={{ position:"fixed", top:20, right:24, zIndex:9999,
-      padding:"12px 18px", borderRadius:10, background:c.bg, border:`1px solid ${c.border}`,
+      padding:"12px 18px", borderRadius: 6, background:c.bg, border:`1px solid ${c.border}`,
       color:c.color, fontSize:13, fontWeight:600, boxShadow:"0 4px 20px rgba(0,0,0,0.12)",
       maxWidth:340, cursor:"pointer", animation:"slideIn 0.2s ease" }}>
       {msg}
@@ -186,7 +194,7 @@ const LBL = {
 };
 
 // ─── Add Medicine Modal (AddItemModal) ─────────────────────────────────────────
-function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false }) {
+function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false, consultationId = null }) {
   const [selectedMed, setSelectedMed] = useState(null);
   const [form, setForm] = useState({
     medicine_id: null,
@@ -349,7 +357,7 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
       <div style={{
         position: "relative",
         background: "#fff",
-        borderRadius: 16,
+        borderRadius: 8,
         width: "100%",
         maxWidth: 520,
         margin: "0 16px",
@@ -361,7 +369,7 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
         <div style={{ padding: "18px 24px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "flex-start", justifyContent: "space-between", position: "sticky", top: 0, background: "#fff", zIndex: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{
-              width: 38, height: 38, borderRadius: 10, background: G_LIGHT,
+              width: 38, height: 38, borderRadius: 6, background: G_LIGHT,
               display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
             }}>
               <Ico d={ICONS.plus} size={18} color={G} />
@@ -385,6 +393,7 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
         )}
 
         <div style={{ padding: "20px 24px" }}>
+          {consultationId && <PatientAllergyStrip consultationId={consultationId} />}
           <div style={{ marginBottom: 18 }}>
             <label style={{ fontSize: 11.5, fontWeight: 600, color: "#374151", display: "block", marginBottom: 6 }}>
               Medicine Name <span style={{ color: "#EF4444" }}>*</span>
@@ -397,6 +406,14 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
               error={error && !form.medicine_id ? "Select a medicine" : ""}
               placeholder="Type to search pharmacy stock…"
             />
+            {selectedMed && consultationId && (
+              <MedicineAlertCards consultationId={consultationId} medicineId={selectedMed.medicine_id} isControlled={!!selectedMed.is_controlled}>
+                <div style={{ fontSize: 12, color: "#7F1D1D" }}>
+                  You can still prescribe it — you will be asked for a reason when you save, and the nurse will see your reason.
+                </div>
+              </MedicineAlertCards>
+            )}
+            {selectedMed && !consultationId && selectedMed.is_controlled && <MedicineAlertCards isControlled />}
           </div>
 
           <div style={{ marginBottom: 18 }}>
@@ -436,7 +453,7 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
           </div>
 
           {form.frequency === "SOS" && (
-            <div style={{ padding: "12px 14px", borderRadius: 10, background: "#FFFBEB", border: "1px solid #FDE68A", marginBottom: 18 }}>
+            <div style={{ padding: "12px 14px", borderRadius: 6, background: "#FFFBEB", border: "1px solid #FDE68A", marginBottom: 18 }}>
               <div style={{ fontSize: 11.5, fontWeight: 700, color: "#C2410C", marginBottom: 10 }}>As Needed (PRN) — Additional Fields</div>
               <div style={{ marginBottom: 12 }}>
                 <label style={{ fontSize: 11.5, fontWeight: 600, color: "#374151", display: "block", marginBottom: 5 }}>
@@ -604,7 +621,7 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
             onClick={onClose}
             style={{
               padding: "9px 20px",
-              borderRadius: 9,
+              borderRadius: 6,
               border: "1.5px solid #E8EDF4",
               background: "#fff",
               color: "#475569",
@@ -620,7 +637,7 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
             disabled={saving || !form.medicine_id}
             style={{
               padding: "9px 20px",
-              borderRadius: 9,
+              borderRadius: 6,
               border: "none",
               background: form.medicine_id ? G : "#CCCCCC",
               color: "#fff",
@@ -628,7 +645,7 @@ function ConsultationAddItemModal({ onClose, onAdded, prescriptionExists = false
               fontWeight: 600,
               cursor: saving || !form.medicine_id ? "not-allowed" : "pointer",
               opacity: saving ? 0.75 : 1,
-              boxShadow: "0 2px 8px #16a34a33",
+              boxShadow: "none",
             }}
           >
             {saving ? "Adding…" : "Add Medicine"}
@@ -663,7 +680,7 @@ function NewPrescriptionModal({ consultationId, onClose, onCreated }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.45)", backdropFilter: "blur(3px)" }} onClick={onClose} />
-      <div style={{ position: "relative", background: "#fff", borderRadius: 16, width: "100%", maxWidth: 400, margin: "0 16px", boxShadow: "0 24px 64px rgba(0,0,0,0.18)", zIndex: 1 }}>
+      <div style={{ position: "relative", background: "#fff", borderRadius: 8, width: "100%", maxWidth: 400, margin: "0 16px", boxShadow: "0 24px 64px rgba(0,0,0,0.18)", zIndex: 1 }}>
         <div style={{ padding: "18px 24px 14px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0F172A" }}>New Prescription</h3>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#94A3B8", padding: 4 }}>
@@ -676,8 +693,8 @@ function NewPrescriptionModal({ consultationId, onClose, onCreated }) {
           <textarea rows={3} style={{ ...INP, resize: "none" }} placeholder="Optional notes…" value={notes} onChange={e => setNotes(e.target.value)} />
         </div>
         <div style={{ padding: "14px 24px 20px", borderTop: "1px solid #F1F5F9", display: "flex", justifyContent: "flex-end", gap: 10 }}>
-          <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: 9, border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
-          <button onClick={handleSave} disabled={saving} style={{ padding: "9px 20px", borderRadius: 9, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.75 : 1, boxShadow: "0 2px 8px #16a34a33" }}>{saving ? "Creating…" : "Create"}</button>
+          <button onClick={onClose} style={{ padding: "9px 20px", borderRadius: 6, border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+          <button onClick={handleSave} disabled={saving} style={{ padding: "9px 20px", borderRadius: 6, border: "none", background: G, color: "#fff", fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.75 : 1, boxShadow: "none" }}>{saving ? "Creating…" : "Create"}</button>
         </div>
       </div>
     </div>
@@ -715,7 +732,7 @@ function CompleteModal({ id, detail, onClose, onDone }) {
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div style={{ position:"absolute", inset:0, background:"rgba(15,23,42,0.55)",
         backdropFilter:"blur(4px)" }} onClick={onClose} />
-      <div style={{ position:"relative", background:"#fff", borderRadius:18,
+      <div style={{ position:"relative", background:"#fff", borderRadius: 8,
         width:"min(520px,96vw)", boxShadow:"0 24px 64px rgba(0,0,0,0.22)", zIndex:1,
         overflow:"hidden" }}>
         <div style={{ padding:"20px 24px", borderBottom:`1px solid ${BORDER}`,
@@ -790,6 +807,22 @@ export default function ConsultationDetailPage() {
   const [saving,       setSaving]       = useState(false);
   const [isEditing,    setIsEditing]    = useState(false);
   const [showComplete, setShowComplete] = useState(false);
+
+  // Active stay -> go to its Discharge tab (the consultation becomes Completed only through discharge).
+  // The stay is looked up on the server, so this also holds if the status shown is stale.
+  const handleMarkComplete = async () => {
+    try {
+      const res = await getStays({ consultation: id, status: "ACTIVE", per_page: 1 });
+      const stay = (res?.results ?? [])[0];
+      if (stay) {
+        navigate(`/doctor/stays/${stay.stay_id}?tab=discharge`);
+        return;
+      }
+    } catch {
+      // Could not check: fall through. The server still refuses completion while a stay is active.
+    }
+    setShowComplete(true);
+  };
 
   const [editFields, setEditFields] = useState({
     chief_complaint:"", symptoms:"", clinical_notes:"",
@@ -1044,7 +1077,7 @@ export default function ConsultationDetailPage() {
       const rxId = rx?.data?.prescription_id || rx?.prescription_id;
       
       for (const item of rxItems) {
-        await createPrescriptionItem(rxId, {
+        await withAllergyOverride(createPrescriptionItem, rxId, {
           prescription: rxId,
           medicine_name: item.medicine_name,
           medicine: item.medicine_id,
@@ -1096,7 +1129,7 @@ export default function ConsultationDetailPage() {
     if (!addMedRxId) return;
     setAddingMedItem(true);
     try {
-      await createPrescriptionItem(addMedRxId, {
+      await withAllergyOverride(createPrescriptionItem, addMedRxId, {
         prescription: addMedRxId,
         medicine_name: itemData.medicine_name,
         medicine: itemData.medicine_id,
@@ -1211,7 +1244,7 @@ export default function ConsultationDetailPage() {
 
         {/* Patient info */}
         <div style={{ flex:1, display:"flex", alignItems:"center", gap:12 }}>
-          <div style={{ width:38, height:38, borderRadius:10, background:`${G}15`,
+          <div style={{ width:38, height:38, borderRadius: 6, background:`${G}15`,
             display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
             <Ico d={ICONS.user} size={18} color={G} />
           </div>
@@ -1241,6 +1274,12 @@ export default function ConsultationDetailPage() {
           </div>
         </div>
 
+        {/* Stage 1: Observation / Admit controls (renders nothing for completed visits) */}
+        {!isCompleted && (
+          <StayActions consultationId={detail.consultation_id}
+            consultationStatus={detail.status} onChanged={load} />
+        )}
+
         {/* Actions */}
         {!isCompleted && (
           <div style={{ display:"flex", gap:8 }}>
@@ -1267,7 +1306,9 @@ export default function ConsultationDetailPage() {
                     display:"flex", alignItems:"center", gap:6 }}>
                   <Ico d={ICONS.edit} size={14} color={G} /> Edit Notes
                 </button>
-                <button onClick={() => setShowComplete(true)}
+                {/* A consultation with an active stay is completed by discharge, not here:
+                    Mark Complete opens that stay's Discharge tab instead. */}
+                <button onClick={handleMarkComplete}
                   style={{ padding:"8px 18px", borderRadius:8, border:"none", background:G,
                     color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer",
                     display:"flex", alignItems:"center", gap:6 }}>
@@ -1299,8 +1340,14 @@ export default function ConsultationDetailPage() {
         {/* Body */}
         <div style={{ maxWidth:1100, margin:"0 auto", padding:"12px 24px 40px" }}>
 
+        {/* Stage 2B: patient allergies (doctor can record and deactivate) */}
+        <AllergyPanel consultationId={detail.consultation_id} canDeactivate />
+
+        {/* Stage 2: give-now / treatment orders (OP, no stay needed) */}
+        <GiveNowOrders consultationId={detail.consultation_id} consultationStatus={detail.status} />
+
         {/* Vitals row */}
-        <div style={{ background:"#fff", borderRadius:14, border:`1px solid ${BORDER}`,
+        <div style={{ background:"#fff", borderRadius: 8, border:`1px solid ${BORDER}`,
           padding:"16px 20px", marginBottom:16, boxShadow:"0 1px 4px rgba(0,0,0,0.04)" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -1329,7 +1376,7 @@ export default function ConsultationDetailPage() {
               {VITALS_KEYS.map(k => {
                 const val = detail.vital_signs?.[k];
                 return (
-                  <div key={k} style={{ borderRadius:10, padding:"11px 14px",
+                  <div key={k} style={{ borderRadius: 6, padding:"11px 14px",
                     background: val ? G_LIGHT : SURFACE,
                     border:`1px solid ${val ? "#BBF7D0" : BORDER}` }}>
                     <p style={{ fontSize:10, fontWeight:700, color:val?G:MUTED, margin:"0 0 4px",
@@ -1346,7 +1393,7 @@ export default function ConsultationDetailPage() {
         </div>
 
         {/* Tabs + content */}
-        <div style={{ background:"#fff", borderRadius:14, border:`1px solid ${BORDER}`,
+        <div style={{ background:"#fff", borderRadius: 8, border:`1px solid ${BORDER}`,
           boxShadow:"0 1px 4px rgba(0,0,0,0.04)", overflow:"hidden" }}>
 
           {/* Tab bar */}
@@ -1421,7 +1468,7 @@ export default function ConsultationDetailPage() {
                 </div>
 
                 {showLabForm && (
-                  <div style={{ background:G_LIGHT, borderRadius:12, padding:20,
+                  <div style={{ background:G_LIGHT, borderRadius: 8, padding:20,
                     marginBottom:20, border:`1px solid #BBF7D0` }}>
                     <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
                       marginBottom:14 }}>
@@ -1485,7 +1532,7 @@ export default function ConsultationDetailPage() {
                               <div key={gid} style={{
                                 border: selG ? `2px solid ${G}` : "1.5px solid #E2E8F0",
                                 background: selG ? `${G}0D` : "#fff",
-                                borderRadius:10, padding:"8px 12px",
+                                borderRadius: 6, padding:"8px 12px",
                               }}>
                                 <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8 }}>
                                   <button
@@ -1596,7 +1643,7 @@ export default function ConsultationDetailPage() {
                   const isDone  = ["COMPLETED","VERIFIED","DELIVERED"].includes(lr.status);
                   const isExpanded = expandedReport === rid;
                   return (
-                    <div key={rid} style={{ background:SURFACE, borderRadius:12,
+                    <div key={rid} style={{ background:SURFACE, borderRadius: 8,
                       border:`1px solid ${BORDER}`, padding:18, marginBottom:12 }}>
                       <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12 }}>
                         <div>
@@ -1672,7 +1719,7 @@ export default function ConsultationDetailPage() {
                       })()}
                       {lr.notes && <p style={{ fontSize:12, color:MUTED, marginTop:10, fontStyle:"italic" }}>Note: {lr.notes}</p>}
                       {results.length > 0 && (
-                        <div style={{ marginTop:14, background:G_LIGHT, borderRadius:10, padding:14 }}>
+                        <div style={{ marginTop:14, background:G_LIGHT, borderRadius: 6, padding:14 }}>
                           <p style={{ fontSize:12, fontWeight:700, color:G, margin:"0 0 10px" }}>Results</p>
                           {results.map((r, i) => {
                             const res = r.result;
@@ -1717,7 +1764,7 @@ export default function ConsultationDetailPage() {
                                 ))}
                               </div>
                               {report.report_notes ? (
-                                <div style={{ background:"#FFFBEB", border:"1px solid #FEF3C7", borderRadius:10, padding:"12px 14px" }}>
+                                <div style={{ background:"#FFFBEB", border:"1px solid #FEF3C7", borderRadius: 6, padding:"12px 14px" }}>
                                   <p style={{ fontSize:11, fontWeight:700, color:"#D97706", marginBottom:6, textTransform:"uppercase", letterSpacing:"0.4px" }}>Report Notes</p>
                                   <p style={{ fontSize:13, color:"#475569", whiteSpace:"pre-wrap", margin:0, lineHeight:1.6 }}>{report.report_notes}</p>
                                 </div>
@@ -1750,7 +1797,7 @@ export default function ConsultationDetailPage() {
                 </div>
 
                 {showRxForm && (
-                  <div style={{ background:SURFACE, borderRadius:14, padding:22,
+                  <div style={{ background:SURFACE, borderRadius: 8, padding:22,
                     marginBottom:20, border:`1px solid ${BORDER}` }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18 }}>
                       <h4 style={{ fontSize:14, fontWeight:700, color:SLATE, margin:0 }}>Create Prescription</h4>
@@ -1796,7 +1843,7 @@ export default function ConsultationDetailPage() {
                       </div>
 
                       {rxItems.length === 0 && (
-                        <div style={{ padding:16, background:"#F8FAFC", borderRadius:10, border:`1px solid ${BORDER}`, textAlign:"center" }}>
+                        <div style={{ padding:16, background:"#F8FAFC", borderRadius: 6, border:`1px solid ${BORDER}`, textAlign:"center" }}>
                           <p style={{ margin:0, fontSize:12, color:MUTED }}>No medicines added yet. Click "Add Medicine" to begin.</p>
                         </div>
                       )}
@@ -1806,7 +1853,7 @@ export default function ConsultationDetailPage() {
                           key={idx}
                           style={{
                             background:"#fff",
-                            borderRadius:12,
+                            borderRadius: 8,
                             padding:14,
                             border:`1px solid ${BORDER}`,
                             marginBottom:10,
@@ -1891,6 +1938,7 @@ export default function ConsultationDetailPage() {
                         onClose={() => setShowAddItemModal(false)}
                         onAdded={addRxItem}
                         prescriptionExists={rxItems.length > 0}
+                        consultationId={id}
                       />
                     )}
                   </div>
@@ -1902,7 +1950,7 @@ export default function ConsultationDetailPage() {
                     <p style={{ marginTop:12, fontSize:13, color:MUTED }}>No prescriptions issued yet</p>
                   </div>
                 ) : prescriptions.map(rx => (
-                  <div key={rx.prescription_id} style={{ background:SURFACE, borderRadius:12,
+                  <div key={rx.prescription_id} style={{ background:SURFACE, borderRadius: 8,
                     border:`1px solid ${BORDER}`, padding:18, marginBottom:12 }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
                       <div>
@@ -1910,7 +1958,7 @@ export default function ConsultationDetailPage() {
                           <span style={{ fontSize:13, fontWeight:700, color:SLATE }}>
                             Prescription #{rx.prescription_id}
                           </span>
-                          <span style={{ padding:"2px 9px", borderRadius:12, fontSize:11, fontWeight:700,
+                          <span style={{ padding:"2px 9px", borderRadius: 8, fontSize:11, fontWeight:700,
                             background:G_LIGHT, color:G }}>
                             FINAL
                           </span>
@@ -1937,7 +1985,7 @@ export default function ConsultationDetailPage() {
                       )}
                     </div>
                     {rx.notes && <p style={{ fontSize:12, color:MUTED, fontStyle:"italic", marginBottom:12 }}>Note: {rx.notes}</p>}
-                    <div style={{ borderRadius:10, overflow:"hidden", border:`1px solid ${BORDER}` }}>
+                    <div style={{ borderRadius: 6, overflow:"hidden", border:`1px solid ${BORDER}` }}>
                       <div style={{ display:"grid", gridTemplateColumns:isCompleted ? "2fr 1fr 1fr 1fr 1fr" : "2fr 1fr 1fr 1fr 1fr 32px",
                         padding:"7px 12px", background:"#EEF2F7", fontSize:10, fontWeight:700,
                         color:MUTED, textTransform:"uppercase", letterSpacing:"0.5px" }}>
@@ -1984,6 +2032,7 @@ export default function ConsultationDetailPage() {
                         onClose={() => !addingMedItem && setAddMedRxId(null)}
                         onAdded={handleAddItemToExistingRx}
                         prescriptionExists={true}
+                        consultationId={id}
                       />
                     )}
                   </div>
@@ -2038,7 +2087,7 @@ export default function ConsultationDetailPage() {
                     const v = h.vital_signs || {};
                     const hasVitals = VITALS_KEYS.some(k => v[k]);
                     return (
-                      <div key={h.consultation_id} style={{ background:SURFACE, borderRadius:12,
+                      <div key={h.consultation_id} style={{ background:SURFACE, borderRadius: 8,
                         border:`1px solid ${BORDER}`, marginBottom:12, overflow:"hidden" }}>
 
                         {/* Card header */}
@@ -2143,7 +2192,7 @@ export default function ConsultationDetailPage() {
                               {(h.prescriptions||[]).length === 0 ? (
                                 <p style={{ fontSize:12, color:"#CBD5E1", margin:0 }}>No medicines prescribed</p>
                               ) : h.prescriptions.map(rx => (
-                                <div key={rx.prescription_id} style={{ borderRadius:10, overflow:"hidden",
+                                <div key={rx.prescription_id} style={{ borderRadius: 6, overflow:"hidden",
                                   border:`1px solid ${BORDER}`, marginBottom:8 }}>
                                   <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr",
                                     padding:"6px 12px", background:"#EEF2F7", fontSize:9.5, fontWeight:700,
@@ -2194,7 +2243,7 @@ export default function ConsultationDetailPage() {
                         <div style={{ position:"absolute", left:-23, top:6, width:12, height:12,
                           borderRadius:"50%", background:G, border:"3px solid #fff",
                           boxShadow:`0 0 0 2px ${G}40` }} />
-                        <div style={{ background:"#fff", borderRadius:10, padding:"12px 16px",
+                        <div style={{ background:"#fff", borderRadius: 6, padding:"12px 16px",
                           border:`1px solid ${BORDER}`, marginLeft:4 }}>
                           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                             <span style={{ fontSize:12.5, fontWeight:700, color:SLATE }}>

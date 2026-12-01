@@ -232,6 +232,87 @@ export default function PrintBillPage() {
           </div>
         )}
 
+        {/* Medicines given by the nurse (give-now / treatment orders) */}
+        {(bill.administered_items || []).length > 0 && (
+          <div style={{ marginBottom:16 }}>
+            <p style={{ fontSize:11, fontWeight:700, color:"#94A3B8", textTransform:"uppercase", letterSpacing:"0.5px", margin:"0 0 8px" }}>Treatment Orders — Medicines Given</p>
+            <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
+              <thead>
+                <tr style={{ background:"#F8FAFC" }}>
+                  {["Medicine","Qty","Rate","Total"].map(h => (
+                    <th key={h} style={{ padding:"7px 10px", textAlign: h === "Medicine" ? "left" : "right", fontSize:11, fontWeight:700, color:"#64748B", borderBottom:"1px solid #E5E7EB" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {bill.administered_items.map(m => (
+                  <tr key={m.item_id} style={{ borderBottom:"1px solid #F8FAFC" }}>
+                    <td style={{ padding:"8px 10px", fontWeight:500, color:"#0F172A" }}>
+                      {m.medicine_name}{m.medicine_strength ? ` ${m.medicine_strength}` : ""}
+                      {m.given_by_name && <span style={{ display:"block", fontSize:10, color:"#94A3B8", fontWeight:400 }}>given by {m.given_by_name}</span>}
+                    </td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#475569" }}>{m.quantity}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#475569" }}>₹{parseFloat(m.unit_mrp||0).toFixed(2)}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", fontWeight:600, color:"#0F172A" }}>₹{parseFloat(m.item_total||0).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Supplies & equipment used */}
+        {(bill.supply_items || []).length > 0 && (
+          <div style={{ marginBottom:16 }}>
+            <p style={{ fontSize:11, fontWeight:700, color:"#94A3B8", textTransform:"uppercase", letterSpacing:"0.5px", margin:"0 0 8px" }}>Supplies & Equipment</p>
+            <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
+              <thead>
+                <tr style={{ background:"#F8FAFC" }}>
+                  {["Item","Qty","Rate","Total"].map(h => (
+                    <th key={h} style={{ padding:"7px 10px", textAlign: h === "Item" ? "left" : "right", fontSize:11, fontWeight:700, color:"#64748B", borderBottom:"1px solid #E5E7EB" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {bill.supply_items.map(m => (
+                  <tr key={m.item_id} style={{ borderBottom:"1px solid #F8FAFC" }}>
+                    <td style={{ padding:"8px 10px", fontWeight:500, color:"#0F172A" }}>{m.supply_item_name}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#475569" }}>{m.quantity}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#475569" }}>₹{parseFloat(m.unit_mrp||0).toFixed(2)}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", fontWeight:600, color:"#0F172A" }}>₹{parseFloat(m.item_total||0).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Summary by main heading — adds up to the Subtotal below */}
+        {(bill.sections || []).length > 0 && (
+          <div style={{ marginBottom:16 }}>
+            <p style={{ fontSize:11, fontWeight:700, color:"#94A3B8", textTransform:"uppercase", letterSpacing:"0.5px", margin:"0 0 8px" }}>Summary by Heading</p>
+            <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12 }}>
+              <thead>
+                <tr style={{ background:"#F8FAFC" }}>
+                  {["Heading","Amount","GST","Total"].map(h => (
+                    <th key={h} style={{ padding:"6px 10px", textAlign: h === "Heading" ? "left" : "right", fontSize:11, fontWeight:700, color:"#64748B", borderBottom:"1px solid #E5E7EB" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {bill.sections.map(sec => (
+                  <tr key={sec.key} style={{ borderBottom:"1px solid #F8FAFC" }}>
+                    <td style={{ padding:"6px 10px", color:"#0F172A", fontWeight:500 }}>{sec.title} <span style={{ color:"#94A3B8" }}>({sec.count})</span></td>
+                    <td style={{ padding:"6px 10px", textAlign:"right", color:"#475569" }}>₹{parseFloat(sec.amount).toFixed(2)}</td>
+                    <td style={{ padding:"6px 10px", textAlign:"right", color:"#475569" }}>₹{parseFloat(sec.gst).toFixed(2)}</td>
+                    <td style={{ padding:"6px 10px", textAlign:"right", fontWeight:600, color:"#0F172A" }}>₹{parseFloat(sec.total).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
         {/* Totals */}
         <div style={{ borderTop:"2px solid #E5E7EB", paddingTop:14, marginTop:4 }}>
           {[

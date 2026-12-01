@@ -1,5 +1,5 @@
 // src/modules/admin/pages/HospitalSettingsPage.jsx
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { getHospitalSettings, patchHospitalSettings } from "../api/adminApi";
 import { useAuth } from "../../../context/AuthContext";
 
@@ -23,15 +23,15 @@ const ICONS = {
 };
 
 const inp = {
-  padding:"11px 14px", borderRadius:"10px", border:"1px solid #E2E8F0",
+  padding:"11px 14px", borderRadius: "6px", border:"1px solid #E2E8F0",
   outline:"none", fontSize:"15px", color:"#1E293B", boxSizing:"border-box",
   width:"100%",
 };
 
 const SectionCard = ({ title, icon, children }) => (
-  <div style={{ background:"#fff", borderRadius:"16px", border:"1px solid #F1F5F9", boxShadow:"0 1px 3px rgba(0,0,0,0.06)", overflow:"hidden", marginBottom:"20px" }}>
+  <div style={{ background:"#fff", borderRadius: "8px", border:"1px solid #F1F5F9", boxShadow:"0 1px 3px rgba(0,0,0,0.06)", overflow:"hidden", marginBottom:"20px" }}>
     <div style={{ padding:"18px 24px", borderBottom:"1px solid #F8FAFC", display:"flex", alignItems:"center", gap:"12px" }}>
-      <div style={{ width:"36px", height:"36px", borderRadius:"10px", background:`${G}12`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+      <div style={{ width:"36px", height:"36px", borderRadius: "6px", background:`${G}12`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
         <Ico path={icon} size={18} color={G} />
       </div>
       <h3 style={{ margin:0, fontSize:"15px", fontWeight:700, color:"#0F172A" }}>{title}</h3>
@@ -39,6 +39,28 @@ const SectionCard = ({ title, icon, children }) => (
     <div style={{ padding:"22px 24px" }}>{children}</div>
   </div>
 );
+
+// Standard alert limits (mirrors clinical/vitals.py BUILTIN_THRESHOLDS). Shown as grey hints; an empty box uses them.
+const VITAL_ROWS = [
+  ["pulse",       "Pulse",            "/min",   { min: 50,  max: 120 }],
+  ["systolic",    "BP systolic",      "mmHg",   { min: 90,  max: 180 }],
+  ["diastolic",   "BP diastolic",     "mmHg",   { min: 50,  max: 110 }],
+  ["temperature", "Temperature",      "°C",     { min: 35,  max: 38 }],
+  ["resp_rate",   "Respiratory rate", "/min",   { min: 10,  max: 24 }],
+  ["spo2",        "SpO₂",             "%",      { min: 92 }],
+  ["blood_sugar", "Blood sugar",      "mg/dL",  { min: 70,  max: 250 }],
+  ["pain_score",  "Pain score",       "0–10",   { max: 7 }],
+];
+const vitalsToForm = (saved) => Object.fromEntries(Object.entries(saved ?? {}).map(([k, r]) => [k, { min: r.min ?? "", max: r.max ?? "" }]));
+const formToVitals = (form) => {
+  const out = {};
+  Object.entries(form).forEach(([k, r]) => {
+    const rule = {};
+    ["min", "max"].forEach((s) => { if (r?.[s] !== "" && r?.[s] !== undefined && r?.[s] !== null) rule[s] = Number(r[s]); });
+    if (Object.keys(rule).length) out[k] = rule;
+  });
+  return out;     // {} means "use the standard limits" (the server stores that as empty)
+};
 
 export default function HospitalSettingsPage() {
   const { isGroupAdmin, branches, branchContextLoading, ownBranch, selectedBranch } = useAuth();
@@ -55,6 +77,11 @@ export default function HospitalSettingsPage() {
   const [error, setError]       = useState("");
   const [success, setSuccess]   = useState("");
   const [mrdFee, setMrdFee]     = useState("");
+  // Vitals alert limits (branch default). Blank box = use the built-in limit shown in grey.
+  const [vitalsLimits, setVitalsLimits] = useState({});
+  const [savingVitals, setSavingVitals] = useState(false);
+  const [labOperator, setLabOperator] = useState("HOSPITAL");
+  const [savingLab, setSavingLab]     = useState(false);
 
   useEffect(() => {
     if (isGroupAdmin && !viewBranch && branches.length > 0) {
@@ -80,6 +107,8 @@ export default function HospitalSettingsPage() {
       .then(data => {
         setSettings(data);
         setMrdFee(data.mrd_registration_fee ?? "0");
+        setLabOperator(data.lab_operator ?? "HOSPITAL");
+        setVitalsLimits(vitalsToForm(data.vitals_alert_defaults));
       })
       .catch(() => setError("Failed to load hospital settings."))
       .finally(() => setLoading(false));
@@ -117,6 +146,40 @@ export default function HospitalSettingsPage() {
     }
   };
 
+  const handleSaveVitals = async () => {
+    setSavingVitals(true); setError(""); setSuccess("");
+    try {
+      const res = await patchHospitalSettings({ vitals_alert_defaults: formToVitals(vitalsLimits) }, targetBranchId);
+      const saved = res?.data ?? res;
+      setSettings(prev => ({ ...(prev ?? {}), ...saved }));
+      setVitalsLimits(vitalsToForm(saved.vitals_alert_defaults));
+      setSuccess("Vitals alert limits saved successfully.");
+      setTimeout(() => setSuccess(""), 4000);
+    } catch (err) {
+      const d = err?.response?.data?.vitals_alert_defaults;
+      setError((Array.isArray(d) ? d.join(" ") : d) || err.message || "Failed to save the alert limits.");
+    } finally {
+      setSavingVitals(false);
+    }
+  };
+
+  // Stage 1 — lab operator (D53). Its own save so the existing fee save is untouched.
+  const handleSaveLab = async () => {
+    setSavingLab(true); setError(""); setSuccess("");
+    try {
+      const res = await patchHospitalSettings({ lab_operator: labOperator }, targetBranchId);
+      const saved = res?.data ?? res;           // PATCH wraps the record as { message, data }
+      setSettings(prev => ({ ...(prev ?? {}), ...saved }));
+      setLabOperator(saved.lab_operator ?? labOperator);
+      setSuccess("Lab setting saved successfully.");
+      setTimeout(() => setSuccess(""), 4000);
+    } catch (err) {
+      setError(err?.response?.data?.lab_operator?.join?.(" ") || err.message || "Failed to save lab setting.");
+    } finally {
+      setSavingLab(false);
+    }
+  };
+
   const lastUpdated = settings?.updated_at
     ? new Date(settings.updated_at).toLocaleString("en-IN", { dateStyle:"medium", timeStyle:"short" })
     : null;
@@ -127,7 +190,7 @@ export default function HospitalSettingsPage() {
       {/* Page Header */}
       <div style={{ marginBottom:"24px", display:"flex", alignItems:"flex-end", justifyContent:"space-between", flexWrap:"wrap", gap:"16px" }}>
         <div>
-          <h1 style={{ fontSize:"20px", fontWeight:700, color:"#0F172A", margin:0 }}>Hospital Settings</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color:"#0F172A", margin:0 }}>Hospital Settings</h1>
           <p style={{ fontSize:"13px", color:"#64748B", marginTop:"4px" }}>
             {isGroupAdmin
               ? "Per-branch defaults and fee structures — pick a branch below."
@@ -150,7 +213,7 @@ export default function HospitalSettingsPage() {
             </select>
           </div>
         ) : ownBranch ? (
-          <div style={{ display:"flex", alignItems:"center", gap:"7px", padding:"7px 14px", borderRadius:"9px", background:"#F0FDF4", border:"1px solid #BBF7D0", fontSize:"12.5px", fontWeight:600, color:"#15803D" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:"7px", padding:"7px 14px", borderRadius: "6px", background:"#F0FDF4", border:"1px solid #BBF7D0", fontSize:"12.5px", fontWeight:600, color:"#15803D" }}>
             <Ico path={ICONS.hospital} size={13} color="#15803D" />
             {ownBranch.name} <span style={{ fontFamily:"monospace", fontSize:"11px", color:"#64748B" }}>({ownBranch.code})</span>
           </div>
@@ -158,20 +221,20 @@ export default function HospitalSettingsPage() {
       </div>
 
       {error && (
-        <div style={{ background:"#FEF2F2", border:"1px solid #FECACA", color:"#DC2626", borderRadius:"10px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px" }}>{error}</div>
+        <div style={{ background:"#FEF2F2", border:"1px solid #FECACA", color:"#DC2626", borderRadius: "6px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px" }}>{error}</div>
       )}
       {success && (
-        <div style={{ background:"#F0FDF4", border:"1px solid #86EFAC", color:"#15803D", borderRadius:"10px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px", display:"flex", alignItems:"center", gap:"10px" }}>
+        <div style={{ background:"#F0FDF4", border:"1px solid #86EFAC", color:"#15803D", borderRadius: "6px", padding:"12px 16px", marginBottom:"16px", fontSize:"14px", display:"flex", alignItems:"center", gap:"10px" }}>
           <Ico path={ICONS.check} size={16} color="#15803D" /> {success}
         </div>
       )}
 
       {loading ? (
-        <div style={{ background:"#fff", borderRadius:"16px", padding:"48px", textAlign:"center", border:"1px solid #F1F5F9" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", padding:"48px", textAlign:"center", border:"1px solid #F1F5F9" }}>
           <div style={{ color:"#94A3B8", fontSize:"14px" }}>Loading settings…</div>
         </div>
       ) : isGroupAdmin && !viewBranch ? (
-        <div style={{ background:"#fff", borderRadius:"16px", padding:"48px", textAlign:"center", border:"1px solid #F1F5F9" }}>
+        <div style={{ background:"#fff", borderRadius: "8px", padding:"48px", textAlign:"center", border:"1px solid #F1F5F9" }}>
           <div style={{ color:"#94A3B8", fontSize:"14px" }}>No branches available yet — create one under Branch Management first.</div>
         </div>
       ) : (
@@ -212,7 +275,7 @@ export default function HospitalSettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                style={{ display:"flex", alignItems:"center", gap:"8px", padding:"10px 24px", borderRadius:"10px", border:"none", background: saving ? "#86EFAC" : G, color:"#fff", fontSize:"14px", fontWeight:600, cursor: saving ? "not-allowed" : "pointer" }}>
+                style={{ display:"flex", alignItems:"center", gap:"8px", padding:"10px 24px", borderRadius: "6px", border:"none", background: saving ? "#86EFAC" : G, color:"#fff", fontSize:"14px", fontWeight:600, cursor: saving ? "not-allowed" : "pointer" }}>
                 {saving
                   ? <><Ico path={ICONS.clock} size={15} color="#fff" /> Saving…</>
                   : <><Ico path={ICONS.check} size={15} color="#fff" /> Save Settings</>
@@ -221,8 +284,67 @@ export default function HospitalSettingsPage() {
             </div>
           </SectionCard>
 
+          {/* Laboratory */}
+          <SectionCard title="Laboratory" icon={ICONS.hospital}>
+            <label style={{ display:"block", fontSize:"13px", fontWeight:600, color:"#475569", marginBottom:"6px" }}>
+              Who runs the lab at this branch?
+            </label>
+            <select value={labOperator} onChange={e => setLabOperator(e.target.value)}
+              style={{ ...inp, cursor:"pointer", marginBottom:"8px" }}>
+              <option value="HOSPITAL">Hospital-run lab</option>
+              <option value="THIRD_PARTY">Third-party lab</option>
+            </select>
+            <p style={{ fontSize:"12px", color:"#94A3B8", margin:"0 0 18px", display:"flex", gap:"5px" }}>
+              <Ico path={ICONS.info} size={13} color="#94A3B8" />
+              Hospital-run: lab charges of an admitted patient are included on the discharge bill.
+              Third-party: they are left out. Changes are recorded in the audit log.
+            </p>
+            <div style={{ display:"flex", justifyContent:"flex-end" }}>
+              <button onClick={handleSaveLab} disabled={savingLab || labOperator === (settings?.lab_operator ?? "HOSPITAL")}
+                style={{ padding:"10px 24px", borderRadius: "6px", border:"none", background: savingLab ? "#86EFAC" : G,
+                  color:"#fff", fontSize:"14px", fontWeight:600,
+                  opacity: labOperator === (settings?.lab_operator ?? "HOSPITAL") ? 0.5 : 1,
+                  cursor: savingLab ? "not-allowed" : "pointer" }}>
+                {savingLab ? "Saving…" : "Save Lab Setting"}
+              </button>
+            </div>
+          </SectionCard>
+
+          {/* Vitals alert limits */}
+          <SectionCard title="Vitals alert limits" icon={ICONS.hospital}>
+            <p style={{ fontSize:"12.5px", color:"#64748B", margin:"0 0 12px" }}>
+              A nurse's reading outside these limits is flagged as abnormal and shown to the doctor. Leave a box empty to use the
+              standard limit (shown in grey). A doctor can set different limits for one patient.
+            </p>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 90px 90px", gap:"8px 10px", alignItems:"center" }}>
+              <span />
+              <span style={{ fontSize:"11px", fontWeight:700, color:"#94A3B8", textAlign:"center" }}>LOWEST OK</span>
+              <span style={{ fontSize:"11px", fontWeight:700, color:"#94A3B8", textAlign:"center" }}>HIGHEST OK</span>
+              {VITAL_ROWS.map(([key, label, unit, std]) => (
+                <Fragment key={key}>
+                  <label style={{ fontSize:"13px", color:"#334155", fontWeight:600 }}>{label} <span style={{ color:"#94A3B8", fontWeight:400 }}>{unit}</span></label>
+                  {["min", "max"].map((side) => (
+                    <input key={side} type="number" step="any" min="0"
+                      value={vitalsLimits[key]?.[side] ?? ""} placeholder={std[side] ?? "—"}
+                      onChange={e => setVitalsLimits(v => ({ ...v, [key]: { ...(v[key] ?? {}), [side]: e.target.value } }))}
+                      style={{ ...inp, textAlign:"center", padding:"8px" }} />
+                  ))}
+                </Fragment>
+              ))}
+            </div>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:"16px" }}>
+              <button onClick={() => setVitalsLimits({})} style={{ background:"none", border:"none", color:"#64748B", fontSize:"13px", cursor:"pointer", textDecoration:"underline" }}>
+                Clear all (use standard limits)
+              </button>
+              <button onClick={handleSaveVitals} disabled={savingVitals}
+                style={{ padding:"10px 24px", borderRadius: "6px", border:"none", background: savingVitals ? "#86EFAC" : G, color:"#fff", fontSize:"14px", fontWeight:600, cursor: savingVitals ? "not-allowed" : "pointer" }}>
+                {savingVitals ? "Saving…" : "Save Alert Limits"}
+              </button>
+            </div>
+          </SectionCard>
+
           {/* Info Card */}
-          <div style={{ background:"#F0FDF4", border:"1px solid #BBF7D0", borderRadius:"14px", padding:"18px 22px", display:"flex", gap:"14px" }}>
+          <div style={{ background:"#F0FDF4", border:"1px solid #BBF7D0", borderRadius: "8px", padding:"18px 22px", display:"flex", gap:"14px" }}>
             <div style={{ flexShrink:0, paddingTop:"2px" }}>
               <Ico path={ICONS.info} size={18} color={G} />
             </div>

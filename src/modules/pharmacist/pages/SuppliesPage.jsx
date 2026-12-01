@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   getSuppliesDashboard,
   getSupplyItems,
@@ -13,6 +14,9 @@ import {
   getUsageLogs,
 } from "../api/suppliesApi";
 import { getDealers } from "../api/pharmacistApi";
+import SupplyPricing from "../components/SupplyPricing";
+import { ByItemView, ByPatientView } from "../components/PatientUsage";
+import { localDateStr } from "../../../utils/dates";
 
 // ─────────────────────────────────────────────────────────────
 // DESIGN TOKENS
@@ -97,7 +101,7 @@ const RETURN_REASONS = [
   { key: "OTHER",     label: "Other" },
 ];
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = () => localDateStr();
 
 // ─────────────────────────────────────────────────────────────
 // ICON
@@ -139,7 +143,7 @@ function Toast({ msg, ok, warn }) {
   return (
     <div style={{
       position: "fixed", bottom: 24, right: 24, zIndex: 9999,
-      padding: "12px 18px", borderRadius: 10, fontSize: 13, fontWeight: 600,
+      padding: "12px 18px", borderRadius: 6, fontSize: 13, fontWeight: 600,
       background: bg, color, border: `1px solid ${brd}`,
       boxShadow: "0 8px 28px rgba(0,0,0,0.14)", maxWidth: 380,
     }}>{msg}</div>
@@ -222,8 +226,17 @@ function validateDrawer(mode, data, ctx) {
     if (isBlank(data.batch_number)) e.batch_number = "Batch number is required.";
     if (isBlank(data.quantity)) e.quantity = "Quantity is required.";
     else if (!Number.isFinite(Number(data.quantity)) || Number(data.quantity) < 1) e.quantity = "Quantity must be at least 1.";
-    if (isBlank(data.unit_cost)) e.unit_cost = "Unit cost is required.";
-    else if (Number(data.unit_cost) < 0) e.unit_cost = "Unit cost cannot be negative.";
+    // Stage 3: a BILLABLE item needs both a cost price (MOP) and an MRP before it can be saved.
+    const billable = data.is_billable !== false;
+    if (isBlank(data.unit_cost)) e.unit_cost = "Cost price is required.";
+    else if (Number(data.unit_cost) < 0) e.unit_cost = "Cost price cannot be negative.";
+    else if (billable && Number(data.unit_cost) <= 0) e.unit_cost = "Cost price must be above 0.";
+    if (billable && isBlank(data.mrp)) e.mrp = "MRP is required for a billable item.";
+    else if (!isBlank(data.mrp)) {
+      if (Number(data.mrp) <= 0) e.mrp = "MRP must be above 0.";
+      else if (!e.unit_cost && Number(data.unit_cost) > Number(data.mrp)) e.mrp = "MRP cannot be below the cost price.";
+    }
+    if (!isBlank(data.gst_percentage) && (Number(data.gst_percentage) < 0 || Number(data.gst_percentage) > 100)) e.gst_percentage = "GST must be between 0 and 100.";
     if (isBlank(data.supplier_name)) e.supplier_name = "Supplier name is required.";
     if (isBlank(data.supplier_contact)) e.supplier_contact = "Supplier contact is required.";
     if (isBlank(data.invoice_number)) e.invoice_number = "Invoice number is required.";
@@ -275,6 +288,17 @@ function Field({ label, children, help, error }) {
   );
 }
 
+// Margin line under the MRP box: shows how far above cost the price is and flags likely typing mistakes.
+function marginHelp(d) {
+  const base = "What the patient pays per unit. Cost cannot be above MRP.";
+  const cost = Number(d.unit_cost), mrp = Number(d.mrp);
+  const from = d.prefilled_from ? ` Pre-filled from batch ${d.prefilled_from} — please check it.` : "";
+  if (!(cost > 0) || !(mrp > 0)) return d.prefilled_from ? `Pre-filled from batch ${d.prefilled_from} — please check it.` : base;
+  const m = ((mrp - cost) / cost) * 100;
+  const warn = mrp < cost ? " ⚠ MRP is below the cost." : m > 100 ? " ⚠ More than double the cost — check for a typing mistake." : m < 5 ? " ⚠ Almost no margin." : "";
+  return `Margin: ${m.toFixed(0)}% above cost.${from}${warn}`;
+}
+
 // ═════════════════════════════════════════════════════════════
 // SUPPLY BATCH STATUS BADGE
 // ═════════════════════════════════════════════════════════════
@@ -288,7 +312,7 @@ function SupplyBatchStatusBadge({ status }) {
   const s = MAP[status] || { bg: "#F1F5F9", color: "#64748B", label: status };
   return (
     <span style={{
-      padding: "2px 7px", borderRadius: 12, fontSize: 10, fontWeight: 700,
+      padding: "2px 7px", borderRadius: 8, fontSize: 10, fontWeight: 700,
       background: s.bg, color: s.color, whiteSpace: "nowrap",
     }}>{s.label}</span>
   );
@@ -319,6 +343,12 @@ function BatchRow({ batch, onReturn }) {
         {isPending ? "—" : batch.quantity}
       </td>
       <td style={{ padding: "7px 10px", textAlign: "right" }}>₹{Number(batch.unit_cost).toFixed(2)}</td>
+      <td style={{ padding: "7px 10px", textAlign: "right" }}>
+        {batch.price_pending
+          ? <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 20, background: "#FEF3C7", color: "#B45309", whiteSpace: "nowrap" }}>PRICE PENDING</span>
+          : batch.mrp != null ? `₹${Number(batch.mrp).toFixed(2)}` : <span style={{ color: C.gray[400] }}>—</span>}
+      </td>
+      <td style={{ padding: "7px 10px", textAlign: "right", color: C.gray[600] }}>{batch.mrp != null ? `${Number(batch.gst_percentage)}%` : "—"}</td>
       <td style={{ padding: "7px 10px", textAlign: "right", color: C.gray[600] }}>₹{Number(batch.total_cost ?? (batch.original_quantity * batch.unit_cost)).toFixed(2)}</td>
       <td style={{ padding: "7px 10px", ...expiryStyle(batch.expiry_date, batch.quantity) }}>
         {fmtDate(batch.expiry_date)}
@@ -449,6 +479,12 @@ function Drawer({ mode, item, batch, data, setData, saving, onClose, onSubmit, d
                 <input type="number" min="0" style={inputStyle(shown("low_stock_threshold"))}
                   value={data.low_stock_threshold ?? 10} onChange={set("low_stock_threshold")} />
               </Field>
+              <Field label="Billing" help="Housekeeping / PPE-type items are not charged to patients and need no selling price.">
+                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer" }}>
+                  <input type="checkbox" checked={data.is_billable !== false} onChange={setB("is_billable")} />
+                  Billable (charged to the patient)
+                </label>
+              </Field>
               {mode === "editItem" && (
                 <Field label="Status">
                   <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer" }}>
@@ -475,9 +511,21 @@ function Drawer({ mode, item, batch, data, setData, saving, onClose, onSubmit, d
               <Field label="Quantity *" error={shown("quantity")}>
                 <input type="number" min="1" style={inputStyle(shown("quantity"))} value={data.quantity ?? ""} onChange={set("quantity")} />
               </Field>
-              <Field label="Unit Cost (₹) *" error={shown("unit_cost")}>
+              <Field label="Cost Price / MOP (₹) *" error={shown("unit_cost")} help="What the hospital paid per unit. Never shown to nurses.">
                 <input type="number" min="0" step="0.01" style={inputStyle(shown("unit_cost"))}
                   value={data.unit_cost ?? ""} onChange={set("unit_cost")} placeholder="0.00" />
+              </Field>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 13, margin: "2px 0 12px", cursor: "pointer" }}>
+                <input type="checkbox" checked={data.is_billable !== false} onChange={setB("is_billable")} style={{ marginTop: 3 }} />
+                <span><strong>Billable item</strong> — charged to the patient. Untick for housekeeping / PPE items that are never billed (no MRP needed).</span>
+              </label>
+              <Field label={`MRP — selling price (₹)${data.is_billable !== false ? " *" : ""}`} error={shown("mrp")} help={marginHelp(data)}>
+                <input type="number" min="0" step="0.01" style={inputStyle(shown("mrp"))}
+                  value={data.mrp ?? ""} onChange={set("mrp")} placeholder="0.00" />
+              </Field>
+              <Field label="GST %" error={shown("gst_percentage")}>
+                <input type="number" min="0" max="100" step="0.01" style={inputStyle(shown("gst_percentage"))}
+                  value={data.gst_percentage ?? "0"} onChange={set("gst_percentage")} />
               </Field>
               <Field label="Supplier Name *" error={shown("supplier_name")}>
                 <input style={inputStyle(shown("supplier_name"))} value={data.supplier_name ?? ""} onChange={set("supplier_name")} />
@@ -670,6 +718,7 @@ function ItemsTab({ items: propItems, loading, showToast, onRefreshSummary, addI
           name: drawerData.name.trim(), category: drawerData.category,
           unit: drawerData.unit, description: drawerData.description || "",
           low_stock_threshold: Number(drawerData.low_stock_threshold) || 10,
+          is_billable: drawerData.is_billable !== false,
         });
         setLocalItems((p) => [...p, created]);
         showToast(`'${created.name}' added.`); onRefreshSummary();
@@ -681,6 +730,7 @@ function ItemsTab({ items: propItems, loading, showToast, onRefreshSummary, addI
           unit: drawerData.unit, description: drawerData.description || "",
           low_stock_threshold: Number(drawerData.low_stock_threshold) || 10,
           is_active: !!drawerData.is_active,
+          is_billable: drawerData.is_billable !== false,
         });
         patchItem(drawerItem.item_id, updated);
         showToast("Item updated."); onRefreshSummary();
@@ -717,7 +767,7 @@ function ItemsTab({ items: propItems, loading, showToast, onRefreshSummary, addI
       </div>
 
       {/* Table */}
-      <div style={{ border: `1px solid #EEF2F7`, borderRadius: 12, background: "#fff", overflow: "hidden" }}>
+      <div style={{ border: `1px solid #EEF2F7`, borderRadius: 8, background: "#fff", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr style={{ background: C.gray[50], textAlign: "left" }}>
@@ -754,6 +804,14 @@ function ItemsTab({ items: propItems, loading, showToast, onRefreshSummary, addI
                         background: C.gray[200], color: C.gray[500],
                         borderRadius: 4, fontWeight: 700,
                       }}>INACTIVE</span>
+                    )}
+                    {item.is_billable === false && (
+                      <span style={{ marginLeft: 8, fontSize: 10, padding: "1px 6px", background: "#E0F2FE", color: "#0369A1", borderRadius: 4, fontWeight: 700 }}>NON-BILLABLE</span>
+                    )}
+                    {item.is_billable !== false && item.price_pending_batches > 0 && (
+                      <span style={{ marginLeft: 8, fontSize: 10, padding: "1px 6px", background: "#FEF3C7", color: "#B45309", borderRadius: 4, fontWeight: 700 }}>
+                        {item.price_pending_batches} PRICE PENDING
+                      </span>
                     )}
                     {item.description && (
                       <div style={{ fontSize: 11.5, color: C.gray[500], fontStyle: "italic", marginTop: 2 }}>
@@ -831,6 +889,10 @@ function ValueTab({ items, loading }) {
     () => rows.reduce((sum, i) => sum + Number(i.total_stock_value || 0), 0),
     [rows]
   );
+  const grandMrp = useMemo(
+    () => rows.reduce((sum, i) => sum + Number(i.total_stock_mrp_value || 0), 0),
+    [rows]
+  );
 
   if (loading) return (
     <p style={{ textAlign: "center", color: C.gray[400], padding: 40, fontSize: 13 }}>Loading supplies…</p>
@@ -861,19 +923,19 @@ function ValueTab({ items, loading }) {
       {/* Summary strip */}
       <div style={{
         display: "flex", justifyContent: "space-between", alignItems: "center",
-        background: C.primaryLight, border: `1px solid #EDE9FE`, borderRadius: 10,
+        background: C.primaryLight, border: `1px solid #EDE9FE`, borderRadius: 6,
         padding: "10px 16px", marginBottom: 16,
       }}>
         <span style={{ fontSize: 12.5, fontWeight: 600, color: C.gray[600] }}>
           {rows.length} item{rows.length !== 1 ? "s" : ""} in view
         </span>
         <span style={{ fontSize: 15, fontWeight: 700, color: C.primary }}>
-          Total: {money(grandTotal)}
+          Cost value: {money(grandTotal)} &nbsp;·&nbsp; MRP value: {money(grandMrp)}
         </span>
       </div>
 
       {/* Table */}
-      <div style={{ border: `1px solid #EEF2F7`, borderRadius: 12, background: "#fff", overflow: "hidden" }}>
+      <div style={{ border: `1px solid #EEF2F7`, borderRadius: 8, background: "#fff", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr style={{ background: C.gray[50], textAlign: "left" }}>
@@ -881,14 +943,15 @@ function ValueTab({ items, loading }) {
               <th style={TH}>Category</th>
               <th style={{ ...TH, textAlign: "right" }}>Current Stock</th>
               <th style={TH}>Unit</th>
-              <th style={{ ...TH, textAlign: "right" }}>Total Value</th>
+              <th style={{ ...TH, textAlign: "right" }}>Cost value (MOP)</th>
+              <th style={{ ...TH, textAlign: "right" }}>MRP value</th>
               <th style={{ ...TH, textAlign: "right" }}>% of Total</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ padding: 32, textAlign: "center", color: C.gray[400], fontSize: 13 }}>
+                <td colSpan={7} style={{ padding: 32, textAlign: "center", color: C.gray[400], fontSize: 13 }}>
                   No supply items found.
                 </td>
               </tr>
@@ -903,6 +966,9 @@ function ValueTab({ items, loading }) {
                   <td style={{ ...TD, textAlign: "right" }}>{item.total_stock ?? 0}</td>
                   <td style={{ ...TD, color: C.gray[600] }}>{item.unit_display}</td>
                   <td style={{ ...TD, textAlign: "right", fontWeight: 700, color: C.success }}>{money(value)}</td>
+                  <td style={{ ...TD, textAlign: "right", fontWeight: 700, color: C.primary }}>
+                    {Number(item.total_stock_mrp_value || 0) > 0 ? money(item.total_stock_mrp_value) : <span style={{ color: C.gray[400], fontWeight: 500 }}>—</span>}
+                  </td>
                   <td style={{ ...TD, textAlign: "right", color: C.gray[500] }}>{pct.toFixed(1)}%</td>
                 </tr>
               );
@@ -913,6 +979,7 @@ function ValueTab({ items, loading }) {
               <tr style={{ borderTop: `2px solid ${C.gray[200]}`, background: C.gray[50] }}>
                 <td colSpan={4} style={{ ...TD, fontWeight: 700, color: C.gray[900] }}>Grand Total</td>
                 <td style={{ ...TD, textAlign: "right", fontWeight: 800, color: C.primary }}>{money(grandTotal)}</td>
+                <td style={{ ...TD, textAlign: "right", fontWeight: 800, color: C.primary }}>{money(grandMrp)}</td>
                 <td style={TD} />
               </tr>
             </tfoot>
@@ -929,6 +996,8 @@ function ValueTab({ items, loading }) {
 // stock for day-to-day usage lives in the separate Usage tab.
 // ═════════════════════════════════════════════════════════════
 function StockTab({ items, loading, showToast, onRefreshSummary }) {
+  // Supply stock now comes in / goes back through Stock Bills (the manager approves); these buttons just hand over.
+  const navigate = useNavigate();
   const [search,         setSearch]         = useState("");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [lowStockOnly,   setLowStockOnly]   = useState(false);
@@ -977,8 +1046,8 @@ function StockTab({ items, loading, showToast, onRefreshSummary }) {
   useEffect(() => { loadDetail(selectedId); }, [selectedId, loadDetail]);
 
   const closeDrawer  = () => { setDrawerMode(null); setDrawerBatch(null); setDrawerData({}); };
-  const openAddStock = () => { setDrawerMode("addStock"); setDrawerData({ purchase_date: todayStr() }); };
-  const openReturn   = (batch) => { setDrawerMode("returnStock"); setDrawerBatch(batch); setDrawerData({}); };
+  const openAddStock = () => navigate("/pharmacy/stock-bills?new=1");
+  const openReturn   = () => navigate("/pharmacy/stock-bills?tab=return&new=1");
 
   const handleSubmit = async () => {
     if (!selectedItem) return;
@@ -989,6 +1058,9 @@ function StockTab({ items, loading, showToast, onRefreshSummary }) {
           batch_number: drawerData.batch_number.trim(),
           quantity: Number(drawerData.quantity),
           unit_cost: Number(drawerData.unit_cost) || 0,
+          ...(drawerData.mrp !== undefined && drawerData.mrp !== "" ? { mrp: Number(drawerData.mrp) } : {}),
+          gst_percentage: Number(drawerData.gst_percentage) || 0,
+          is_billable: drawerData.is_billable !== false,
           supplier_name: drawerData.supplier_name.trim(),
           supplier_contact: drawerData.supplier_contact.trim(),
           invoice_number: drawerData.invoice_number.trim(),
@@ -1031,7 +1103,7 @@ function StockTab({ items, loading, showToast, onRefreshSummary }) {
   return (
     <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
       {/* ── Item picker ── */}
-      <div style={{ flex: "0 0 280px", border: `1px solid #EEF2F7`, borderRadius: 12, overflow: "hidden", background: "#fff" }}>
+      <div style={{ flex: "0 0 280px", border: `1px solid #EEF2F7`, borderRadius: 8, overflow: "hidden", background: "#fff" }}>
         <div style={{ padding: 12, borderBottom: `1px solid ${C.gray[100]}` }}>
           <div style={{ position: "relative", marginBottom: 8 }}>
             <Icon d={ICONS.search} size={14} color={C.gray[400]}
@@ -1074,13 +1146,13 @@ function StockTab({ items, loading, showToast, onRefreshSummary }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         {!selectedItem ? (
           <div style={{
-            border: `1px dashed ${C.gray[300]}`, borderRadius: 12, padding: 60,
+            border: `1px dashed ${C.gray[300]}`, borderRadius: 8, padding: 60,
             textAlign: "center", color: C.gray[400], fontSize: 13,
           }}>
             Select an item on the left to add stock or return a batch.
           </div>
         ) : (
-          <div style={{ border: `1px solid #EEF2F7`, borderRadius: 12, background: "#fff", padding: 18 }}>
+          <div style={{ border: `1px solid #EEF2F7`, borderRadius: 8, background: "#fff", padding: 18 }}>
             {/* Header */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
               <div>
@@ -1093,7 +1165,7 @@ function StockTab({ items, loading, showToast, onRefreshSummary }) {
               <button onClick={openAddStock} style={{
                 ...ghostBtn, background: C.primary, color: "#fff", borderColor: C.primary,
               }}>
-                <Icon d={ICONS.plus} size={12} color="#fff" /> Add Stock
+                <Icon d={ICONS.plus} size={12} color="#fff" /> Add Stock (Purchase Bill)
               </button>
             </div>
 
@@ -1102,14 +1174,14 @@ function StockTab({ items, loading, showToast, onRefreshSummary }) {
               <p style={{ textAlign: "center", color: C.gray[400], fontSize: 12.5, padding: 20 }}>Loading batches…</p>
             ) : detail.batches.length === 0 ? (
               <p style={{ textAlign: "center", color: C.gray[400], fontSize: 12.5, padding: 20 }}>
-                No stock batches yet — click "Add Stock" to record a purchase.
+                No stock batches yet — click "Add Stock" to enter a purchase bill.
               </p>
             ) : (
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
                     <tr style={{ textAlign: "left", fontSize: 11, color: C.gray[500], textTransform: "uppercase" }}>
-                      {["Batch #","Purchased","Supplier","Invoice","Received By","Original","Remaining","Unit Cost","Value","Expiry","Status",""].map((h) => (
+                      {["Batch #","Purchased","Supplier","Invoice","Received By","Original","Remaining","Cost (MOP)","MRP","GST","Cost value","Expiry","Status",""].map((h) => (
                         <th key={h} style={{ padding: "4px 10px", fontWeight: 700 }}>{h}</th>
                       ))}
                     </tr>
@@ -1180,7 +1252,7 @@ function StockTab({ items, loading, showToast, onRefreshSummary }) {
 // actually changes item values/quantities as they're consumed
 // day-to-day, kept separate from Stock (which only receives).
 // ═════════════════════════════════════════════════════════════
-function UsageTab({ items, loading, showToast, onRefreshSummary }) {
+function DepartmentUsageTab({ items, loading, showToast, onRefreshSummary }) {
   const [search,         setSearch]         = useState("");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [selectedId,     setSelectedId]     = useState(null);
@@ -1249,7 +1321,7 @@ function UsageTab({ items, loading, showToast, onRefreshSummary }) {
   return (
     <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
       {/* ── Item picker ── */}
-      <div style={{ flex: "0 0 280px", border: `1px solid #EEF2F7`, borderRadius: 12, overflow: "hidden", background: "#fff" }}>
+      <div style={{ flex: "0 0 280px", border: `1px solid #EEF2F7`, borderRadius: 8, overflow: "hidden", background: "#fff" }}>
         <div style={{ padding: 12, borderBottom: `1px solid ${C.gray[100]}` }}>
           <div style={{ position: "relative", marginBottom: 8 }}>
             <Icon d={ICONS.search} size={14} color={C.gray[400]}
@@ -1288,13 +1360,13 @@ function UsageTab({ items, loading, showToast, onRefreshSummary }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         {!selectedItem ? (
           <div style={{
-            border: `1px dashed ${C.gray[300]}`, borderRadius: 12, padding: 60,
+            border: `1px dashed ${C.gray[300]}`, borderRadius: 8, padding: 60,
             textAlign: "center", color: C.gray[400], fontSize: 13,
           }}>
             Select an item on the left to issue stock to a department.
           </div>
         ) : (
-          <div style={{ border: `1px solid #EEF2F7`, borderRadius: 12, background: "#fff", padding: 18 }}>
+          <div style={{ border: `1px solid #EEF2F7`, borderRadius: 8, background: "#fff", padding: 18 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.gray[900] }}>{selectedItem.name}</h3>
@@ -1357,6 +1429,37 @@ function UsageTab({ items, loading, showToast, onRefreshSummary }) {
 }
 
 // ═════════════════════════════════════════════════════════════
+// USAGE TAB (Stage 7) — patient-wise by default. By Patient | By Item | Department.
+// "Department" is the original item-first tab (issue stock to a ward), unchanged.
+// ═════════════════════════════════════════════════════════════
+function UsageTab({ items, loading, showToast, onRefreshSummary }) {
+  const [view, setView] = useState("patient");
+  const VIEWS = [["patient", "By Patient"], ["item", "By Item"], ["department", "Department"]];
+  return (
+    <div>
+      <div style={{ display: "inline-flex", gap: 4, padding: 4, marginBottom: 16, background: C.gray[100], borderRadius: 6 }}>
+        {VIEWS.map(([k, label]) => (
+          <button key={k} onClick={() => setView(k)} style={{
+            padding: "7px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700,
+            background: view === k ? "#fff" : "transparent", color: view === k ? C.primary : C.gray[500],
+            boxShadow: view === k ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
+          }}>{label}</button>
+        ))}
+      </div>
+      {loading ? (
+        <p style={{ textAlign: "center", color: C.gray[400], padding: 40, fontSize: 13 }}>Loading supplies…</p>
+      ) : view === "patient" ? (
+        <ByPatientView items={items} showToast={showToast} />
+      ) : view === "item" ? (
+        <ByItemView items={items} showToast={showToast} />
+      ) : (
+        <DepartmentUsageTab items={items} loading={loading} showToast={showToast} onRefreshSummary={onRefreshSummary} />
+      )}
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════
 // USAGE LOGS TAB — a filterable report of every issue-to-department
 // entry across all items (not tied to a single selected item).
 // ═════════════════════════════════════════════════════════════
@@ -1412,7 +1515,7 @@ function UsageLogsTab({ items, showToast }) {
         </button>
       </div>
 
-      <div style={{ border: `1px solid #EEF2F7`, borderRadius: 12, background: "#fff", overflow: "hidden" }}>
+      <div style={{ border: `1px solid #EEF2F7`, borderRadius: 8, background: "#fff", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr style={{ background: C.gray[50], textAlign: "left" }}>
@@ -1505,7 +1608,7 @@ function AlertsTab({ showToast, onRefreshSummary }) {
         <p style={{ textAlign: "center", color: C.gray[400], padding: 40, fontSize: 13 }}>Loading alerts…</p>
       ) : alerts.length === 0 ? (
         <div style={{
-          border: `1px dashed ${C.gray[300]}`, borderRadius: 12, padding: 50,
+          border: `1px dashed ${C.gray[300]}`, borderRadius: 8, padding: 50,
           textAlign: "center", color: C.gray[400], fontSize: 13,
         }}>
           {showResolved ? "No resolved alerts yet." : "No open low-stock alerts. 🎉"}
@@ -1517,7 +1620,7 @@ function AlertsTab({ showToast, onRefreshSummary }) {
               display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
               border: `1px solid ${a.is_resolved ? C.gray[100] : "#FED7AA"}`,
               background: a.is_resolved ? "#fff" : C.warningLight,
-              borderRadius: 10, padding: "12px 16px",
+              borderRadius: 6, padding: "12px 16px",
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Icon d={ICONS.alert} size={16} color={a.is_resolved ? C.gray[400] : C.warning} />
@@ -1565,7 +1668,7 @@ function StatCard({ label, value, color, bg }) {
   return (
     <div style={{
       flex: "1 1 160px", background: bg || "#fff", border: `1px solid #EEF2F7`,
-      borderRadius: 12, padding: "14px 16px",
+      borderRadius: 8, padding: "14px 16px",
     }}>
       <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: C.gray[500], textTransform: "uppercase", letterSpacing: 0.4 }}>
         {label}
@@ -1626,7 +1729,7 @@ export default function SuppliesPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Icon d={ICONS.box} size={24} color={C.primary} />
           <div>
-            <h1 style={{ fontSize: 26, fontWeight: 700, color: C.gray[900], margin: 0 }}>
+            <h1 style={{ fontSize: 18, fontWeight: 600, color: C.gray[900], margin: 0 }}>
               Supplies &amp; Consumables
             </h1>
             <p style={{ fontSize: 13, color: C.gray[500], margin: "4px 0 0" }}>
@@ -1666,7 +1769,14 @@ export default function SuppliesPage() {
             color={summary.alerts_open ? C.danger : C.gray[900]}
             bg={summary.alerts_open ? C.dangerLight : "#fff"}
           />
-          <StatCard label="Stock Value" value={money(summary.total_stock_value)} color={C.success} />
+          <StatCard label="Stock Value (cost)" value={money(summary.total_stock_value)} color={C.success} />
+          <StatCard label="Stock Value (MRP)" value={money(summary.total_stock_mrp_value)} color={C.primary} />
+          <StatCard
+            label="Price Pending"
+            value={summary.price_pending_batches ?? 0}
+            color={summary.price_pending_batches ? C.warning : C.gray[900]}
+            bg={summary.price_pending_batches ? C.warningLight : "#fff"}
+          />
         </div>
       )}
 
@@ -1678,6 +1788,7 @@ export default function SuppliesPage() {
           { key: "stock",      label: "Stock",      icon: ICONS.receipt },
           { key: "usage",      label: "Usage",      icon: ICONS.minus },
           { key: "usageLogs",  label: "Usage Logs", icon: ICONS.calendar },
+          { key: "pricing",    label: "Pricing",    icon: ICONS.receipt, badge: summary?.price_pending_batches },
           { key: "alerts",     label: "Alerts",     icon: ICONS.alert, badge: summary?.alerts_open },
         ].map((t) => (
           <button
@@ -1728,6 +1839,9 @@ export default function SuppliesPage() {
       )}
       {activeTab === "usageLogs" && (
         <UsageLogsTab items={items} showToast={showToast} />
+      )}
+      {activeTab === "pricing" && (
+        <SupplyPricing showToast={showToast} onChanged={() => { loadSummary(); loadItems(); }} />
       )}
       {activeTab === "alerts" && (
         <AlertsTab showToast={showToast} onRefreshSummary={loadSummary} />

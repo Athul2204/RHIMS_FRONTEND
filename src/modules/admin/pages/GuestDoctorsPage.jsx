@@ -29,7 +29,7 @@ const ICONS = {
 };
 
 const inp = {
-  width: "100%", padding: "9px 12px", borderRadius: "9px",
+  width: "100%", padding: "9px 12px", borderRadius: "6px",
   border: "1px solid #E2E8F0", fontSize: "13px", color: "#1E293B",
   outline: "none", background: "#fff", boxSizing: "border-box",
 };
@@ -55,7 +55,7 @@ const Modal = ({ title, subtitle, onClose, children }) => (
   <div style={{ position: "fixed", inset: 0, zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", backdropFilter: "blur(4px)" }}>
     <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.4)" }} onClick={onClose} />
     <div style={{
-      position: "relative", background: "#fff", borderRadius: "16px",
+      position: "relative", background: "#fff", borderRadius: "8px",
       width: "100%", maxWidth: "440px",
       boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)", padding: "28px",
     }}>
@@ -221,21 +221,21 @@ export default function GuestDoctorsPage() {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
         <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 700, color: "#0F172A" }}>Guest Doctors</h1>
+          <h1 style={{ fontSize: "18px", fontWeight: 600, color: "#0F172A" }}>Guest Doctors</h1>
           <p style={{ fontSize: "13px", color: "#64748B", marginTop: "2px" }}>{count} total records</p>
         </div>
         <button onClick={openAdd}
-          style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "10px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+          style={{ display: "flex", alignItems: "center", gap: "7px", background: G, color: "#fff", border: "none", borderRadius: "6px", padding: "10px 18px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
           <Ico path={ICONS.plus} size={15} color="#fff" /> Add Guest Doctor
         </button>
       </div>
 
       {error && (
-        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "10px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "12px 16px", marginBottom: "16px", fontSize: "14px" }}>{error}</div>
       )}
 
       {/* Toolbar */}
-      <div style={{ background: "#fff", borderRadius: "14px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", marginBottom: "16px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", marginBottom: "16px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
         <div style={{ position: "relative", flex: "1 1 220px" }}>
           <span style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }}>
             <Ico path={ICONS.search} size={15} color="#94A3B8" />
@@ -252,7 +252,7 @@ export default function GuestDoctorsPage() {
       </div>
 
       {/* Table */}
-      <div style={{ background: "#fff", borderRadius: "14px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", overflow: "hidden" }}>
+      <div style={{ background: "#fff", borderRadius: "8px", boxShadow: "0 1px 3px rgba(0,0,0,0.07)", border: "1px solid #F1F5F9", overflow: "hidden" }}>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead style={{ background: "#F8FAFC" }}>
@@ -426,11 +426,11 @@ export default function GuestDoctorsPage() {
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "22px", paddingTop: "16px", borderTop: "1px solid #F1F5F9" }}>
             <button onClick={() => setModal(null)}
-              style={{ padding: "9px 20px", borderRadius: "9px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", fontWeight: 500, color: "#475569" }}>
+              style={{ padding: "9px 20px", borderRadius: "6px", border: "1px solid #E2E8F0", background: "#fff", cursor: "pointer", fontSize: "13px", fontWeight: 500, color: "#475569" }}>
               Cancel
             </button>
             <button onClick={handleSubmit} disabled={submitting}
-              style={{ padding: "9px 22px", borderRadius: "9px", border: "none", background: submitting ? `${G}80` : G, cursor: submitting ? "not-allowed" : "pointer", fontSize: "13px", fontWeight: 600, color: "#fff", minWidth: "120px" }}>
+              style={{ padding: "9px 22px", borderRadius: "6px", border: "none", background: submitting ? `${G}80` : G, cursor: submitting ? "not-allowed" : "pointer", fontSize: "13px", fontWeight: 600, color: "#fff", minWidth: "120px" }}>
               {submitting ? "Saving…" : modal === "add" ? "Create Account" : "Save Changes"}
             </button>
           </div>

@@ -7,11 +7,12 @@ const ACCENT = "#16A34A";
 const fmt = n => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 // Backend enum values ↔ display labels
-const CATEGORIES = ["LAB_COMMISSION", "DONATION", "OTHER"];
-const CAT_LABEL = { LAB_COMMISSION: "Lab Commission", DONATION: "Donation", OTHER: "Other" };
+const CATEGORIES = ["LAB_COMMISSION", "LAB_PARTNER_PAYMENT", "DONATION", "OTHER"];
+const CAT_LABEL = { LAB_COMMISSION: "Lab Commission", LAB_PARTNER_PAYMENT: "Lab partner payment", DONATION: "Donation", OTHER: "Other" };
 
 const CAT_STYLE = {
   "LAB_COMMISSION": { bg: "#FFF7ED", text: "#EA580C", icon: "🔬" },
+  "LAB_PARTNER_PAYMENT": { bg: "#FFF7ED", text: "#C2410C", icon: "🤝" },
   "DONATION":        { bg: "#EDE9FE", text: "#5B21B6", icon: "🎁" },
   "OTHER":           { bg: "#F1F5F9", text: "#475569", icon: "📋" },
 };
@@ -20,7 +21,7 @@ const CAT_STYLE = {
 function Modal({ title, onClose, children }) {
   return (
     <div style={{ position:"fixed",inset:0,background:"rgba(15,23,42,0.5)",backdropFilter:"blur(4px)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:"20px" }} onClick={onClose}>
-      <div style={{ background:"#fff",borderRadius:"16px",width:"100%",maxWidth:"500px",maxHeight:"90vh",overflow:"auto",boxShadow:"0 24px 80px rgba(0,0,0,0.22)" }} onClick={e=>e.stopPropagation()}>
+      <div style={{ background:"#fff",borderRadius: "8px",width:"100%",maxWidth:"500px",maxHeight:"90vh",overflow:"auto",boxShadow:"0 24px 80px rgba(0,0,0,0.22)" }} onClick={e=>e.stopPropagation()}>
         <div style={{ padding:"18px 24px",borderBottom:"1px solid #F1F5F9",display:"flex",justifyContent:"space-between",alignItems:"center" }}>
           <h2 style={{ margin:0,fontSize:"15px",fontWeight:700,color:"#0F172A" }}>{title}</h2>
           <button onClick={onClose} style={{ background:"none",border:"none",fontSize:"22px",cursor:"pointer",color:"#94A3B8",lineHeight:1,padding:"2px 6px" }}>×</button>
@@ -80,9 +81,9 @@ function IncomeForm({ initial, onSubmit, onCancel, saving, error }) {
         <textarea value={form.description} onChange={e=>set("description",e.target.value)} rows={3} placeholder="Additional details…" style={{ ...inp, resize:"vertical" }} />
       </div>
       <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-        <button onClick={onCancel} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+        <button onClick={onCancel} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
         <button onClick={() => onSubmit(form)} disabled={saving || !form.title || !form.amount}
-          style={{ padding:"9px 20px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!form.title||!form.amount)?0.6:1 }}>
+          style={{ padding:"9px 20px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",opacity:(saving||!form.title||!form.amount)?0.6:1 }}>
           {saving ? "Saving…" : "Save Income"}
         </button>
       </div>
@@ -164,13 +165,13 @@ export default function IncomePage() {
       {/* Header */}
       <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px",flexWrap:"wrap",gap:"12px" }}>
         <div>
-          <h1 style={{ fontSize:"20px",fontWeight:800,color:"#0F172A",margin:0 }}>Other Income</h1>
+          <h1 style={{ fontSize: "18px",fontWeight: 600,color:"#0F172A",margin:0 }}>Other Income</h1>
           <p style={{ fontSize:"13px",color:"#64748B",margin:"4px 0 0" }}>Lab commissions, donations, and other one-off income entries</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
+      <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",padding:"14px 18px",marginBottom:"20px" }}>
         <div style={{ display:"flex",gap:"10px",flexWrap:"wrap",alignItems:"flex-end" }}>
           <div>
             <label style={{ display:"block",fontSize:"11px",fontWeight:600,color:"#374151",marginBottom:"4px",textTransform:"uppercase" }}>From</label>
@@ -204,7 +205,7 @@ export default function IncomePage() {
             dateRange={{ from: start, to: end }}
           />
           <button onClick={() => { setShowAdd(true); setFormError(null); }}
-            style={{ padding:"8px 16px",borderRadius:"9px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",marginLeft:"auto" }}>
+            style={{ padding:"8px 16px",borderRadius: "6px",border:"none",background:ACCENT,color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer",marginLeft:"auto" }}>
             + Add Income
           </button>
         </div>
@@ -212,20 +213,20 @@ export default function IncomePage() {
 
       {/* Total + breakdown */}
       <div style={{ display:"grid",gridTemplateColumns:"auto 1fr",gap:"14px",marginBottom:"20px" }}>
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"20px 24px",border:"1px solid #E8EDF4",minWidth:"200px" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"20px 24px",border:"1px solid #E8EDF4",minWidth:"200px" }}>
           <p style={{ fontSize:"11px",color:"#94A3B8",fontWeight:600,margin:"0 0 6px",textTransform:"uppercase" }}>Total Other Income</p>
-          <p style={{ fontSize:"26px",fontWeight:800,color:ACCENT,margin:"0 0 4px" }}>{fmt(total)}</p>
+          <p style={{ fontSize: "22px",fontWeight:800,color:ACCENT,margin:"0 0 4px" }}>{fmt(total)}</p>
           <p style={{ fontSize:"12px",color:"#94A3B8",margin:0 }}>{income.length} records</p>
         </div>
         {byCat.length > 0 && (
-          <div style={{ background:"#fff",borderRadius:"12px",padding:"16px 20px",border:"1px solid #E8EDF4" }}>
+          <div style={{ background:"#fff",borderRadius: "8px",padding:"16px 20px",border:"1px solid #E8EDF4" }}>
             <p style={{ fontSize:"12px",fontWeight:700,color:"#0F172A",margin:"0 0 12px" }}>By Category</p>
             <div style={{ display:"flex",flexWrap:"wrap",gap:"10px" }}>
               {byCat.map(c => {
                 const s = CAT_STYLE[c.cat] || CAT_STYLE["OTHER"];
                 const pct = total > 0 ? ((c.total / total) * 100).toFixed(1) : 0;
                 return (
-                  <div key={c.cat} style={{ padding:"8px 14px",borderRadius:"10px",background:s.bg,border:`1px solid ${s.text}22` }}>
+                  <div key={c.cat} style={{ padding:"8px 14px",borderRadius: "6px",background:s.bg,border:`1px solid ${s.text}22` }}>
                     <p style={{ fontSize:"11px",fontWeight:700,color:s.text,margin:"0 0 3px" }}>{s.icon} {CAT_LABEL[c.cat]}</p>
                     <p style={{ fontSize:"13px",fontWeight:800,color:s.text,margin:0 }}>{fmt(c.total)}</p>
                     <p style={{ fontSize:"10px",color:s.text,opacity:0.7,margin:"2px 0 0" }}>{pct}% · {c.count} records</p>
@@ -237,17 +238,17 @@ export default function IncomePage() {
         )}
       </div>
 
-      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:"10px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
+      {error && <div style={{ background:"#FEF2F2",border:"1px solid #FECACA",borderRadius: "6px",padding:"12px 16px",color:"#DC2626",fontSize:"13px",marginBottom:"16px" }}>{error}</div>}
 
       {loading ? (
         <div style={{ textAlign:"center",padding:"60px",color:"#94A3B8" }}>Loading income…</div>
       ) : income.length === 0 ? (
-        <div style={{ background:"#fff",borderRadius:"12px",padding:"48px",textAlign:"center",border:"1px solid #E8EDF4" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",padding:"48px",textAlign:"center",border:"1px solid #E8EDF4" }}>
           <p style={{ fontSize:"14px",color:"#94A3B8",margin:0 }}>No income recorded for this period.</p>
           <p style={{ fontSize:"12px",color:"#CBD5E1",margin:"6px 0 0" }}>Click "+ Add Income" to record one.</p>
         </div>
       ) : (
-        <div style={{ background:"#fff",borderRadius:"12px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
+        <div style={{ background:"#fff",borderRadius: "8px",border:"1px solid #E8EDF4",overflow:"hidden" }}>
           <div style={{ overflowX:"auto" }}>
             <table style={{ width:"100%",borderCollapse:"collapse",fontSize:"12.5px" }}>
               <thead>
@@ -319,9 +320,9 @@ export default function IncomePage() {
         <Modal title="Delete Income" onClose={() => setDeleteConfirm(null)}>
           <p style={{ fontSize:"14px",color:"#374151",marginBottom:"20px" }}>Are you sure you want to delete this income entry? This cannot be undone.</p>
           <div style={{ display:"flex",justifyContent:"flex-end",gap:"10px" }}>
-            <button onClick={() => setDeleteConfirm(null)} style={{ padding:"9px 20px",borderRadius:"9px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
+            <button onClick={() => setDeleteConfirm(null)} style={{ padding:"9px 20px",borderRadius: "6px",border:"1px solid #E2E8F0",background:"#fff",color:"#64748B",fontWeight:600,fontSize:"13px",cursor:"pointer" }}>Cancel</button>
             <button onClick={() => handleDelete(deleteConfirm)}
-              style={{ padding:"9px 20px",borderRadius:"9px",border:"none",background:"#EF4444",color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer" }}>
+              style={{ padding:"9px 20px",borderRadius: "6px",border:"none",background:"#EF4444",color:"#fff",fontWeight:700,fontSize:"13px",cursor:"pointer" }}>
               Delete
             </button>
           </div>

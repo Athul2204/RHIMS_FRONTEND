@@ -237,7 +237,7 @@ export default function DoctorProfilesTab({ showToast }) {
       ) : (
         <div style={{ display: "grid", gap: "12px" }}>
           {profiles.map((p) => (
-            <div key={p.id} style={{ display: "flex", gap: "16px", alignItems: "center", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "12px", background: "#fff" }}>
+            <div key={p.id} style={{ display: "flex", gap: "16px", alignItems: "center", padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "8px", background: "#fff" }}>
               <div style={{ width: "52px", height: "52px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: "#F1F5F9", display: "flex", alignItems: "center", justifyContent: "center", color: "#94A3B8", fontWeight: 700 }}>
                 {p.photo
                   ? <img src={toAbsoluteMediaUrl(p.photo)} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -653,7 +653,7 @@ function ScheduleModal({ profile, onClose, showToast }) {
             );
           })()}
 
-          <div style={{ padding: "14px", background: "#F8FAFC", border: "1px solid #F1F5F9", borderRadius: "10px", marginBottom: "24px" }}>
+          <div style={{ padding: "14px", background: "#F8FAFC", border: "1px solid #F1F5F9", borderRadius: "6px", marginBottom: "24px" }}>
             {editingExceptionId && (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", padding: "6px 10px", background: "#EEF2FF", border: "1px solid #C7D2FE", borderRadius: "6px", fontSize: "12px", color: "#4338CA" }}>
                 <span>Editing {exceptionForm.date} — changes will update this entry.</span>

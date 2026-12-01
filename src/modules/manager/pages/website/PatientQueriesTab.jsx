@@ -116,7 +116,7 @@ export default function PatientQueriesTab({ showToast }) {
       ) : (
         <div style={{ display: "grid", gap: "10px" }}>
           {queries.map((q) => (
-            <div key={q.id} style={{ padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "12px", background: "#fff" }}>
+            <div key={q.id} style={{ padding: "14px 16px", border: "1px solid #F1F5F9", borderRadius: "8px", background: "#fff" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>

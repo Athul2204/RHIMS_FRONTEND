@@ -39,6 +39,8 @@ const STATUS_CFG = {
   LAB_COMPLETED:     { bg:"#F0FDF4", color:"#15803D", dot:G,          label:"Lab Completed",    ring:"#BBF7D0" },
   FOLLOWUP_REQUIRED: { bg:"#FDF4FF", color:"#7E22CE", dot:"#A855F7", label:"Follow-up",        ring:"#E9D5FF" },
   COMPLETED:         { bg:"#DCFCE7", color:"#15803D", dot:G,          label:"Completed",        ring:"#BBF7D0" },
+  UNDER_OBSERVATION: { bg:"#FEF3C7", color:"#B45309", dot:AMBER,     label:"Under Observation", ring:"#FDE68A" },
+  ADMITTED:          { bg:"#DBEAFE", color:"#1D4ED8", dot:"#3B82F6", label:"Admitted",         ring:"#BFDBFE" },
 };
 
 function StatusBadge({ status }) {
@@ -57,7 +59,7 @@ function Toast({ msg, type }) {
   const c = { success:{bg:"#F0FDF4",border:"#BBF7D0",color:"#15803D"}, error:{bg:"#FEF2F2",border:"#FECACA",color:"#DC2626"} }[type] || {};
   return (
     <div style={{ position:"fixed", top:20, right:24, zIndex:9999, padding:"11px 18px",
-      borderRadius:10, background:c.bg, border:`1px solid ${c.border}`, color:c.color,
+      borderRadius: 6, background:c.bg, border:`1px solid ${c.border}`, color:c.color,
       fontSize:13, fontWeight:600, boxShadow:"0 4px 16px rgba(0,0,0,0.1)" }}>
       {msg}
     </div>
@@ -69,7 +71,7 @@ function Avatar({ name, status }) {
   const initials = (name || "?").split(" ").map(w => w[0]).join("").slice(0,2).toUpperCase();
   const s = STATUS_CFG[status] ?? { bg:"#E2E8F0", color:MUTED };
   return (
-    <div style={{ width:44, height:44, borderRadius:12, flexShrink:0,
+    <div style={{ width:44, height:44, borderRadius: 8, flexShrink:0,
       background:s.bg, color:s.color, display:"flex", alignItems:"center",
       justifyContent:"center", fontSize:15, fontWeight:800, border:`2px solid ${s.ring||BORDER}` }}>
       {initials}
@@ -89,7 +91,7 @@ function QueueCard({ c, onOpen, index }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         background:"#fff",
-        borderRadius:14,
+        borderRadius: 8,
         border:`1.5px solid ${hovered ? s.ring||G : BORDER}`,
         padding:"16px 18px",
         cursor:"pointer",
@@ -105,7 +107,7 @@ function QueueCard({ c, onOpen, index }) {
 
       {/* Left accent line */}
       <div style={{ position:"absolute", left:0, top:0, bottom:0, width:4,
-        background:s.dot||G, borderRadius:"14px 0 0 14px" }} />
+        background:s.dot||G, borderRadius: "8px 0 0 8px" }} />
 
       {/* Queue number */}
       <div style={{ width:28, height:28, borderRadius:8, background:"#F8FAFC",
@@ -175,7 +177,7 @@ function CompletedRow({ c, onOpen, index }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{ display:"flex", alignItems:"center", gap:12, padding:"11px 16px",
-        borderRadius:10, cursor:"pointer", transition:"all 0.12s",
+        borderRadius: 6, cursor:"pointer", transition:"all 0.12s",
         background:hovered?"#F8FAFC":"transparent",
         border:`1px solid ${hovered?BORDER:"transparent"}` }}>
       <span style={{ fontSize:11, fontWeight:700, color:"#CBD5E1", width:24, flexShrink:0 }}>
@@ -208,7 +210,7 @@ function CompletedRow({ c, onOpen, index }) {
 // ─── Stat pill ────────────────────────────────────────────────────────────────
 function StatPill({ label, value, color }) {
   return (
-    <div style={{ background:"#fff", borderRadius:12, border:`1px solid ${BORDER}`,
+    <div style={{ background:"#fff", borderRadius: 8, border:`1px solid ${BORDER}`,
       padding:"14px 20px", minWidth:100, textAlign:"center" }}>
       <p style={{ fontSize:22, fontWeight:800, color:color||SLATE, margin:0 }}>{value}</p>
       <p style={{ fontSize:11, color:MUTED, margin:"3px 0 0", fontWeight:600,
@@ -246,7 +248,7 @@ export default function AppointmentsPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  const PENDING_STATUSES = ["STARTED","LAB_REQUESTED","WAITING_FOR_LAB","LAB_COMPLETED","FOLLOWUP_REQUIRED"];
+  const PENDING_STATUSES = ["STARTED","LAB_REQUESTED","WAITING_FOR_LAB","LAB_COMPLETED","FOLLOWUP_REQUIRED","UNDER_OBSERVATION","ADMITTED"];
 
   const filtered = consultations.filter(c => {
     if (!search) return true;
@@ -278,7 +280,7 @@ export default function AppointmentsPage() {
         <div style={{ display:"flex", justifyContent:"space-between",
           alignItems:"flex-start", flexWrap:"wrap", gap:12, marginBottom:16 }}>
           <div>
-            <h1 style={{ fontSize:24, fontWeight:800, color:SLATE, margin:"0 0 4px",
+            <h1 style={{ fontSize: 18, fontWeight: 600, color:SLATE, margin:"0 0 4px",
               letterSpacing:"-0.5px" }}>Today's Queue</h1>
             <p style={{ fontSize:13, color:MUTED, margin:0, display:"flex",
               alignItems:"center", gap:6 }}>
@@ -335,16 +337,16 @@ export default function AppointmentsPage() {
         </div>
 
         {loading ? (
-          <div style={{ background:"#fff", borderRadius:14, border:`1px solid ${BORDER}`,
+          <div style={{ background:"#fff", borderRadius: 8, border:`1px solid ${BORDER}`,
             padding:48, textAlign:"center" }}>
             <div style={{ width:32, height:32, borderRadius:"50%", border:`3px solid ${G}20`,
               borderTopColor:G, animation:"spin 0.7s linear infinite", margin:"0 auto 12px" }} />
             <p style={{ fontSize:13, color:MUTED }}>Loading queue…</p>
           </div>
         ) : pendingList.length === 0 ? (
-          <div style={{ background:"#fff", borderRadius:14, border:`1px solid ${BORDER}`,
+          <div style={{ background:"#fff", borderRadius: 8, border:`1px solid ${BORDER}`,
             padding:"48px 24px", textAlign:"center" }}>
-            <div style={{ width:56, height:56, borderRadius:16, background:"#F8FAFC",
+            <div style={{ width:56, height:56, borderRadius: 8, background:"#F8FAFC",
               display:"flex", alignItems:"center", justifyContent:"center",
               margin:"0 auto 14px" }}>
               <Ico d={ICONS.clock} size={26} color="#CBD5E1" />
@@ -375,7 +377,7 @@ export default function AppointmentsPage() {
               Completed — {completedList.length}
             </h2>
           </div>
-          <div style={{ background:"#fff", borderRadius:14, border:`1px solid ${BORDER}`,
+          <div style={{ background:"#fff", borderRadius: 8, border:`1px solid ${BORDER}`,
             padding:"8px 4px", boxShadow:"0 1px 3px rgba(0,0,0,0.04)" }}>
             {completedList.map((c, i) => (
               <CompletedRow key={c.consultation_id} c={c} index={i} onOpen={openConsultation} />

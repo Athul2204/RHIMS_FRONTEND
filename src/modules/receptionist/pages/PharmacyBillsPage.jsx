@@ -92,7 +92,7 @@ export default function PharmacyBillsPage() {
     <div style={{ fontFamily: "'Inter',sans-serif", padding: "24px", maxWidth: "1100px", margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
         <Ico d={ICONS.pill} size={22} color={G} />
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0F172A", margin: 0 }}>Pharmacy Bills</h1>
+        <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", margin: 0 }}>Pharmacy Bills</h1>
       </div>
       <p style={{ fontSize: 13, color: "#64748B", margin: "4px 0 20px" }}>
         Paid &amp; dispensed pharmacy bills forwarded here for review and printing.
@@ -100,7 +100,7 @@ export default function PharmacyBillsPage() {
 
       {/* Filters + search */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 18 }}>
-        <div style={{ display: "flex", gap: 6, background: "#F1F5F9", padding: 4, borderRadius: 10 }}>
+        <div style={{ display: "flex", gap: 6, background: "#F1F5F9", padding: 4, borderRadius: 6 }}>
           {FILTERS.map(f => (
             <button
               key={f.key}
@@ -167,10 +167,10 @@ export default function PharmacyBillsPage() {
             return (
               <div key={bill.bill_id} style={{
                 display: "flex", alignItems: "center", gap: 16, padding: "14px 16px",
-                border: "1px solid #F1F5F9", borderRadius: 12, background: "#fff",
+                border: "1px solid #F1F5F9", borderRadius: 8, background: "#fff",
               }}>
                 <div style={{
-                  width: 40, height: 40, borderRadius: 10, background: LIGHT_G,
+                  width: 40, height: 40, borderRadius: 6, background: LIGHT_G,
                   display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                 }}>
                   <Ico d={ICONS.pill} size={18} color={G} />

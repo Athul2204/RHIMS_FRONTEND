@@ -4,6 +4,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { getMedicines, getBatches, createMedicine, updateMedicine } from "../api/pharmacistApi";
 import { flattenFormError } from "../../../utils/formErrors";
+import { localDateStr } from "../../../utils/dates";
 
 const G = "#8B5CF6";
 const INP = { padding: "9px 12px", borderRadius: 8, border: "1.5px solid #E5E7EB", fontSize: 13, color: "#1E293B", outline: "none", background: "#fff", width: "100%", boxSizing: "border-box" };
@@ -69,10 +70,15 @@ const ROUTE_COLORS = {
 
 function Toast({ msg, ok }) {
   if (!msg) return null;
-  return <div style={{ position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "11px 18px", borderRadius: 10, fontSize: 13, fontWeight: 600, background: ok ? "#F0FDF4" : "#FEF2F2", color: ok ? "#166534" : "#B91C1C", border: `1px solid ${ok ? "#BBF7D0" : "#FECACA"}`, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}>{msg}</div>;
+  return <div style={{ position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "11px 18px", borderRadius: 6, fontSize: 13, fontWeight: 600, background: ok ? "#F0FDF4" : "#FEF2F2", color: ok ? "#166534" : "#B91C1C", border: `1px solid ${ok ? "#BBF7D0" : "#FECACA"}`, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}>{msg}</div>;
 }
 
-export function MedicineModal({ medicine, onSave, onClose }) {
+export // D52 — default billing mode by medicine type (mirrors the backend rule). Tablets/capsules/injections/powders/
+// suppositories/other: per unit. Liquids, creams, gels, drops, sprays, inhalers: one whole container per patient.
+const WHOLE_CONTAINER_TYPES = ["SYRUP", "SUSPENSION", "CREAM", "OINTMENT", "GEL", "LOTION", "DROPS", "NASAL_SPRAY", "INHALER"];
+const defaultBillingMode = (type) => (WHOLE_CONTAINER_TYPES.includes(type) ? "WHOLE_CONTAINER" : "PER_UNIT");
+
+function MedicineModal({ medicine, onSave, onClose }) {
   const isEdit = !!medicine?.medicine_id;
   const [form, setForm] = useState({
     name:          medicine?.name          || "",
@@ -84,6 +90,9 @@ export function MedicineModal({ medicine, onSave, onClose }) {
     default_route: medicine?.default_route || "ORAL",
     description:   medicine?.description   || "",
     is_active:     medicine?.is_active     ?? true,
+    is_controlled: medicine?.is_controlled ?? false,
+    // Stage 3 (D52): empty = the system picks the default for the medicine type
+    billing_mode: medicine?.billing_mode || "",
   });
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
@@ -95,10 +104,13 @@ export function MedicineModal({ medicine, onSave, onClose }) {
     if (!form.default_route) { setErr("Default route is required."); return; }
     setSaving(true); setErr("");
     try {
+      // Stage 3: an empty billing mode means "use the default for this type" — the backend derives it, so don't send "".
+      const body = { ...form };
+      if (!body.billing_mode) delete body.billing_mode;
       if (isEdit) {
-        await updateMedicine(medicine.medicine_id, form);
+        await updateMedicine(medicine.medicine_id, body);
       } else {
-        await createMedicine(form);
+        await createMedicine(body);
       }
       onSave();
     } catch (e) { setErr(flattenFormError(e)); }
@@ -107,12 +119,19 @@ export function MedicineModal({ medicine, onSave, onClose }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.35)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ background: "#fff", borderRadius: 14, padding: "26px 28px", width: 480, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
+      <div style={{ background: "#fff", borderRadius: 8, padding: "26px 28px", width: 480, maxWidth: "calc(100vw - 32px)", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", maxHeight: "90vh", overflowY: "auto" }}>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0F172A", margin: 0 }}>{isEdit ? "Edit Medicine" : "Add Medicine"}</h2>
           <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}><Ico d={ICONS.x} size={16} color="#94A3B8" /></button>
         </div>
+
+        {!isEdit && (
+          <div style={{ marginBottom: 14, padding: "9px 12px", background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 6, fontSize: 12, color: "#1E40AF", lineHeight: 1.5 }}>
+            This only adds the medicine to the catalogue. To bring in stock, enter the provider's bill under
+            <b> Stock Bills</b> — the manager approves it and the stock then becomes available.
+          </div>
+        )}
 
         {/* Medicine name */}
         <div style={{ marginBottom: 12 }}>
@@ -132,7 +151,11 @@ export function MedicineModal({ medicine, onSave, onClose }) {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
           <div>
             <label style={LBL}>Medicine type</label>
-            <select value={form.medicine_type} onChange={e => set("medicine_type", e.target.value)} style={INP}>
+            <select value={form.medicine_type} onChange={e => setForm(f => ({
+              ...f, medicine_type: e.target.value,
+              // the billing mode follows the form until the pharmacist picks one on purpose
+              billing_mode: f.billing_mode && f.billing_mode !== defaultBillingMode(f.medicine_type) ? f.billing_mode : "",
+            }))} style={INP}>
               {MEDICINE_TYPE_OPTS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
@@ -206,6 +229,34 @@ export function MedicineModal({ medicine, onSave, onClose }) {
           </div>
         </div>
 
+        {/* Stage 3 (D52): how bedside doses of this medicine are deducted and billed */}
+        {(() => {
+          const def = defaultBillingMode(form.medicine_type);
+          const mode = form.billing_mode || def;
+          return (
+            <div style={{ marginBottom: 12 }}>
+              <label style={LBL}>Billing mode (bedside doses)</label>
+              <select value={mode} onChange={e => set("billing_mode", e.target.value)} style={INP}>
+                <option value="PER_UNIT">Per unit — each dose is deducted and billed (e.g. one tablet)</option>
+                <option value="WHOLE_CONTAINER">Whole container — one bottle/tube per patient, billed once</option>
+              </select>
+              <p style={{ fontSize: 11.5, color: "#64748B", margin: "4px 0 0" }}>
+                Default for this type: <strong>{def === "PER_UNIT" ? "per unit" : "whole container"}</strong>.
+                {mode !== def ? " (changed by you)" : ""} Applies when a nurse gives the medicine at the bedside.
+              </p>
+            </div>
+          );
+        })()}
+
+        {/* Stage 2B: controlled / high-risk drug */}
+        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 12, padding: "10px 12px", border: "1px solid #DDD6FE", background: "#F5F3FF", borderRadius: 6, cursor: "pointer" }}>
+          <input type="checkbox" checked={!!form.is_controlled} onChange={e => set("is_controlled", e.target.checked)} style={{ width: 18, height: 18, marginTop: 2 }} />
+          <span style={{ fontSize: 13, color: "#4C1D95" }}>
+            <strong>Controlled / high-risk drug</strong><br />
+            Nurses must have a second nurse co-sign each dose, and every dose is written to the controlled-drug register.
+          </span>
+        </label>
+
         {/* Description */}
         <div style={{ marginBottom: 12 }}>
           <label style={LBL}>Description</label>
@@ -244,7 +295,7 @@ function BatchStatusBadge({ status }) {
   };
   const s = map[status] || { bg: "#F1F5F9", color: "#475569", label: status };
   return (
-    <span style={{ padding: "2px 7px", borderRadius: 12, fontSize: 10, fontWeight: 700, background: s.bg, color: s.color }}>
+    <span style={{ padding: "2px 7px", borderRadius: 8, fontSize: 10, fontWeight: 700, background: s.bg, color: s.color }}>
       {s.label}
     </span>
   );
@@ -252,10 +303,10 @@ function BatchStatusBadge({ status }) {
 
 function BatchesPanel({ medicine, batches }) {
   const active = batches.filter(b => b.medicine_id === medicine.medicine_id || b.medicine === medicine.medicine_id);
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDateStr();
 
   return (
-    <div style={{ background: "#F8FAFC", borderRadius: 10, border: "1px solid #E5E7EB", overflow: "hidden", marginTop: 8 }}>
+    <div style={{ background: "#F8FAFC", borderRadius: 6, border: "1px solid #E5E7EB", overflow: "hidden", marginTop: 8 }}>
       {active.length === 0 ? (
         <p style={{ padding: "12px 14px", fontSize: 12, color: "#94A3B8", margin: 0 }}>No active batches.</p>
       ) : (
@@ -306,6 +357,7 @@ function MedicineRow({ med, batches, onEdit }) {
         <div>
           <p style={{ fontWeight: 600, color: "#0F172A", margin: 0 }}>{med.name}</p>
           {med.generic_name && <p style={{ fontSize: 11, color: "#94A3B8", margin: "1px 0 0" }}>{med.generic_name}</p>}
+          {med.used_by_procedures?.length > 0 && <p style={{ fontSize: 11, color: "#0369A1", margin: "1px 0 0" }}>Used by procedures: {med.used_by_procedures.join(", ")}</p>}
         </div>
 
         {/* Type */}
@@ -316,7 +368,7 @@ function MedicineRow({ med, batches, onEdit }) {
 
         {/* Default Route */}
         <span>
-          <span style={{ padding: "2px 8px", borderRadius: 12, fontSize: 11, fontWeight: 700, background: routeClr.bg, color: routeClr.color }}>
+          <span style={{ padding: "2px 8px", borderRadius: 8, fontSize: 11, fontWeight: 700, background: routeClr.bg, color: routeClr.color }}>
             {routeLabel}
           </span>
         </span>
@@ -332,7 +384,7 @@ function MedicineRow({ med, batches, onEdit }) {
 
         {/* Status */}
         <div>
-          <span style={{ padding: "2px 8px", borderRadius: 12, fontSize: 10, fontWeight: 700, background: med.is_active ? "#F0FDF4" : "#F1F5F9", color: med.is_active ? "#15803D" : "#64748B" }}>{med.is_active ? "Active" : "Inactive"}</span>
+          <span style={{ padding: "2px 8px", borderRadius: 8, fontSize: 10, fontWeight: 700, background: med.is_active ? "#F0FDF4" : "#F1F5F9", color: med.is_active ? "#15803D" : "#64748B" }}>{med.is_active ? "Active" : "Inactive"}</span>
         </div>
 
         {/* Actions */}
@@ -421,7 +473,7 @@ export default function MedicinesPage() {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "#0F172A", margin: 0 }}>Medicines</h1>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color: "#0F172A", margin: 0 }}>Medicines</h1>
           <p style={{ fontSize: 13, color: "#94A3B8", margin: "4px 0 0" }}>
             {loading ? "Loading…" : `${medicines.length} medicines · ${totalStock} units total`}
           </p>
@@ -462,7 +514,7 @@ export default function MedicinesPage() {
       </div>
 
       {/* Table */}
-      <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #EEF2F7", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
+      <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #EEF2F7", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1.8fr 0.9fr 0.8fr 0.9fr 0.9fr 70px 70px 70px 80px", padding: "9px 20px", background: "#F8FAFC", borderBottom: "1px solid #F1F5F9", gap: 8 }}>
           <span style={COL}>Medicine</span>
           <span style={COL}>Type</span>
