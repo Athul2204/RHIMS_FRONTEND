@@ -54,14 +54,21 @@ export const getPatientHistory = async (patientId, params = {}) => {
 // ─── REVISIT CHECK ────────────────────────────────────────────────
 
 /**
- * ✅ FIXED: Uses patient_id instead of patient parameter
  * GET /api/reception/revisit-check/?patient_id=<patient_id>
- * Returns { eligible, reason, latest_bill }
+ *       [&department_id=<id> | &doctor_id=<id> | &guest_doctor_id=<id>]
+ * Free revisit is DEPARTMENT based: valid only in the same department as
+ * the earlier paid NEW consultation (any doctor of it). Pass the billing
+ * department, or the doctor / guest doctor being booked, so the backend
+ * can check that department. Without one, is_revisit_eligible is false.
+ * Returns { is_revisit_eligible, message, latest_bill, department_id,
+ *           department_name, eligible_department_ids, eligible_departments }
  */
-export const checkFollowUp = async (patientId) => {
-  const res = await API.get("/reception/revisit-check/", {
-    params: { patient_id: patientId },
-  });
+export const checkFollowUp = async (patientId, { departmentId, doctorId, guestDoctorId } = {}) => {
+  const params = { patient_id: patientId };
+  if (departmentId)  params.department_id   = departmentId;
+  else if (doctorId) params.doctor_id       = doctorId;
+  else if (guestDoctorId) params.guest_doctor_id = guestDoctorId;
+  const res = await API.get("/reception/revisit-check/", { params });
   return res.data;
 };
 

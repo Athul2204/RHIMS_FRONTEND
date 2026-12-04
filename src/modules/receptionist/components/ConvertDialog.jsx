@@ -58,7 +58,11 @@ export default function ConvertDialog({ booking, doctors = [], onClose, onConver
   useEffect(() => {
     if (booking.patient && !alreadyPaid) {
       setRevisitChecking(true);
-      checkFollowUp(booking.patient)
+      // Free revisit is DEPARTMENT based -> check against this booking's doctor's department.
+      checkFollowUp(booking.patient, {
+        doctorId:      booking.doctor || undefined,
+        guestDoctorId: !booking.doctor ? (booking.guest_doctor || undefined) : undefined,
+      })
         .then(res => {
           const eligible = !!res.is_revisit_eligible;
           setRevisitEligible(eligible);
@@ -177,7 +181,19 @@ export default function ConvertDialog({ booking, doctors = [], onClose, onConver
         {revisitChecking ? (
           <p style={{ fontSize: "12px", color: "#94A3B8", marginBottom: "16px" }}>Checking revisit eligibility…</p>
         ) : (
-          !alreadyPaid && booking.patient && (
+          (alreadyPaid || !booking.patient) ? (
+            <div style={{ marginBottom: "16px" }}>
+              <label style={label}>Consultation Type</label>
+              <p style={{ fontSize: "12.5px", color: "#475569", margin: "0 0 4px", fontWeight: 600 }}>
+                {booking.consultation_type === "REVISIT" ? "Free Revisit" : "New Consultation"}
+              </p>
+              <p style={{ fontSize: "11px", color: "#94A3B8", margin: 0 }}>
+                {alreadyPaid
+                  ? "Already paid when booked — the consultation type was fixed at booking time. Cancel and rebook to change it."
+                  : "New, not-yet-registered patient — free revisit is only available for a registered patient with a recent New consultation in the same department."}
+              </p>
+            </div>
+          ) : (
             <div style={{ marginBottom: "16px" }}>
               <label style={label}>Consultation Type</label>
               <div style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>

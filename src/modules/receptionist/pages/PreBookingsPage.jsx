@@ -155,26 +155,45 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
     if (d && consultType !== "REVISIT") setFee(String(d.consultation_fee ?? "0"));
   };
 
-  // Whenever an existing patient is (re)selected, check whether they're
-  // inside their free-revisit window so the "Free Revisit" toggle can be
-  // enabled — but don't auto-select it. Consultation type stays NEW by
-  // default; it only becomes REVISIT if reception explicitly taps that
-  // button, same as the Convert-to-Bill dialog.
+  // Free revisit is DEPARTMENT based (same department as the earlier paid
+  // NEW consultation, any doctor of it). So eligibility is re-checked
+  // whenever the patient OR the doctor changes. It is never auto-selected:
+  // consultation type stays NEW unless reception taps "Free Revisit".
   const handleSelectPatient = (p) => {
     setSelectedPatient(p);
     setPatSearch("");
     setConsultType("NEW");
     setRevisitEligible(false);
     setRevisitMessage("");
-    setRevisitChecking(true);
-    checkFollowUp(p.patient_id)
-      .then(res => {
-        setRevisitEligible(!!res.is_revisit_eligible);
-        setRevisitMessage(res.message || "");
-      })
-      .catch(() => { setRevisitEligible(false); setRevisitMessage(""); })
-      .finally(() => setRevisitChecking(false));
   };
+
+  useEffect(() => {
+    if (patientMode !== "existing" || !selectedPatient) return undefined;
+    let cancelled = false;
+    setRevisitChecking(true);
+    checkFollowUp(selectedPatient.patient_id, {
+      doctorId:      selectedDoctor && selectedDoctor.doctor_type !== "guest" ? selectedDoctor.id : undefined,
+      guestDoctorId: selectedDoctor && selectedDoctor.doctor_type === "guest" ? selectedDoctor.id : undefined,
+    })
+      .then(res => {
+        if (cancelled) return;
+        const ok = !!res.is_revisit_eligible;
+        setRevisitEligible(ok);
+        setRevisitMessage(res.message || "");
+        // Doctor changed to a different department while REVISIT was
+        // selected -> fall back to a paid NEW booking at the doctor's rate.
+        if (!ok) {
+          setConsultType(prev => {
+            if (prev === "REVISIT" && selectedDoctor) setFee(String(selectedDoctor.consultation_fee ?? "0"));
+            return prev === "REVISIT" ? "NEW" : prev;
+          });
+        }
+      })
+      .catch(() => { if (!cancelled) { setRevisitEligible(false); setRevisitMessage(""); } })
+      .finally(() => { if (!cancelled) setRevisitChecking(false); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPatient?.patient_id, selectedDoctor?.id, selectedDoctor?.doctor_type, patientMode]);
 
   const handleConsultTypeChange = (type) => {
     setConsultType(type);
@@ -322,12 +341,15 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
           </div>
         )}
 
-        {/* Consultation type — only meaningful for an existing patient;
-            a brand-new patient always books as NEW. */}
-        {patientMode === "existing" && selectedPatient && (
+        {/* Consultation type — always visible so reception can see the Free
+            Revisit option exists. It is only selectable for an existing
+            patient with an open window in the chosen doctor's DEPARTMENT;
+            otherwise it is disabled with the reason shown underneath. */}
+        {(
+
           <div style={{ marginBottom: "16px" }}>
             <label style={label}>Consultation type</label>
-            {revisitChecking ? (
+            {patientMode === "existing" && selectedPatient && revisitChecking ? (
               <p style={{ fontSize: "12px", color: "#94A3B8", margin: "2px 0 0" }}>Checking revisit eligibility…</p>
             ) : (
               <>
@@ -337,16 +359,20 @@ function NewPreBookingDialog({ patients, doctors, onClose, onCreated }) {
                     New Consultation
                   </button>
                   <button type="button" onClick={() => revisitEligible && handleConsultTypeChange("REVISIT")}
-                    disabled={!revisitEligible}
+                    disabled={!revisitEligible || patientMode !== "existing" || !selectedPatient}
                     title={revisitEligible ? "" : (revisitMessage || "No active revisit window — free revisits only apply today, tomorrow, or the day after the patient's last NEW consultation.")}
                     style={{ flex: 1, padding: "9px", borderRadius: "6px", border: consultType === "REVISIT" ? `1.5px solid ${G}` : "1.5px solid #E8EDF4", background: consultType === "REVISIT" ? LIGHT_G : "#fff", color: !revisitEligible ? "#CBD5E1" : consultType === "REVISIT" ? G : "#64748B", fontSize: "12.5px", fontWeight: 600, cursor: revisitEligible ? "pointer" : "not-allowed" }}>
                     Free Revisit
                   </button>
                 </div>
                 <p style={{ fontSize: "11.5px", color: revisitEligible ? "#15803D" : "#94A3B8", margin: "6px 0 0" }}>
-                  {revisitEligible
-                    ? (revisitMessage || "Patient is eligible for a FREE revisit consultation.")
-                    : (revisitMessage || "Not eligible for a free revisit — this will default to New Consultation after 3 days (today, tomorrow, day after) of their last visit.")}
+                  {patientMode !== "existing"
+                    ? "Free revisit is only available for an existing, registered patient — a new patient books as New Consultation."
+                    : !selectedPatient
+                      ? "Select an existing patient to check for a free revisit."
+                      : revisitEligible
+                        ? (revisitMessage || "Patient is eligible for a FREE revisit consultation.")
+                        : (revisitMessage || "Free revisit is valid for 3 days (today, tomorrow, day after) in the SAME department as the last New consultation — pick the doctor to check.")}
                 </p>
               </>
             )}

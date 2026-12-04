@@ -3,6 +3,7 @@
 // Replaced the previous DEMO-data implementation with live API data.
 
 import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { getBills } from "../api/receptionApi";
 
 const G       = "#16A34A";
@@ -47,6 +48,7 @@ const TypeBadge = ({ type }) => (
 );
 
 export default function AppointmentsPage() {
+  const navigate = useNavigate();
   // Local YYYY-MM-DD for today. Avoids toISOString(), which converts to UTC
   // first and can roll the date back/forward a day depending on the user's
   // timezone offset (e.g. early-morning IST).
@@ -133,6 +135,11 @@ export default function AppointmentsPage() {
           <p style={{ fontSize: "13px", color: "#94A3B8" }}>{todayStr} · {count} consultation{count !== 1 ? "s" : ""}</p>
         </div>
         <button
+          onClick={() => navigate("/reception/billing?new=1")}
+          style={{ display: "flex", alignItems: "center", gap: "7px", padding: "9px 16px", borderRadius: "6px", border: "none", background: G, color: "#fff", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+          + New Appointment
+        </button>
+        <button
           onClick={() => load()}
           style={{ display: "flex", alignItems: "center", gap: "7px", padding: "9px 16px", borderRadius: "6px", border: "1.5px solid #E8EDF4", background: "#fff", color: "#475569", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
           <Ico d={ICONS.refresh} size={14} color="#475569" /> Refresh
@@ -188,8 +195,8 @@ export default function AppointmentsPage() {
         </div>
 
         {/* Column Headers */}
-        <div style={{ display: "grid", gridTemplateColumns: "1.8fr 1fr 0.9fr 1.2fr 0.8fr 0.8fr", padding: "10px 20px", background: "#F8FAFC", borderBottom: "1px solid #F1F5F9" }}>
-          {["Patient", "MRD / OP No.", "Date", "Doctor", "Type", "Status"].map((h, i) => (
+        <div style={{ display: "grid", gridTemplateColumns: "1.8fr 1fr 0.9fr 1.2fr 1.1fr 0.8fr 1fr", padding: "10px 20px", background: "#F8FAFC", borderBottom: "1px solid #F1F5F9" }}>
+          {["Patient", "MRD / OP No.", "Date", "Doctor", "Type", "Status", "Action"].map((h, i) => (
             <div key={i} style={{ fontSize: "11.5px", fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</div>
           ))}
         </div>
@@ -211,7 +218,7 @@ export default function AppointmentsPage() {
         ) : (
           displayed.map((b, i) => (
             <div key={b.bill_id ?? i}
-              style={{ display: "grid", gridTemplateColumns: "1.8fr 1fr 0.9fr 1.2fr 0.8fr 0.8fr", padding: "13px 20px", borderBottom: "1px solid #F8FAFC", alignItems: "center", transition: "background 0.1s", cursor: "default", opacity: b.consultation_status === "CANCELLED" ? 0.6 : 1 }}
+              style={{ display: "grid", gridTemplateColumns: "1.8fr 1fr 0.9fr 1.2fr 1.1fr 0.8fr 1fr", padding: "13px 20px", borderBottom: "1px solid #F8FAFC", alignItems: "center", transition: "background 0.1s", cursor: "default", opacity: b.consultation_status === "CANCELLED" ? 0.6 : 1 }}
               onMouseEnter={e => e.currentTarget.style.background = "#FAFBFD"}
               onMouseLeave={e => e.currentTarget.style.background = "transparent"}
             >
@@ -247,10 +254,29 @@ export default function AppointmentsPage() {
                   ? (b.doctor_name.toLowerCase().startsWith("dr") ? b.doctor_name : `Dr. ${b.doctor_name}`)
                   : "—"}
               </span>
-              {/* Type */}
-              <TypeBadge type={b.consultation_type} />
+              {/* Type (+ open free-revisit window, department based) */}
+              <div>
+                <TypeBadge type={b.consultation_type} />
+                {b.consultation_type === "NEW" && b.revisit_valid_until && b.consultation_status !== "CANCELLED"
+                  && b.revisit_valid_until >= todayISO() && (
+                  <div style={{ fontSize: "10.5px", color: "#15803D", marginTop: "3px" }}>
+                    Free revisit till {new Date(b.revisit_valid_until).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
+                    {b.billed_department_name ? ` · ${b.billed_department_name}` : ""}
+                  </div>
+                )}
+              </div>
               {/* Status */}
               <PayBadge status={b.payment_status} cancelled={b.consultation_status === "CANCELLED"} />
+              {/* Action: book a New / Free Revisit appointment for this patient */}
+              <div>
+                {b.consultation_status !== "CANCELLED" && b.patient && (
+                  <button
+                    onClick={() => navigate(`/reception/billing?new=1&patient=${encodeURIComponent(b.patient)}`)}
+                    style={{ padding: "6px 10px", borderRadius: "6px", border: `1.5px solid ${G}`, background: "#fff", color: G, fontSize: "11.5px", fontWeight: 600, cursor: "pointer" }}>
+                    Book / Revisit
+                  </button>
+                )}
+              </div>
             </div>
           ))
         )}

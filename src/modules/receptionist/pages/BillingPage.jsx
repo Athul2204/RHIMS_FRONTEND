@@ -671,27 +671,44 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
     getBillingDepartments().then(setDeptOptions).catch(() => {});
   }, []);
 
-  // ── Auto-run follow-up check when patient is preselected ──────
+  // ── Revisit eligibility check (DEPARTMENT based) ──────────────
+  // A free revisit is only valid in the SAME department as the patient's
+  // earlier paid NEW consultation (any doctor of that department); the
+  // same doctor billed under a different department is a paid NEW
+  // consultation. So this re-runs whenever the patient, the doctor or the
+  // Billed Department changes. It only surfaces eligibility/message — it
+  // never auto-flips `type` to REVISIT; Free Revisit is only used if
+  // reception explicitly picks it. If REVISIT is already selected and the
+  // new doctor/department is no longer eligible it falls back to NEW at
+  // the doctor's rate.
+  const revisitPatientId = form.patient?.patient_id;
+  const revisitDeptId    = form.billed_department?.department_id;
+  const revisitDoctorId  = form.doctor?.id;
+  const revisitDoctorTyp = form.doctor?.doctor_type;
   useEffect(() => {
-    if (!preselectedPatient) return;
-    checkFollowUp(preselectedPatient.patient_id)
+    if (!revisitPatientId) return undefined;
+    let cancelled = false;
+    checkFollowUp(revisitPatientId, {
+      departmentId:  revisitDeptId,
+      doctorId:      revisitDoctorId && revisitDoctorTyp !== "guest" ? revisitDoctorId : undefined,
+      guestDoctorId: revisitDoctorId && revisitDoctorTyp === "guest" ? revisitDoctorId : undefined,
+    })
       .then(res => {
-        // ✅ BUG 3 NOTE: Backend now returns is_revisit_eligible and message
-        // (previously returned eligible and reason — keys didn't match and
-        // the revisit flow was always silently broken).
-        // NOTE: only surface eligibility/message here — don't auto-flip
-        // `type` to REVISIT. The consultation type stays whatever it was
-        // (defaults to NEW), and Free Revisit only becomes the selected
-        // type if reception explicitly picks it from the Type dropdown,
-        // same as the Convert-to-Bill dialog.
-        setForm(f => ({
-          ...f,
-          is_revisit_eligible: res.is_revisit_eligible,
-          revisit_message:     res.message,
-        }));
+        if (cancelled) return;
+        setForm(f => {
+          const ok = !!res.is_revisit_eligible;
+          const dropToNew = !ok && f.type === "REVISIT";
+          return {
+            ...f,
+            is_revisit_eligible: ok,
+            revisit_message:     res.message,
+            ...(dropToNew && { type: "NEW", fee: String(f.doctor?.consultation_fee ?? "") }),
+          };
+        });
       })
       .catch(() => {});
-  }, [preselectedPatient]);
+    return () => { cancelled = true; };
+  }, [revisitPatientId, revisitDeptId, revisitDoctorId, revisitDoctorTyp]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -721,23 +738,11 @@ function BillCreator({ onClose, onCreated, patients, doctors, preselectedPatient
   });
 
   // ── Patient select ────────────────────────────────────────────
-  const handleSelectPatient = async (p) => {
+  const handleSelectPatient = (p) => {
     setForm(f => ({ ...f, patient: p, type: "NEW", fee: "", is_revisit_eligible: false, revisit_message: "" }));
     setPatSearch("");
     setStep(2);
-    // background revisit check
-    try {
-      const res = await checkFollowUp(p.patient_id);
-      // ✅ BUG 3 NOTE: reading is_revisit_eligible and message (fixed backend keys)
-      // NOTE: only surface eligibility/message — don't auto-flip `type` to
-      // REVISIT. Stays NEW by default; Free Revisit is only used if
-      // reception explicitly selects it from the Type dropdown.
-      setForm(f => ({
-        ...f,
-        is_revisit_eligible: res.is_revisit_eligible,
-        revisit_message:     res.message,
-      }));
-    } catch { /* silently ignore */ }
+    // revisit eligibility is re-checked by the effect above (needs doctor/department)
   };
 
   // Convenience pre-fill only — matches the doctor's free-text `department`
@@ -1599,6 +1604,24 @@ export default function BillingPage({ quickBookPatient, onQuickBookClose }) {
   };
 
   useEffect(() => { load(); }, []);
+
+  // Opened from the Appointments page ("New Appointment" / "Book Revisit"):
+  // /reception/billing?new=1[&patient=<patient_id>] opens the bill creator
+  // (which has the New / Free Revisit choice), optionally pre-selecting the
+  // patient once the patient list has loaded.
+  const [handledNewParam, setHandledNewParam] = useState(false);
+  useEffect(() => {
+    if (handledNewParam || loading) return;
+    if (searchParams.get("new") !== "1") return;
+    const pid = searchParams.get("patient");
+    if (pid) {
+      const found = patients.find(p => String(p.patient_id) === String(pid));
+      setQuickPatient(found ?? null);
+    }
+    setCreating(true);
+    setHandledNewParam(true);
+    navigate("/reception/billing", { replace: true });
+  }, [loading, patients, searchParams, handledNewParam, navigate]);
 
   // ── Reassign doctor (mid-consultation handover) ────────────────
   const handleReassign = async (payload, reason) => {
